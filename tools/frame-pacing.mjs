@@ -55,6 +55,13 @@ function run(frames,dt){
 run(80,1/60);run(2,.1);run(88,1/60)
 assert.equal(scale,1)
 budget.reset()
+run(105,1/50)
+assert.equal(scale,1)
+budget.reset()
+run(96,1/46)
+assert.equal(scale,.9)
+scale=1
+budget.reset()
 run(70,1/30)
 assert.equal(scale,.9)
 run(300,1/30)

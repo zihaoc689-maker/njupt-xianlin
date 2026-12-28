@@ -215,8 +215,9 @@ export function sceneOutput(renderer,scene,camera,weather,enabled=true){
     draw(light,blur)
   }
   renderer.info.autoReset=false
-  return (quality,orbit,prepare=false,moving=false)=>{
+  return (quality,orbit,pass='still')=>{
     renderer.info.reset()
+    const prepare=pass==='compile'
     if(!canUse){
       if(prepare)return renderer.compileAsync(scene,camera)
       renderer.render(scene,camera)
@@ -236,7 +237,7 @@ export function sceneOutput(renderer,scene,camera,weather,enabled=true){
     if(quality===0&&adaptive&&still){still.dispose();still=null}
     if(quality>0||!adaptive)still=resize(still,w,h,samples)
     if(quality<2&&adaptive)motion=resize(motion,w,h,2)
-    const input=motion&&(quality===0||moving)?motion:still
+    const input=motion&&(quality===0||pass==='motion')?motion:still
     uniforms.depth.value=input.depthTexture
     uniforms.picture.value=input.texture
     if(!direct){
@@ -276,7 +277,7 @@ export function sceneOutput(renderer,scene,camera,weather,enabled=true){
       }else solar.z=0
     }
     draw(ao,gather)
-    if(uniforms.night.value>.001)afterglow(w,h)
+    if(pass==='preload'||uniforms.night.value>.001)afterglow(w,h)
     draw(null,blend)
   }
 }

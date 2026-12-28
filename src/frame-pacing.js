@@ -47,7 +47,8 @@ export function balancedResolution(){
     const mean=seconds/frames
     healthy=mean<.0178?healthy+seconds:0
     frames=seconds=0
-    if(mean>.023)return Math.max(.72,scale-.1)
+    // Recover headroom before a sustained slowdown reaches 40 FPS.
+    if(mean>1/48)return Math.max(.72,scale-.1)
     if(healthy>=8&&scale<1){
       healthy=0
       return Math.min(1,scale+.05)

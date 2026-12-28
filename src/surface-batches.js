@@ -5,6 +5,12 @@ import {M} from './mesh.js'
 // Keep the same geometry, UVs and lighting code. Bin only the fixed
 // tiles by finish. Each repeated model still takes one instanced draw.
 const building=0,reflective=1,street=2,stone=3,detail=4
+// Repeated metalwork, window frames, trees and vehicles cover most of the
+// triangles on a typical walk. Keep their short material lists separate
+// from infrequent finishes such as lettering, murals and interior glass.
+const fittings=new Set([M.simple,M.matte,M.metal,M.panel,M.soffit,M.canvas,M.wood,M.wire,M.fan])
+const planting=new Set([M.simple,M.matte,M.bark,M.limewash,M.crown,M.hedge,M.vine,M.shoot,M.leaflet,M.planeBark,M.poplar])
+const vehicles=new Set([...fittings,M.sign,M.light,M.ice,M.paint,M.windshield,M.clearcoat,M.busGlass])
 export const groupFor=new Uint8Array(256)
 function assign(group,...ids){
   for(const id of ids)groupFor[id]=group
@@ -26,15 +32,19 @@ assign(detail,M.foliage,M.crown,M.willow,M.shoot,M.floret,M.vine,M.leaflet,M.bar
 // vehicle). Put the whole object in one family, then include every
 // case its vertices actually use in that family's program.
 export function sceneGroups(scene,base){
-  const sets=Array.from({length:5},()=>({modes:new Set(),meshes:[]}))
+  const sets=Array.from({length:8},()=>({modes:new Set(),meshes:[]}))
   const byGeometry=new Map()
   scene.traverse(obj=>{
     if(obj.material!==base)return
     const geo=obj.geometry
     if(!byGeometry.has(geo)){
       const ids=new Set(geo.attributes.styleId.array)
-      const groups=new Set([...ids].map(k=>groupFor[k]))
-      const i=groups.size===1?groups.values().next().value:
+      const styles=[...ids]
+      const groups=new Set(styles.map(k=>groupFor[k]))
+      const i=styles.every(k=>fittings.has(k))?5:
+        styles.every(k=>planting.has(k))?6:
+        groups.has(reflective)&&styles.every(k=>vehicles.has(k))?7:
+        groups.size===1?groups.values().next().value:
         groups.has(reflective)?reflective:groups.has(detail)?detail:building
       for(const k of ids)sets[i].modes.add(k)
       byGeometry.set(geo,i)

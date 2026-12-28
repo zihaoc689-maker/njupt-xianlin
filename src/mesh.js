@@ -268,7 +268,7 @@ export class Batch{
       mesh.matrixAutoUpdate=false
       scene.add(mesh)
       const sphere=geo.boundingSphere
-      parts.push({mesh,x:sphere.center.x,z:sphere.center.z,radius:sphere.radius,range:buf.range})
+      parts.push({mesh,x:sphere.center.x,z:sphere.center.z,radius:sphere.radius,range:buf.range,fixed:true})
       count+=buf.i/3
     }
     this.buffers.clear()

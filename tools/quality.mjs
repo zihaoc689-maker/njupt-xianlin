@@ -76,9 +76,14 @@ try{
       const turn=()=>{g.player.look(.117,0);g.step(.016)}
       turn();g.step(.016)
       for(let i=0;i<13;i++)g.step(.016)
+      g.control.active.add('KeyW')
+      for(let i=0;i<18;i++)g.step(1/60,i===17)
+      const walking=views.at(-1),speed=g.player.speed
+      g.control.active.delete('KeyW')
+      for(let i=0;i<40;i++)g.step(1/60,i>=25)
       turn()
       g.action('camera');turn();g.action('camera')
-      return {views,targets:targets.size,canSwitch:two(gl.SRGB8_ALPHA8)&&two(gl.DEPTH_COMPONENT24),
+      return {views,walking,speed,targets:targets.size,canSwitch:two(gl.SRGB8_ALPHA8)&&two(gl.DEPTH_COMPONENT24),
         error:gl.getError()}
     }finally{r.render=draw}
   })
@@ -87,6 +92,8 @@ try{
   assert(look.views.every(s=>s.w===still.w&&s.h===still.h),'Resized while turning')
   assert.equal(look.targets,fast===still.aa?1:2,'Reallocated during turns')
   assert.deepEqual(look.views.slice(1,3).map(s=>s.aa),[fast,fast])
+  assert(look.speed>.65)
+  assert.equal(look.walking.aa,fast)
   assert.deepEqual(look.views.slice(-3).map(s=>s.aa),[still.aa,fast,still.aa])
   console.log('Still / turning / photo samples',still.aa,fast,look.views.at(-1).aa)
   assert.deepEqual(errors,[])

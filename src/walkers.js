@@ -440,8 +440,11 @@ export function passGroup(site,group,a,p,dt=1/60){
   }
 }
 
-export function position(actor,t){
-  if(!actor.path)return [actor.x,actor.z,actor.a]
+export function position(actor,t,out=[]){
+  if(!actor.path){
+    out[0]=actor.x;out[1]=actor.z;out[2]=actor.a
+    return out
+  }
   const {speed,d,loop,ds,path,start}=actor
   const travel=(actor.stopAt==null?t:forecourtTime(actor,t))*speed+start
   let m=travel%(loop?d:2*d),sign=!loop&&m>=d?-1:1
@@ -473,5 +476,8 @@ export function position(actor,t){
       shift+=.526*span(ds[15]-.047,ds[16]+1.667,ds[18]+1.7,ds[18]+4.128)
     }
   }
-  return [lerp(a[0],b[0],k)+shift*Math.cos(ang),lerp(a[1],b[1],k)-shift*Math.sin(ang),ang]
+  out[0]=lerp(a[0],b[0],k)+shift*Math.cos(ang)
+  out[1]=lerp(a[1],b[1],k)-shift*Math.sin(ang)
+  out[2]=ang
+  return out
 }

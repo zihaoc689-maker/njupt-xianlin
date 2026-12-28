@@ -31,6 +31,10 @@ function library(scene){
   const register=(id,geometry,cap,mat=material)=>{
     const mesh=new T.InstancedMesh(geometry,mat,cap)
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    // A newly arriving classmate should not trigger a new colour buffer
+    // or shader variant. Untinted details keep this neutral multiplier.
+    mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(cap*3).fill(1),3)
+    mesh.instanceColor.setUsage(T.DynamicDrawUsage)
     mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.count=0
     mesh.castShadow=mesh.receiveShadow=true
     scene.add(mesh)
@@ -104,7 +108,10 @@ function library(scene){
   function add(name,mat,color){
     const mesh=pieces[name],i=mesh.count++
     mesh.setMatrixAt(i,mat)
-    if(color!==undefined)mesh.setColorAt(i,tone.set(color))
+    if(color!==undefined){
+      mesh.setColorAt(i,tone.set(color))
+      mesh.userData.tinted=true
+    }
   }
   const objs=Object.values(pieces)
   function upload(attribute,n){
@@ -118,7 +125,7 @@ function library(scene){
       ob.visible=!!ob.count
       if(!ob.count)continue
       upload(ob.instanceMatrix,ob.count)
-      if(ob.instanceColor)upload(ob.instanceColor,ob.count)
+      if(ob.userData.tinted)upload(ob.instanceColor,ob.count)
     }}
   }
 }
@@ -264,9 +271,18 @@ export function students(scene,ctx,visible){
   const {site}=ctx,actors=schedule(ctx)
   const {add,clear,commit,casters}=library(scene)
   const [beamX,beamZ]=site.badgeProjector
-  const nearby=[],group=[]
+  const nearby=[],group=[],coords=[0,0,0],area=new Float32Array(actors.length*4)
   let supperStart=0,until=0
   for(const [index,a] of actors.entries()){
+    // Paths use absolute time. Skip solving the route, stops and bicycle
+    // lean when even its nearest point is outside the simulation radius.
+    // Reserve another 3 m for lane offsets and people walking abreast.
+    let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity
+    for(const [x,z] of a.path??[[a.x,a.z]]){
+      x0=Math.min(x0,x);z0=Math.min(z0,z)
+      x1=Math.max(x1,x);z1=Math.max(z1,z)
+    }
+    area.set([x0-124,z0-124,x1+124,z1+124],4*index)
     a.outfit=colors[a.colors]
     a.style=a.earbuds?1:1+(a.pony?2:0)+(index%2)
     a.cap=a.runner&&index%3===1
@@ -283,8 +299,10 @@ export function students(scene,ctx,visible){
       a.coat=winter&&!a.staff&&!a.sit&&!a.runner&&(!a.cycle||a.paired||a.crossing||a.crossingMate||a.cornerRider)&&(a.supper||i%4!==0)
       if(a.seat)a.seat.occupied=false
       if(!active||a.seat&&player.bench===a.seat)continue
+      const j=4*i
+      if(p.x<area[j]||p.x>area[j+2]||p.z<area[j+1]||p.z>area[j+3]){a.rotation=null;continue}
       a.stepTime=a.supper?walkClock(a,t-supperStart,until):t
-      let [x,z,ang]=position(a,a.stepTime)
+      let [x,z,ang]=position(a,a.stepTime,coords)
       const d=(x-p.x)**2+(z-p.z)**2
       if(d>121*121||a.sit&&a.seat.inside&&d>51*51){a.rotation=null;continue}
       if(a.path&&d<(a.cycle?57:13)){

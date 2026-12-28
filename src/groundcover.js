@@ -117,7 +117,10 @@ export function lawn(scene,material,ctx){
   grass.instanceMatrix.setUsage(T.DynamicDrawUsage)
   grass.receiveShadow=true
   scene.add(grass)
-  let cache=new Map()
+  // Keep recently visited tiles in two bounded generations. Promoting a
+  // hit keeps a stationary player's surroundings through a cache rotation.
+  let recent=new Map(),prior=new Map(),limit=128
+  const empty=new Float32Array(0)
   const mat=new T.Matrix4()
   const turf=ctx.site.southGate.lawn
   const make=(i,j)=>{
@@ -145,32 +148,48 @@ export function lawn(scene,material,ctx){
         0,0,0,1)
       mat.toArray(buf,count++*16)
     }
-    return buf.subarray(0,count*16)
+    return count?buf.subarray(0,count*16):empty
   }
-  return (x,z,aerial,detail,visible)=>{
+  function tileAt(i,j){
+    const key=i*10007+j
+    const cached=recent.get(key)
+    if(cached)return cached
+    const tile=prior.get(key)??make(i,j)
+    if(recent.size>=limit){prior=recent;recent=new Map()}
+    recent.set(key,tile)
+    return tile
+  }
+  function update(x,z,aerial,detail,visible){
     grass.visible=!aerial&&detail>0
     if(!grass.visible)return
     const ix=Math.floor(x/size),iz=Math.floor(z/size)
     let total=0
-    const next=new Map()
     for(let i=ix-extent;i<=ix+extent;i++)for(let j=iz-extent;j<=iz+extent;j++){
       if((i-ix)**2+(j-iz)**2>(extent+.31)**2)continue
-      const key=i*10007+j
-      if(!visible((i+.5)*size,(j+.5)*size,4.35)){
-        if(cache.has(key))next.set(key,cache.get(key))
-        continue
-      }
-      const tile=cache.get(key)??make(i,j)
+      if(!visible((i+.5)*size,(j+.5)*size,4.35))continue
+      const tile=tileAt(i,j)
       grass.instanceMatrix.array.set(tile,total)
-      next.set(key,tile)
       total+=tile.length
     }
-    cache=next
     grass.count=total/16
     grass.instanceMatrix.clearUpdateRanges()
     if(total)grass.instanceMatrix.addUpdateRange(0,total)
     grass.instanceMatrix.needsUpdate=true
   }
+  // On desktops with spare startup budget, cover full turns around the
+  // spawn and stamp destinations. Neither the view nor the GPU buffer moves.
+  function* preload(eye){
+    limit=896
+    const spots=[[eye.x,eye.z],...ctx.points.filter(p=>p.stamp).map(p=>p.target)]
+    for(const [x,z] of spots){
+      const ix=Math.floor(x/size),iz=Math.floor(z/size)
+      for(let i=-extent;i<=extent;i++){
+        for(let j=-extent;j<=extent;j++)if(i*i+j*j<=(extent+.31)**2)tileAt(ix+i,iz+j)
+        yield
+      }
+    }
+  }
+  return {update,preload}
 }
 
 export function understory(scene,material,ctx,parts,depth){

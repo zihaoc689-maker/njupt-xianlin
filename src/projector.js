@@ -52,7 +52,14 @@ export function shadowProjector(renderer,world,player){
   const near=(a,b)=>(a-x)**2+(b-z)**2<reach2
   const map=new T.WebGLRenderTarget(512,512,{format:T.RedFormat,depthBuffer:false})
   scene.background=new T.Color(0)
-  return (aerial=false)=>{
+  function draw(){
+    const target=renderer.getRenderTarget()
+    try{
+      renderer.setRenderTarget(map)
+      renderer.render(scene,camera)
+    }finally{renderer.setRenderTarget(target)}
+  }
+  function project(aerial=false){
     u.uShadowDisc.value=0
     const p=player.pos
     if(weather.mode!==2||aerial||(p.x-x)**2+(p.z-z)**2>88**2)return
@@ -83,11 +90,20 @@ export function shadowProjector(renderer,world,player){
         cast.instanceMatrix.needsUpdate=true
       }
     }
-    const target=renderer.getRenderTarget()
-    renderer.setRenderTarget(map)
-    renderer.render(scene,camera)
-    renderer.setRenderTarget(target)
+    draw()
     u.uBeamMask.value=map.texture
     u.uShadowDisc.value=1/7.36
   }
+  // The crest beam uses separate programs for classmates (instanced)
+  // and the player. Warm both without exposing a placeholder on the road
+  // or disturbing an active beam when starting at the first canteen.
+  project.preload=()=>{
+    if(u.uShadowDisc.value)return
+    for(const m of life.casters)proxy(m).count=1
+    for(const student of player.avatars)student.root.traverse(avatar)
+    player.bike.root.traverse(avatar)
+    draw()
+    for(const m of copies.values())m.visible=false
+  }
+  return project
 }

@@ -14,17 +14,19 @@ export async function launch({debug=true,w=Number(process.env.W)||1320,h=Number(
  })
  page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url())})
  const start=performance.now()
+ let readyMs
  try{
   await page.goto(pathToFileURL(source||(debug?'.test/game.html':'index.html')).href+(process.env.BENCH?'#'+process.env.BENCH:''))
   await page.waitForFunction(()=>document.documentElement.dataset.ready==='true'||!document.querySelector('#failure').hidden,null,{timeout:60000})
   const fail=await page.locator('#failure').isVisible()
   if(fail)throw Error('Startup failed: '+await page.locator('#failure').innerText())
-  console.log('Opened offline in '+Math.round(performance.now()-start)+'ms')
+  readyMs=Math.round(performance.now()-start)
+  console.log('Opened offline in '+readyMs+'ms')
   await page.locator('#boot').waitFor({state:'hidden'})
  }catch(error){
   await browser.close()
   throw error
  }
  const shot=async name=>{await page.screenshot({path:'.test/'+name+'.jpg',quality:94})}
- return {browser,page,errors,messages,requests,shot}
+ return {browser,page,errors,messages,requests,shot,readyMs,bootMs:Math.round(performance.now()-start)}
 }

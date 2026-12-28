@@ -360,6 +360,9 @@ export function createStudent(scene,pony=false) {
   // First-person riding still casts a complete silhouette onto the
   // road. Hide the head and backpack only from the colour/depth pass.
   const shadowOnly=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false})
+  // Keep the same double-sided shadow as the visible uniform. This also
+  // avoids compiling a back-face depth program on the first bike ride.
+  shadowOnly.shadowSide=uniformMaterial.side
   const hidden=[]
   const keep=obj=>{if(obj.isMesh)hidden.push([obj,obj.material])}
   for(const part of spine.children)if(!limbs.some(l=>l.arm===part))part.traverse(keep)

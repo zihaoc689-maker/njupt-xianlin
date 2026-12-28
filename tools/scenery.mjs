@@ -10,6 +10,8 @@ const views=[
   [1212,2668,0,-4],[1213,2514,-5,4,1],[1217,2484,-36,31],[1213,2515,-5,3,2],
   [1384,2443,7,-5],[1385,2430,-21,2],[1385,2430,159,2],
   [1443,2828,112,-2.4],[1180,3108,0,2],[1443,2828,107,7,1],
+  [1443,2828,86,-18],[1443,2828,139,-5,2],[1344,2781,-116,-.5],
+  [1325.3,3053.3,-16,-12],[1180,3108,-31,-11],[1180,3108,24,-7,1],
   [1072,2078,-90,5],[1385,2446,-72,48],[1234,2445,52,-29],
   [1234,2445,-78,7],[978,1151,35,10],[937,1217,-112,1],
   [533,1633,22,-6],[1384,2082,-93,4,2],[694,1317,39,-6]
@@ -36,7 +38,8 @@ try{
       if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL draw or readback failure')
       return render.info.render.triangles
     }
-    let total=0,saved=0,worst=0
+    const reflectors=w.scene.children.filter(o=>o.isReflector)
+    let total=0,saved=0,worst=0,reflections=0
     for(const [x,z,yaw,pitch,mode,cold=false,under] of views){
       p.spawn(x,z,yaw,pitch,under?0:Infinity)
       w.weather.winter=cold
@@ -45,6 +48,14 @@ try{
       g.render(3)
       // Compare two views at identical animation times and camera poses.
       // The reference includes all trees and furniture, even behind the camera.
+      // Also draw the entire reflection texture, without the shoreline
+      // scissor or its reduced frustum. The next camera update rebuilds both.
+      const mirrors=w.lake.userData.prepare(g.camera,w.parts)
+      if(mirrors){
+        reflections++
+        for(const frustum of mirrors)for(const plane of frustum.planes)plane.constant=1e6
+        for(const o of reflectors)o.getRenderTarget().scissorTest=false
+      }
       w.update=(x,y,z,t,dt,air)=>u(x,y,z,t,dt,air)
       const reference=read(a)
       w.update=u
@@ -59,10 +70,11 @@ try{
       worst=Math.max(worst,error*4/a.length)
       if(error*4/a.length>.001)throw Error('Missing exterior details near '+[x,z]+': '+error+' pixels')
     }
-    return {views:views.length,worst,saved:Math.round(saved/total*100),panels:atlas.cache.size,atlas:atlas.height}
+    return {views:views.length,reflections,worst,saved:Math.round(saved/total*100),panels:atlas.cache.size,atlas:atlas.height}
   },views)
   console.log(result)
   assert(result.saved>2)
+  assert(result.reflections>=5)
   const meeting=await page.evaluate(()=>{
     const {world,player}=testGame,{life,site}=world
     const rider=life.actors.find(a=>a.cycle&&a.d>3000)

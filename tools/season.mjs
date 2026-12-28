@@ -33,7 +33,7 @@ try{
     const geo=w.scene.children.filter(m=>m.userData.dormant).map(m=>m.geometry)
     const treeCount=geo.filter(m=>m.name.includes('-winter-')).length
     const buds=w.parts.filter(o=>o.mesh.geometry.name.startsWith('spring-leaf-'))
-    const crowns=buds.filter(o=>o.mesh.visible).length
+    const crowns=buds.filter(o=>o.mesh.visible).map(o=>o.mesh.id)
     const aligned=buds.every(o=>o.flowering&&o.mesh.customDepthMaterial&&o.mesh.material===w.weather.crown)
     const curtain=w.scene.children.find(m=>m.geometry?.name==='library-winter-screens')
     return {winter:w.weather.winter,mode:w.weather.mode,cold:w.weather.u.uWinter.value,curtain:curtain?.visible,
@@ -42,20 +42,24 @@ try{
   await move('library-rainbow')
   const spring=await inspect()
   assert(!spring.winter&&!spring.curtain&&!spring.treeCount)
-  assert(spring.crowns>0&&spring.aligned)
+  assert(spring.crowns.length>0&&spring.aligned)
   await choice(1)
   const winter=await inspect()
   assert(winter.winter&&winter.curtain&&winter.treeCount>=3&&winter.cold===1)
-  assert.equal(winter.crowns,0)
+  assert.equal(winter.crowns.length,0)
   assert.deepEqual(winter.location,spring.location)
   await page.keyboard.press('t')
   assert.equal((await inspect()).mode,1)
   await choice(0)
   const again=await inspect()
   assert(!again.curtain&&!again.treeCount&&!again.winter&&again.cold===0)
-  assert.equal(again.crowns,spring.crowns)
+  assert(again.crowns.length>0&&again.aligned)
   assert.equal(again.mode,1)
   assert.equal(again.error,0)
+  // Evening sun adds off-screen shadow casters. Compare the exact set of
+  // visible crowns with the same camera AND sun direction as the first draw.
+  await page.evaluate(()=>testGame.action('time0'))
+  assert.deepEqual((await inspect()).crowns,spring.crowns)
   await move('low-stand')
   assert(await page.evaluate(()=>{testGame.player.toggleBike();testGame.refresh();return testGame.player.riding}))
   const under=await inspect()

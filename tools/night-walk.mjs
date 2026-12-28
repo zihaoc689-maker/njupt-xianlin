@@ -29,6 +29,18 @@ try{
     await walk(time-elapsed);elapsed=time
     const s=await status()
     console.log(time,s.here,s.index,Math.round(s.remaining))
+    if(time===3.8||time===70.5){
+      // The preloaded shadow texture must not show up on the far end of
+      // the walk. At the crest the moving riders and player need it again.
+      const beam=await page.evaluate(()=>{
+        const g=testGame,{u}=g.world.weather
+        return {on:u.uShadowDisc.value>0,width:u.uBeamMask.value?.image.width,
+          error:g.renderer.getContext().getError()}
+      })
+      assert.equal(beam.on,time===70.5)
+      if(beam.on)assert.equal(beam.width,512)
+      assert.equal(beam.error,0)
+    }
     await shot('night-walk-'+Math.round(time*10))
     if(time===15.4){
       await page.keyboard.press('g')

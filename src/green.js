@@ -210,7 +210,7 @@ export function plant(ctx){
 
 
 function leafDepth(tex){
-  const mat=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
+  const mat=new T.MeshDepthMaterial({colorWrite:false,side:T.DoubleSide})
   mat.onBeforeCompile=s=>{
     s.uniforms.leaves={value:tex}
     s.vertexShader='attribute float styleId;varying float vK;varying vec2 vL;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vK=styleId;vL=uv;')
@@ -221,7 +221,7 @@ function leafDepth(tex){
 export function vegetation(scene,material,ctx,parts,weather) {
   const {forest,b}=ctx, tex=canopyAtlas(), depth=leafDepth(tex)
   const t=new T.Matrix4(),v=new T.Vector3()
-  const pools={}, types=treeTypes,seasonal=[]
+  const pools={}, types=treeTypes,seasonal=[],trees=[]
   for(const sp of types){
     const group=pools[sp]=[]
     const amount=forest.filter(o=>o.species===sp).length
@@ -239,17 +239,23 @@ export function vegetation(scene,material,ctx,parts,weather) {
       const geo=tree.geometry
       if(lod!==2)shadowPrefix(geo,sp==='camphor'?.008:undefined)
       geo.name=sp+'-'+level
-      if(deciduous(sp))seasonal.push(winter=>{
-        // Keep identical placement, scale and collision volumes in both
-        // seasons. Allocate winter buffers only on the first winter view.
-        let bare=tree.userData.dormant
-        if(winter&&!bare){
-          bare=tree.userData.dormant=dormant(sp,lod,b.atlas,level%forms)
-          bare.name=sp+'-winter-'+level
-          if(lod!==2)shadowPrefix(bare,.0046)
+      trees.push({mesh:tree})
+      if(deciduous(sp)){
+        // The other season can be prepared independently, without switching
+        // the active geometry or rebuilding the current bounds.
+        let bare
+        function model(winter){
+          if(!winter)return geo
+          if(!bare){
+            bare=tree.userData.dormant=dormant(sp,lod,b.atlas,level%forms)
+            bare.name=sp+'-winter-'+level
+            if(lod!==2)shadowPrefix(bare,.0046)
+          }
+          return bare
         }
-        tree.geometry=winter?bare:geo
-      })
+        seasonal.push(winter=>{tree.geometry=model(winter)})
+        trees.push({mesh:tree,get geometry(){return model(!weather.winter)}})
+      }
       tree.onBeforeShadow=()=>{
         tree.count=tree.userData.casters
         tree.geometry.setDrawRange(0,tree.geometry.userData.shadowPrefix??Infinity)
@@ -261,7 +267,7 @@ export function vegetation(scene,material,ctx,parts,weather) {
   // Static transforms are computed once. Keep the visible instances at
   // the front of each buffer and append off-screen casters only for the sun.
   const matrices=new Float32Array(forest.length*16),distances=new Float32Array(forest.length)
-  const byNear=(i,j)=>distances[i]-distances[j],lastSun=new T.Vector3()
+  const byNear=(i,j)=>distances[i]-distances[j]
   for(const [i,f] of forest.entries()){
     f.variant=f.species==='camphor'?Math.abs(Math.floor(f.x*36.72+f.z*83.847))%4:(f.trim??f.a>Math.PI)?1:0
     t.makeRotationY(f.a).scale(v.set(f.s,f.sy,f.s)).setPosition(f.x,f.y,f.z)
@@ -271,76 +277,64 @@ export function vegetation(scene,material,ctx,parts,weather) {
     const dst=o.instanceMatrix.array,pos=16*o.count++,start=16*i
     for(let k=0;k<16;k++)dst[pos+k]=matrices[start+k]
   }
-  let season=false,lx=Infinity,lz=Infinity,lastView=false,lastDetail=1,lastAspect=0,lastFov=0,lastHorizon=0
-  const grass=lawn(scene,material,ctx),facing=new T.Vector3(),lastFacing=new T.Vector3(),lastEye=new T.Vector3()
-  const prepare=(x,z,aerial=false,detail=1,camera=null,horizon=550)=>{
-    const aspect=camera?.aspect??0,fov=camera?.fov??0
+  // Tree transforms stay fixed. Store bounds for the three model levels
+  // in world coordinates, so rotating the camera never rebuilds them.
+  const bounds=new Float32Array(forest.length*12)
+  function measure(){
+    for(let i=0;i<forest.length;i++){
+      const f=forest[i],group=pools[f.species],last=group.length-1
+      for(let level=0;level<3;level++){
+        const k=level===2?last:level*(last>>1)+f.variant
+        const {center:c,radius}=group[k].geometry.boundingSphere
+        const j=i*12+level*4,m=i*16
+        bounds[j]=f.x+matrices[m]*c.x+matrices[m+8]*c.z
+        bounds[j+1]=f.y+f.sy*c.y
+        bounds[j+2]=f.z+matrices[m+2]*c.x+matrices[m+10]*c.z
+        bounds[j+3]=(radius+.22)*Math.max(f.s,f.sy)
+      }
+    }
+  }
+  measure()
+  let season=false,lx=Infinity,lz=Infinity,lastView=false,lastDetail=1,lastHorizon=0,version
+  const grass=lawn(scene,material,ctx),facing=new T.Vector3()
+  const prepare=(x,z,aerial=false,detail=1,camera=null,horizon=550,view)=>{
     if(season!==weather.winter){
       season=weather.winter
       for(const change of seasonal)change(season)
+      measure()
       lx=Infinity
     }
-    const dir=weather.u.uSun.value
+    if((x-lx)**2+(z-lz)**2<1.48&&lastView===aerial&&lastDetail===detail&&
+      Math.abs(lastHorizon-horizon)<5&&version===view?.version)return
+    lx=x;lz=z;lastView=aerial;lastDetail=detail;lastHorizon=horizon;version=view?.version
+    // The small groundcover tiles span the local slope. Keep a wider
+    // horizontal cone around them, including the mirrored camera.
     if(camera)camera.getWorldDirection(facing)
-    if((x-lx)**2+(z-lz)**2<1.48&&lastSun.dot(dir)>.99987&&lastView===aerial&&lastDetail===detail&&
-      lastAspect===aspect&&lastFov===fov&&Math.abs(lastHorizon-horizon)<5&&
-      (!camera||aerial||facing.dot(lastFacing)>.9992&&camera.position.distanceToSquared(lastEye)<1.48))return
-    lx=x;lz=z;lastView=aerial;lastDetail=detail;lastAspect=aspect;lastFov=fov;lastHorizon=horizon
-    if(camera)lastEye.copy(camera.position)
-    lastFacing.copy(facing);lastSun.copy(dir)
-    // A horizontal cone contains the frustum AND its reflection in the lake.
-    // Widen it for pitch, camera orbit, crown extent and the next few frames.
     const h=Math.hypot(facing.x,facing.z)||1
     const tx=facing.x/h,tz=facing.z/h
-    const ytan=Math.tan(.5*fov*DEG)
-    const half=Math.atan2(ytan*aspect,h-ytan*Math.abs(facing.y))+.107
-    const full=!camera||aerial||half>1.54
+    const ytan=Math.tan(.5*(camera?.fov??0)*DEG)
+    const half=Math.atan2(ytan*(camera?.aspect??0),h-ytan*Math.abs(facing.y))+.107
     const sn=Math.sin(half),cs=Math.cos(half)
-    const visible=(u,v,r)=>{
-      if(full)return true
+    grass.update(x,z,aerial,detail,(u,v,r)=>{
+      if(!view||half>1.54)return true
       const dx=u-camera.position.x,dz=v-camera.position.z
       return Math.abs(dx*tz-dz*tx)*cs<(dx*tx+dz*tz)*sn+r+3.7
-    }
-    grass(x,z,aerial,detail,visible)
+    })
     for(const species of types)for(const o of pools[species]){
       o.count=0;o.userData.hidden.length=o.userData.front.length=0
-    }
-    // A tree behind the viewer can still cast into the view. Bound the
-    // shadow by sweeping its crown down the light ray to the water level.
-    // Reject a sweep only when neither end can reach the view cone.
-    const side=weather.lightRight,up=weather.lightUp,target=weather.sun.target.position
-    const spans=weather.sun.shadow.camera.right+4
-    const caster=(f,bounds)=>{
-      if(full)return true
-      const radius=bounds.radius*Math.max(f.s,f.sy)+3.1
-      const cx=f.x+Math.cos(f.a)*bounds.center.x*f.s+Math.sin(f.a)*bounds.center.z*f.s
-      const cz=f.z-Math.sin(f.a)*bounds.center.x*f.s+Math.cos(f.a)*bounds.center.z*f.s
-      const cy=f.y+bounds.center.y*f.sy
-      const dx=cx-target.x,dz=cz-target.z
-      if(Math.abs(side.x*dx+side.z*dz)>spans+radius||
-         Math.abs(up.x*dx+up.y*(cy-target.y)+up.z*dz)>spans+radius)return false
-      const t=(cy+radius+3)/Math.max(.104,dir.y)
-      // Signed distances to the two vertical side planes are linear
-      // along this sweep. Include the entire crown and camera movement.
-      const ax=cx-camera.position.x,az=cz-camera.position.z
-      const off=ax*tz-az*tx,forward=ax*tx+az*tz
-      const endOff=off-t*(dir.x*tz-dir.z*tx)
-      const endForward=forward-t*(dir.x*tx+dir.z*tz)
-      const margin=radius+t*.026+4
-      return Math.min(off*cs-forward*sn,endOff*cs-endForward*sn)<margin&&
-        Math.min(-off*cs-forward*sn,-endOff*cs-endForward*sn)<margin
     }
     const near=(detail===0?23:detail===2?56:39)**2,mid=(detail===0?84:140)**2
     for(let i=0;i<forest.length;i++){
       const f=forest[i],d2=(x-f.x)**2+(z-f.z)**2
       if(!aerial&&d2>horizon*horizon)continue
       const group=pools[f.species],last=group.length-1
-      const level=aerial?last:d2<near?f.variant:d2<mid?(last>>1)+f.variant:last
-      const o=group[level]
-      if(visible(f.x,f.z,f.s*(f.species==='wish'?11:7.6))){
+      const level=aerial?2:d2<near?0:d2<mid?1:2
+      const o=group[level===2?last:level*(last>>1)+f.variant]
+      const j=i*12+level*4,bx=bounds[j],by=bounds[j+1],bz=bounds[j+2],r=bounds[j+3]
+      if(!view||view.visible(bx,by,bz,r)){
         distances[i]=d2
         o.userData.front.push(i)
-      }else if(o.castShadow&&detail>0&&caster(f,o.geometry.boundingSphere))o.userData.hidden.push(i)
+      }else if(o.castShadow&&detail>0&&view.lit(bx,by,bz,r))o.userData.hidden.push(i)
     }
     for(const species of types)for(const o of pools[species]){
       const data=o.userData
@@ -397,6 +391,6 @@ export function vegetation(scene,material,ctx,parts,weather) {
   }
   understory(scene,material,ctx,parts,depth)
   landscape(ctx,scene,material,parts,depth,card)
-  return {tex,prepare,depth,blossom:fallingBlossom(scene,material,ctx)}
+  return {tex,prepare,depth,trees,preload:grass.preload,blossom:fallingBlossom(scene,material,ctx)}
 }
 

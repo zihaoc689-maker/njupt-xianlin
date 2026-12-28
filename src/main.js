@@ -7,7 +7,7 @@ import {thirdTrip} from './third-ride.js'
 import {dingshanTrip} from './dingshan-ride.js'
 import {Navigation} from './navigation.js'
 import {Trail} from './trail.js'
-import {primeScenery} from './scenery.js'
+import {prepareDraws} from './prepare-draws.js'
 import {balancedResolution,frameQueue} from './frame-pacing.js'
 import {sceneOutput} from './ambient-occlusion.js'
 import {makeWorld} from './world.js'
@@ -433,7 +433,7 @@ async function start(){
     const angle=2*Math.acos(Math.min(1,Math.abs(previousView.dot(camera.quaternion))))
     previousView.copy(camera.quaternion)
     if(modal||photoMode||prefs.quality!==1||dt>.12||dt<=0)movingFor=0
-    else if(angle>Math.max(.009,dt*1.3)||!orbit.active&&player.speed>3.8)movingFor=.18
+    else if(angle>Math.max(.006,dt*.85)||!orbit.active&&player.speed>.65)movingFor=.18
     else movingFor=Math.max(0,movingFor-dt)
     const riding=player.riding&&!orbit.active
     weather.u.uBike.value.set(-Math.sin(player.yaw),player.bike.tilt-.164,-Math.cos(player.yaw),riding?1:0)
@@ -450,7 +450,7 @@ async function start(){
       !!(nav.auto&&nav.goal?.glance&&!player.riding&&!orbit.active&&!modal))
     weather.walkerShadows(world.life.nearby)
     castShadows(orbit.active)
-    output(prefs.quality,orbit.active?orbit.distance:0,false,movingFor>0)
+    output(prefs.quality,orbit.active?orbit.distance:0,movingFor>0?'motion':'still')
     if(orbit.active&&showHud)orbit.showLabels()
   }
   function cleanFrame(){
@@ -525,15 +525,22 @@ async function start(){
     location.hash==='#ride/dingshan'?recordedTrip('dayRide',true):
     location.hash==='#ride/third'?recordedTrip('thirdRide',true):arrive(location.hash,get,player,weather,world.life)
   await progress(.89,'准备光照与材质')
-  const ready=output(prefs.quality,0,true)
-  const priming=!touch&&prefs.quality>0&&navigator.deviceMemory>=8
-    ?primeScenery(renderer,camera,world.parts):null
+  const ready=output(prefs.quality,0,'compile')
   refresh()
   player.pose(0,1)
   identify(false);updateHud()
-  await Promise.all([ready,priming])
-  await progress(.96,visit?'前往'+visit:'站在南门前')
+  await ready
+  await progress(.91,visit?'前往'+visit:'站在南门前')
   render(visit?3:.016)
+  // The budget includes parsing and shader work, measured from navigation.
+  // Reserve the last six seconds for the first visible frame on slower GPUs.
+  if(!touch&&navigator.deviceMemory>=8&&performance.now()<24000){
+    const deadline=Math.min(24000,performance.now()+5000)
+    await prepareDraws(renderer,camera,world,deadline,progress)
+    if(performance.now()<deadline)castShadows.preload()
+    // Queue the night post-process in daylight too if there is time left.
+    output(prefs.quality,0,performance.now()<deadline?'preload':'still')
+  }
   await progress(1,'准备出发')
   await nextFrame()
   $('#boot').classList.add('done')

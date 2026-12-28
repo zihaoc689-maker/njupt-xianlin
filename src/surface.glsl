@@ -17,7 +17,7 @@ varying vec3 vWorld;
 varying vec3 vWN;
 flat in vec2 vWindowSide;
 varying vec2 vUV;
-varying float vKind;
+flat in float vKind;
 
 float hash(vec2 p) {
   vec3 v = fract(p.xyx * vec3(.1031, .1030, .0973));
@@ -247,6 +247,7 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
   // On dense planting most fragments fall in the holes around a leaf.
   // Reject those before testing the camera boom or computing lighting.
   vec3 leafColor=vec3(1.);
+  #ifdef LEAF_CUTOUT
   if(k==18||k==27||k==54){
     vec4 leaf=texture2D(uLeaf,uv);
     if(leaf.a<(k==27?mix(.48,.32,smoothstep(20.,105.,distanceToEye)):mix(.424,.215,smoothstep(7.,27.,distanceToEye))))discard;
@@ -264,6 +265,7 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
       if(cover<1.&&hash(floor(gl_FragCoord.xy))>cover)discard;
     }
   }
+  #endif
   vec2 st=abs(normalW.y)>.7?pos:vec2(dot(vWorld.xz,vec2(normalW.z,-normalW.x)),vWorld.y);
   vec3 c=base.rgb;
   vec3 spec=vec3(0.);

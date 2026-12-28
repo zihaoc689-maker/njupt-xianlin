@@ -12,6 +12,7 @@ const {page,browser,errors}=await launch({w:+process.env.W||1920,h:+process.env.
 try{
   const device=await page.evaluate(()=>{
     const g=testGame,gl=g.renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info')
+    window.addEventListener('mousemove',e=>{if(e.isTrusted)e.stopImmediatePropagation()},true)
     g.manual()
     return {gpu:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'unknown'}
   })

@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {clamp,damp,lerp,rng} from './math.js'
 import {sceneGroups,surfaceSubset} from './surface-batches.js'
+import {emptySun,receiveSun,sunTarget} from './sun-filter.js'
+import {M} from './mesh.js'
 import surface from './surface.glsl'
 import seasonSky from './season-sky.glsl'
 const source=seasonSky+surface
@@ -219,7 +221,7 @@ void main(){
 }`
 const header=`
 attribute float styleId;
-varying float vKind;
+flat out float vKind;
 varying vec2 vUV;
 varying vec3 vWorld, vWN;
 flat out vec2 vWindowSide;
@@ -240,6 +242,7 @@ vWN=inverseTransformDirection(transformedNormal,viewMatrix);
 vWindowSide=floor(normal.xz*10.);
 vKind=styleId;
 vUV=uv;
+#ifdef MOVING_DOOR
 if(styleId==110.) {
   // From either side, the padded strips draw back before the walker or
   // camera reaches them. In spring they stay gathered at the doorposts.
@@ -254,10 +257,14 @@ if(styleId==110.) {
   transformed.xz+=slide;
   vWorld.xz+=slide;
 }
+#endif
+#ifdef MOVING_FLAG
 if(styleId==16.) {
  transformed.z+=sin(uTime*3.7+position.x*3.+position.y*.9)*.108;
  transformed.y+=sin(uTime*2.4+position.x*2.)*.042;
 }
+#endif
+#ifdef MOVING_LEAVES
 if(styleId==28.){
  float close=1.-smoothstep(9.,21.,distance(vWorld.xz,uPlayer.xz));
  transformed.y*=close;
@@ -280,9 +287,16 @@ if(styleId==54.||styleId==55.){
  transformed.x+=.035*bend;
  transformed.z+=.024*sin(vWorld.y*2.+uTime*1.75+vWorld.x*.7);
 }
+#endif
 `
-function worldMaterial(uniforms,fragment=source){
+function worldMaterial(uniforms,fragment=source,modes){
   const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+  const has=(...ids)=>!modes||ids.some(k=>modes.has(k))
+  mat.defines={}
+  if(has(M.stripCurtain))mat.defines.MOVING_DOOR=1
+  if(has(M.flag))mat.defines.MOVING_FLAG=1
+  if(has(M.blade,M.floret,M.shoot,M.leaflet,M.willow,M.crown,M.foliage))mat.defines.MOVING_LEAVES=1
+  if(has(M.foliage,M.crown,M.floret,M.vine,M.leaflet,M.hedge))mat.defines.LEAF_CUTOUT=1
   // Exclude every scenery variant from the student lamp shader. Replacing
   // the shader here would also remove the cutout for every leaf and petal.
   mat.userData.scenery=true
@@ -290,6 +304,7 @@ function worldMaterial(uniforms,fragment=source){
   mat.onBeforeCompile=s=>{
     Object.assign(s.uniforms,uniforms)
     s.vertexShader=header+s.vertexShader.replace('#include <project_vertex>',vertexTransform+'\n#include <project_vertex>')
+    receiveSun(s,uniforms)
     s.fragmentShader=fragment+'\n'+s.fragmentShader
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
         if (abs(vKind-27.)<.5) normal*=faceDirection;
@@ -306,6 +321,16 @@ function worldMaterial(uniforms,fragment=source){
 }
 
 export const clocks=['晴日','落日','夜晚']
+// Convert the two seasonal daylight / dusk pairs and shared night colour
+// to linear light once. Time transitions only interpolate existing colours.
+const tones=(...values)=>values.map(v=>new T.Color(v))
+const sunlight=tones(0xfff3d9,0xffe3b8,0xffa057,0xffc581,0x99bcff)
+const skyLight=tones(0xe8f5ff,0xe2ebff,0xffe9e5,0xe0e7fb,0x93b8ff)
+const groundLight=tones(0xddd3bb,0xddd3bb,0xe1b49d,0xebd5b9,0x768bb7)
+const haze=tones(0xc9e2f1,0xdde3eb,0xffcea4,0xf1dac4,0x354a71)
+function tint(out,palette,winter,dusk,night){
+  out.copy(palette[winter]).lerp(palette[2+winter],dusk).lerp(palette[4],night)
+}
 export class Weather {
   constructor(scene,loaded){
     this.scene=scene
@@ -319,7 +344,7 @@ export class Weather {
     scene.add(ambient,sun,sun.target)
     scene.fog=new T.FogExp2(0xcde4f2,.0036)
     const u=this.u={
-      ...loaded,uWinter:{value:0},uRidge:{value:skyline()},uNight:{value:0},uEvening:{value:0},uTime:{value:0},uTraffic:{value:0},
+      ...loaded,uSunDepth:{value:null},uWinter:{value:0},uRidge:{value:skyline()},uNight:{value:0},uEvening:{value:0},uTime:{value:0},uTraffic:{value:0},
       uBike:{value:new T.Vector4(0,0,0,0)},
       uLibraryZ:{value:libraryEntry.z},uPetals:{value:fallenPetals()},uWalkLights:{value:null},uFlare:{value:new T.Vector2(dx.transition,dx.right-dx.shore)},
       uWisteria:{value:new T.Vector4(dx.arc.mid,dx.arc.cy,1/dx.arc.rx,1/dx.arc.ry)},
@@ -345,14 +370,14 @@ export class Weather {
     this.plants.defines={...this.plants.defines,PLANT_PASS:1}
     this.crown=worldMaterial(u)
     this.crown.defines={...this.crown.defines,PLANT_PASS:1,CROWN_ONLY:1}
-    this.glazing=worldMaterial(u)
+    this.glazing=worldMaterial(u,source,new Set([M.clear]))
     this.glazing.defines={...this.glazing.defines,CLEAR_PANES:1}
     Object.assign(this.glazing,{transparent:true,depthWrite:false,opacity:.29,forceSinglePass:true})
     this.mode=0;this.winter=false;this.boost=1
   }
   groupMaterials(){
     this.batches=sceneGroups(this.scene,this.material).map(({modes,meshes},i)=>{
-      const material=worldMaterial(this.u,surfaceSubset(source,modes))
+      const material=worldMaterial(this.u,surfaceSubset(source,modes),modes)
       material.defines={...material.defines,CAMPUS_SET:i}
       for(const mesh of meshes)mesh.material=material
       return material
@@ -379,6 +404,8 @@ export class Weather {
       this.receivers=null
     }
     s.mapSize.set(side,side)
+    if(level>0&&!s.map)s.map=sunTarget(side)
+    this.u.uSunDepth.value=s.map?.depthTexture??(this.emptySun??=emptySun())
     const scale=2048/side
     s.bias=-.00019*scale;s.normalBias=.036*scale
   }
@@ -410,12 +437,15 @@ export class Weather {
   }
   lightActors(){
     const u=this.u
+    const solid=new T.MeshDepthMaterial({colorWrite:false})
     this.scene.traverse(obj=>{
       const m=obj.material
+      if(obj.castShadow&&!obj.customDepthMaterial&&obj.isMesh)obj.customDepthMaterial=solid
       if(!m||m.userData?.scenery||!m.isMeshPhongMaterial&&!(m.isMeshLambertMaterial&&(obj.isInstancedMesh||m.map)))return
       // Sample the same field of street and reading lamps that illuminates
       // the paving, so a moving student passes in and out of pools of light.
       m.onBeforeCompile=shader=>{
+        receiveSun(shader,u)
         Object.assign(shader.uniforms,{lampField:u.uShade,shopField:u.uArcade,shopBounds:u.uShopBounds,dusk:u.uEvening,night:u.uNight})
         shader.vertexShader='varying vec2 lampCoords;\n'+shader.vertexShader.replace('#include <project_vertex>',`
           #include <project_vertex>
@@ -487,12 +517,12 @@ export class Weather {
     target.addScaledVector(side,Math.round(u0/texel)*texel-u0)
     target.addScaledVector(up,Math.round(v0/texel)*texel-v0)
     sun.position.copy(sun.target.position).addScaledVector(dir,192)
-    sun.color.set(winter?0xffe3b8:0xfff3d9).lerp(new T.Color(winter?0xffc581:0xffa057),t).lerp(new T.Color(0x99bcff),n)
+    tint(sun.color,sunlight,winter,t,n)
     sun.intensity=2.74-.36*t-1.98*n+.971*low+1.091*gold
-    ambient.color.set(winter?0xe2ebff:0xe8f5ff).lerp(new T.Color(winter?0xe0e7fb:0xffe9e5),t).lerp(new T.Color(0x93b8ff),n)
-    ambient.groundColor.set(0xddd3bb).lerp(new T.Color(winter?0xebd5b9:0xe1b49d),t).lerp(new T.Color(0x768bb7),n)
+    tint(ambient.color,skyLight,winter,t,n)
+    tint(ambient.groundColor,groundLight,winter,t,n)
     ambient.intensity=1.62-.29*t-.62*n+.17*low+.346*gold
-    scene.fog.color.set(winter?0xdde3eb:0xc9e2f1).lerp(new T.Color(winter?0xf1dac4:0xffcea4),t).lerp(new T.Color(0x354a71),n)
+    tint(scene.fog.color,haze,winter,t,n)
     scene.fog.density=(.00276+.00058*t+.00142*n+.00028*low)*this.boost
   }
 }

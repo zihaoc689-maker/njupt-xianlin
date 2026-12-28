@@ -23,7 +23,7 @@ import {outskirts} from './outskirts.js'
 // Keep lettering and net openings transparent in the shadow pass, including
 // instanced baskets, or a flat rectangular shadow shows up on the pavement.
 function detailShadow(uniform){
-  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
+  const depth=new T.MeshDepthMaterial({colorWrite:false,side:T.DoubleSide})
   depth.onBeforeCompile=program=>{
     program.uniforms.uLetters=uniform
     program.vertexShader='attribute float styleId;varying float signStyle;varying vec2 signUV;\n'+
@@ -90,6 +90,15 @@ export async function makeWorld(renderer,progress){
   const screens=winterScreens(scene,material,b.atlas)
   const restaurant=canteenScreens(scene,material,b.atlas)
   const traffic=streetCars(scene,material,signDepth,b.atlas)
+  // Classify once per shared geometry. Solid objects skip fetching UVs
+  // and testing the lettering and wire masks in every shadow pass.
+  const masks=new Map()
+  const masked=new Set([M.sign,M.flag,M.gilded,M.litSign,M.campusName,M.track,M.field,M.stripe,M.wire])
+  for(const {mesh} of parts)if(mesh.customDepthMaterial===signDepth){
+    const g=mesh.geometry
+    if(!masks.has(g))masks.set(g,g.attributes.styleId.array.some(k=>masked.has(k)))
+    if(!masks.get(g))mesh.customDepthMaterial=undefined
+  }
   // Coloured laundry and stadium seats can share that same shader, too.
   // Neutral colours are read from a single static GPU buffer for the rest.
   let capacity=1
@@ -101,7 +110,7 @@ export async function makeWorld(renderer,progress){
     capacity=Math.max(capacity,obj.instanceMatrix.count)
     uncoloured.push(obj)
   })
-  const {arrange,person}=instanceDraw(parts,weather,b.walls,site.southGate)
+  const {arrange,person}=instanceDraw(parts,weather,b.walls)
   const showScenery=scenerySectors(scene,parts)
   const neutral=new T.InstancedBufferAttribute(new Float32Array(capacity*3).fill(1),3)
   for(const obj of uncoloured)obj.instanceColor=neutral
@@ -117,11 +126,13 @@ export async function makeWorld(renderer,progress){
     // The hilltop and raised cameras have a longer atmospheric range. Do not
     // cut the city or its trees off halfway to the visible horizon.
     const reach=aerial?2840:Math.min(1190,537/Math.max(weather.boost,.45))
-    leaves.prepare(x,z,aerial,ctx.detail,camera,reach+13)
+    const nearby=showScenery(x,z,reach,aerial,weather.winter)
+    camera?.updateMatrixWorld()
+    const reflecting=camera&&lake.userData.prepare(camera,nearby.parts)
+    const view=arrange(camera,aerial,nearby,reflecting)
+    leaves.prepare(x,z,aerial,ctx.detail,camera,reach+13,view)
     leaves.blossom(x,z,t,aerial||weather.winter,ctx.detail)
-    showScenery(x,z,reach,aerial,weather.winter)
-    arrange(camera,aerial)
   }
-  return {scene,site,ctx,parts,weather,update,lake,life,traffic}
+  return {scene,site,ctx,parts,weather,update,lake,life,traffic,leaves}
 }
 

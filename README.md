@@ -101,7 +101,8 @@
 - **鸟瞰**用 `WASD` 平移、滚轮缩放、拖动画面转动，点击地名可定位到入口。点右上方指北针使北方朝上。按 `X` 返回原位置，按 `Enter` 在新地点落地。使用鼠标时，只有独立鸟瞰模式需要拖动旋转。
 - **触屏**用左侧摇杆移动，在右侧滑动转向。自行车按钮上下车，跑步按钮切换加速，骑车时按住「刹车」。点击小地图查找地点，双指缩放。触屏操作已在 Chrome 模拟设备上测试。
 - **存档**在浏览器允许的情况下，本地保留印章、形象、灵敏度、画质、季节、行人和按键提示偏好。普通入口从南门出发。相同文件换路径或换浏览器时，原记录可能无法读取。
-- **画质**默认选「均衡」。快速转向、跑步或骑行时，在支持的显卡上暂时把多重采样抗锯齿从 4 倍调到 2 倍，停稳或进入拍照模式后恢复。只有持续掉帧才降低渲染分辨率，稳定后逐步恢复。选「精细」可以固定高画质，低功耗设备可选「流畅」。
+- **画质**默认选「均衡」。步行、跑步、骑行或快速转向时，支持 2 倍采样的显卡会暂时把多重采样抗锯齿从 4 倍调到 2 倍，停稳或拍照时恢复。持续低于约 48 帧/秒才会下调渲染分辨率，稳定后逐步恢复。选「精细」可以固定高画质，低功耗设备可选「流畅」。
+- **进入校园**时，游戏会利用加载时间预先准备沿途建筑、树木和草地，减少第一次转身或抵达新地点时的停顿。额外预载最多安排约 5 秒，进入页面 24 秒后不再安排新批次。触屏设备、浏览器报告内存不足 8 GB 或未提供内存信息时，会跳过这一步。
 - **操作延迟**显卡繁忙时，游戏会限制排队的画面数量，继续接收鼠标移动并更新人物位置。若预览窗口不允许指针锁定，请直接用浏览器打开本地 HTML。刚按过 `Esc` 时，浏览器可能暂时限制再次捕获，稍等后再单击画面。
 
 ## 可以去哪里
@@ -171,9 +172,11 @@ npm.cmd test
 - `src/world-data.js`、`src/site.js` 和 `src/places.js` 组织场景布局、碰撞和地标。`src/landform.js`、`src/roads.js`、`src/pavement.js` 生成地面和路网。`src/architecture.js` 与各区模块生成建筑。`src/interior.js`、`src/refectory.js`、`src/stage.js` 生成室内场景。
 - `src/dingxin.js` 定义步道的线位和铺装，`src/avenue.js` 布置树带、支架、灯柱与休息台，`src/wisteria.js` 构建弧架、藤蔓、花穗及木椅。`src/basins.js`、`src/shoreline.js` 与 `src/waterfront.js` 共用湖岸和桥下水面的几何坐标。
 - `src/input.js`、`src/mouse.js`、`src/player.js`、`src/student.js` 和 `src/bicycle.js` 负责输入、移动、人物及骑行姿态。`src/navigation.js` 基于通行检测生成路线，`src/map.js` 在同一坐标系里绘制地图。
+- `src/prepare-draws.js` 分批预载模型并复用游戏内的显卡缓冲。`src/instance-draw.js` 与 `src/tile-ranges.js` 分别筛选主视野和太阳阴影中的模型与三角形。`src/mirror-region.js` 计算中博湖和南门水池在屏幕上的范围，控制倒影绘制。`node tools/draw-culling.mjs` 可独立检查阴影范围切换、近岸视角和水面边缘。
 - `node tools/check.mjs --cpu` 可单独复查地标、步行、骑行和落点。完整测试还会打开测试版及最终 HTML，验证首次单击捕获指针、连续多圈转向、Alt 自由观察、骑行、触屏、室内交互、导出照片、保存印章和断网运行，并单独验证版本更新。
 - `node tools/promenade.mjs` 检查东侧步道、路口、球墩和花架座椅，`node tools/court.mjs` 检查南区球场沿线、六个入口和休息区，`node tools/shore.mjs` 检查湖岸、桥下水面及室外阶梯。`node tools/road-audit.mjs --csv` 会重算[路面净距](./docs/roads.csv)。运行 `node tools/build.mjs --test` 后，用 `node tools/avenue-play.mjs` 验证步道的浏览器操作、花穗轮廓和 24 个骑行回望视角。`node tools/paving-stability.mjs` 检查移动时路面闪烁和树影稳定性。
 - `npm run profile:turn` 在真实动画循环中模拟连续两圈鼠标转向。默认以 1920 × 1280 测南区运动场、南门、南三食堂、时光长廊、湖边和图书馆。也可以执行 `npm run profile:turn -- south3 lake south3,night`。输出包含平均每秒帧数，以及帧间隔（`frame`）、渲染开始到检测到显卡完成的时间（`lag`）等指标的平均值、95 分位和最大值，时间单位为毫秒。该等待时间不包括屏幕显示延迟。对照不同版本时请使用相同浏览器和硬件，核对首尾分辨率，并关闭其他占用显卡的程序。
+- `npm.cmd run profile:play` 在 3120 × 2080 的浏览器窗口中分别测量沿鼎新大道步行、加速骑行并按 Alt 环视两圈、环骑南三和梅兰夜行。默认各 6 秒，可用环境变量 `SECONDS_PER_ROUTE` 调整。输出包括帧率、帧间隔的 95 和 99 分位、最慢帧、超过 33.3 毫秒的帧数、实际渲染尺寸和行进距离。脚本还检查加载画面能否在 30 秒内消失。两个性能脚本都支持通过 `PROFILE_OUT` 保存逐帧 JSON，或通过 `PROFILE_SOURCE` 指定已有的测试版 HTML。
 - 在测试版上执行 `node tools/mouse.mjs`，可在南区运动场复查镜头跳变。测试模拟单次和连续异常位移，检查步行、骑行、两种视角、Alt 环视和三档灵敏度，并用浏览器连续发送 35 次鼠标移动，核对累计转角。
 - 在测试版上执行 `node tools/window-stability.mjs`，会以三档画质跟踪梅兰夜行开场的 9 个窗格。`node tools/window-route.mjs` 单独复查整条路线的 2,232 帧，按窗格和距离核对亮灯状态，跳过被树枝、廊柱遮住的采样点。
 - 浏览器测试默认使用 Chrome。要用 Edge 复测，在当前 PowerShell 窗口中设置 `$env:CAMPUS_BROWSER='msedge'` 后执行 `npm.cmd test`。
