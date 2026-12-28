@@ -97,6 +97,7 @@
 | `O` / `?` | 设置学生形象、转向灵敏度、画质、季节、行人和提示 / 查看操作说明 |
 
 - **地图**有 168 个命名地点，其中 162 个在室外。搜「教3」「梅苑」「55」「K2」「交通车站」「南区网球场」「手球场」或「观众席」都能找到对应地点。点地图上的空地也可以自选目的地。选「直接前往」会在附近可通行的位置步行落地。
+- **鼠标转向**在捕获指针后优先使用原始位移，不支持时自动改用普通指针锁定。游戏会过滤突然出现的大幅异常位移，保留连续转动。若手感与系统光标不同，可按 `O` 调整转向灵敏度。
 - **鸟瞰**用 `WASD` 平移、滚轮缩放、拖动画面转动，点击地名可定位到入口。点右上方指北针使北方朝上。按 `X` 返回原位置，按 `Enter` 在新地点落地。使用鼠标时，只有独立鸟瞰模式需要拖动旋转。
 - **触屏**用左侧摇杆移动，在右侧滑动转向。自行车按钮上下车，跑步按钮切换加速，骑车时按住「刹车」。点击小地图查找地点，双指缩放。触屏操作已在 Chrome 模拟设备上测试。
 - **存档**在浏览器允许的情况下，本地保留印章、形象、灵敏度、画质、季节、行人和按键提示偏好。普通入口从南门出发。相同文件换路径或换浏览器时，原记录可能无法读取。
@@ -168,9 +169,10 @@ npm.cmd test
 
 - `src/world-data.js`、`src/site.js` 和 `src/places.js` 组织场景布局、碰撞和地标。`src/landform.js`、`src/roads.js`、`src/pavement.js` 生成地面和路网。`src/architecture.js` 与各区模块生成建筑。`src/interior.js`、`src/refectory.js`、`src/stage.js` 生成室内场景。
 - `src/dingxin.js` 定义步道的线位和铺装，`src/avenue.js` 布置树带、支架、灯柱与休息台，`src/wisteria.js` 构建弧架、藤蔓、花穗及木椅。`src/basins.js`、`src/shoreline.js` 与 `src/waterfront.js` 共用湖岸和桥下水面的几何坐标。
-- `src/input.js`、`src/player.js`、`src/student.js` 和 `src/bicycle.js` 负责输入、移动、人物及骑行姿态。`src/navigation.js` 基于通行检测生成路线，`src/map.js` 在同一坐标系里绘制地图。
+- `src/input.js`、`src/mouse.js`、`src/player.js`、`src/student.js` 和 `src/bicycle.js` 负责输入、移动、人物及骑行姿态。`src/navigation.js` 基于通行检测生成路线，`src/map.js` 在同一坐标系里绘制地图。
 - `node tools/check.mjs --cpu` 可单独复查地标、步行、骑行和落点。完整测试还会打开测试版及最终 HTML，验证首次单击捕获指针、连续多圈转向、Alt 自由观察、骑行、触屏、室内交互、导出照片、保存印章和断网运行，并单独验证版本更新。
 - `node tools/promenade.mjs` 检查东侧步道、路口、球墩和花架座椅，`node tools/court.mjs` 检查南区球场沿线、六个入口和休息区，`node tools/shore.mjs` 检查湖岸、桥下水面及室外阶梯。`node tools/road-audit.mjs --csv` 会重算[路面净距](./docs/roads.csv)。运行 `node tools/build.mjs --test` 后，用 `node tools/avenue-play.mjs` 验证步道的浏览器操作、花穗轮廓和 24 个骑行回望视角。`node tools/paving-stability.mjs` 检查移动时路面闪烁和树影稳定性。
+- 在测试版上执行 `node tools/mouse.mjs`，可在南区运动场复查镜头跳变。测试模拟单次和连续异常位移，检查步行、骑行、两种视角、Alt 环视和三档灵敏度，并用浏览器连续发送 35 次鼠标移动，核对累计转角。
 - 在测试版上执行 `node tools/window-stability.mjs`，会以三档画质跟踪梅兰夜行开场的 9 个窗格。`node tools/window-route.mjs` 单独复查整条路线的 2,232 帧，按窗格和距离核对亮灯状态，跳过被树枝、廊柱遮住的采样点。
 - 浏览器测试默认使用 Chrome。要用 Edge 复测，在当前 PowerShell 窗口中设置 `$env:CAMPUS_BROWSER='msedge'` 后执行 `npm.cmd test`。
 - `npm.cmd run screenshots` 生成带操作界面的截图。`npm.cmd run gallery` 按 `src/visits.js` 的机位更新新版实机图，旧版图片随相册保留。只更新室外时可分别用 `npm.cmd run screenshots -- --outside` 和 `npm.cmd run gallery -- --outside`。`npm.cmd run test:gallery` 检查对照、全屏、视频和游戏跳转。

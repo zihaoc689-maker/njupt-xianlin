@@ -8,7 +8,14 @@ try{
     const q=g.player
     return {position:q.pos.toArray(),v:q.speed,a:q.yaw,c:q.viewYaw,ride:q.riding,dist:q.meters,first:q.first,air:q.air,where:g.here}
  },[n,dt])
- await p.evaluate(()=>{testGame.manual();document.querySelector('#notice').style.opacity=0})
+ await p.evaluate(()=>{
+   testGame.manual()
+   // This is a keyboard-only riding replay. Windows can deliver physical
+   // mouse input to a headless raw pointer lock during screenshots. Use
+   // standard lock here. lock.mjs exercises native mouse steering on a bike.
+   testGame.control.rawLock=false
+   document.querySelector('#notice').style.opacity=0
+ })
  await p.keyboard.press('b')
  let b=await frames(1)
  assert.equal(b.ride,true)

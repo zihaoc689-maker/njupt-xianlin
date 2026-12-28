@@ -1,4 +1,5 @@
 import {clamp} from './math.js'
+import {MouseMotion} from './mouse.js'
 
 export const movingKeys=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyQ','KeyF','Space','ShiftLeft','ShiftRight']
 const hotkeys={KeyM:'map',KeyV:'view',KeyE:'interact',KeyT:'time',KeyH:'hud',KeyP:'photo',KeyL:'lock',KeyR:'home',KeyG:'guide',KeyJ:'book',KeyO:'settings',Slash:'help',Escape:'close',KeyB:'cycle',KeyN:'sound',KeyC:'camera',KeyX:'aerial',Enter:'enter'}
@@ -11,6 +12,8 @@ export class Controls {
   brakeTouch=null
   sensitivity=1
   cursorFree=false;pendingLock=false;hadLock=false;seenMouse=false;clicked=false
+  mouse=new MouseMotion()
+  rawLock=true;promiseLock=false
   alt=new Set()
   get captured(){return document.pointerLockElement===this.canvas}
   constructor(canvas,player,action){
@@ -53,9 +56,14 @@ export class Controls {
         if(!this.alt.size)this.free(false)
       }
     })
-    window.addEventListener('blur',()=>this.reset())
+    window.addEventListener('blur',()=>{
+      this.reset()
+      // Stop requesting relative input while another window is active.
+      if(this.captured)document.exitPointerLock()
+    })
+    const viewHeight=()=>clamp(innerHeight,610,1120)
     const rotate=(dx,dy,touch=false)=>{
-      const factor=(touch?3.3:2.58)*this.sensitivity/Math.max(610,Math.min(innerHeight,1120))
+      const factor=(touch?3.3:2.58)*this.sensitivity/viewHeight()
       if(Math.abs(dx)+Math.abs(dy)>0&&!this.player.freeLook)this.lastLook=performance.now()
       ;(this.orbit?.active?this.orbit:this.player).look(dx*factor,dy*factor)
     }
@@ -74,15 +82,23 @@ export class Controls {
       document.activeElement?.blur()
     })
     canvas.addEventListener('pointermove',e=>{
+      if(e.pointerType==='mouse'&&!this.orbit?.active&&!this.paused){
+        this.mouse.packet=e
+        return
+      }
       if(this.paused||this.lookId!==e.pointerId||document.pointerLockElement)return
       rotate(e.clientX-this.lastX,e.clientY-this.lastY,e.pointerType==='touch')
       this.lastX=e.clientX;this.lastY=e.clientY
     })
     document.addEventListener('mousemove',e=>{
       if(this.paused||this.orbit?.active||e.sourceCapabilities?.firesTouchEvents)return
+      if(document.hidden||!document.hasFocus())return
       if(!this.captured&&(this.cursorFree||e.target!==canvas))return
       this.seenMouse=true
-      if(e.movementX||e.movementY)rotate(e.movementX,e.movementY)
+      // About 27 degrees per individual report at normal sensitivity.
+      // The threshold is not a speed limit on an entire rendered frame.
+      const limit=Math.max(88,.18*viewHeight()/Math.max(1,this.sensitivity))
+      this.mouse.move(e,limit,rotate)
     })
     const end=e=>{
       if(this.lookId===e.pointerId){this.lookId=null;canvas.classList.remove('grabbing')}
@@ -136,6 +152,7 @@ export class Controls {
       brake.classList.remove('active')
     })
     document.addEventListener('pointerlockchange',()=>{
+      this.mouse.reset()
       this.pendingLock=false
       this.clicked=false
       if(this.captured){
@@ -146,9 +163,12 @@ export class Controls {
       }
       action('refresh')
     })
-    document.addEventListener('pointerlockerror',()=>this.lockFailed())
+    // Promise-based implementations also fire an error event. In particular
+    // the first one must not cancel an in-progress fallback to regular lock.
+    document.addEventListener('pointerlockerror',()=>{if(!this.promiseLock)this.lockFailed()})
   }
   free(on){
+    if(on!==this.player.freeLook)this.mouse.reset()
     this.player.freeLook=on
     document.body.classList.toggle('looking',on)
   }
@@ -159,31 +179,40 @@ export class Controls {
       this.action('lockError')
     }
   }
-  engage(clicked=false){
+  async engage(clicked=false){
     if(this.paused||this.orbit?.active||this.captured||this.pendingLock)return
     if(!clicked&&matchMedia('(pointer:coarse)').matches&&!this.seenMouse)return
     this.clicked=clicked
     this.cursorFree=false
     if(!this.canvas.requestPointerLock){this.lockFailed();return}
     this.pendingLock=true
+    const request=()=>{
+      const promise=this.rawLock?this.canvas.requestPointerLock({unadjustedMovement:true}):this.canvas.requestPointerLock()
+      this.promiseLock=!!promise?.then
+      return promise
+    }
     try{
-      // Request relative movement within the actual pointerdown or key
-      // gesture. No mouse button needs to stay down once the lock is granted.
-      const promise=this.canvas.requestPointerLock()
-      promise?.catch(()=>this.lockFailed())
-    }catch{this.lockFailed()}
+      // Ask for relative hardware input within the click/key gesture. Only
+      // retry when the browser cannot provide it, never on a permission denial.
+      await request()
+    }catch(error){
+      if(this.rawLock&&(error?.name==='NotSupportedError'||error instanceof TypeError)){
+        this.rawLock=false
+        try{await request();return}catch{}
+      }
+      this.lockFailed()
+    }
   }
   async toggleLock(){
     if(document.pointerLockElement){document.exitPointerLock();return}
-    this.cursorFree=false
-    if(!this.canvas.requestPointerLock)throw Error('浏览器不支持锁定指针')
-    await this.canvas.requestPointerLock()
+    await this.engage(true)
   }
   recenter(){
     this.knob.style.transform=''
     this.stickX=this.stickZ=0;this.stickId=null
   }
   reset(){
+    this.mouse.reset()
     this.active.clear()
     this.alt.clear()
     this.free(false)
