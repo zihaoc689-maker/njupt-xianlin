@@ -1,10 +1,24 @@
 # 仙林校区视频沿线
 
-[游戏](https://zihaoc689-maker.github.io/njupt-xianlin/)　·　[实机相册](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#evening-start)　·　[梅兰夜行](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/meilan)　·　[鼎山骑行](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/dingshan)　·　[环骑南三](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/third)　·　[道路检查](./roads.md)
+[游戏](https://zihaoc689-maker.github.io/njupt-xianlin/)　·　[实机相册](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#evening-start)　·　[梅兰夜行](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/meilan)　·　[鼎山骑行](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/dingshan)　·　[环骑南三](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/third)　·　[东门漫步](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/east)　·　[道路检查](./roads.md)
 
-相册的「视频沿线」按 31 段实拍素材分组。表内地点链接打开游戏，其他机位链接打开相册。编号采用拍摄时间的六位数字或原文件名的前八位，方便核对本地素材。
+相册的「视频沿线」按 36 段实拍素材分组。表内地点链接打开游戏，其他机位链接打开相册。编号采用拍摄时间的六位数字或原文件名的前八位，方便核对本地素材。
 
 相册展示游戏实机画面。可拖动的分界线两侧是对应改动前后的游戏版本。旧版同一位置若被建筑或货架遮挡，保留更新后的单张画面。人物、普通车流、停车顺序与实拍有差异。
+
+## 东门与战邮路
+
+[东门漫步](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/east)　·　[17 组同机位对照](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#east-gate)　·　[92.1 秒实机录像](https://zihaoc689-maker.github.io/njupt-xianlin/docs/web/east-walk.mp4)
+
+从柜墙内侧出发，绕到校外黄网格，再经人行闸机、信箱廊和邮局进入快递通道。地图和沿街指示牌按实拍中的蓝色路牌标为「战邮路」，仍可用「学鼎路」搜索东门。路线串联了五段素材能相互辨认的地点，间距和对街建筑按画面估算。行人、普通车辆和到达时间由游戏安排。
+
+| 素材 | 游戏入口 | v1.2.3 与新版的冬日画面 |
+| --- | --- | --- |
+| f227efb5 | [东门岗亭](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/east-gate) | [战邮路 · 东门](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#east-gate) · [取餐柜内侧](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#east-shade) · [东门取餐柜](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#east-lockers) · [人行与自行车通道](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#east-readers) · [东门信箱廊](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#east-boxes) · [橙色帐篷和三轮车](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#east-trike) · [蓝棚自提点](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#east-stall) |
+| 1d2a4b05 | [取餐小道](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/east-notice) | [树下的取餐小道](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#east-notice) |
+| 389fecf8 | [战邮路](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/east-sign) | [战邮路路牌](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#east-sign) · [战邮路南侧树坡](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#east-bikes) |
+| 0fc9362a | [邮局西门](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/east-post) | [南邮仙林邮局](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#east-post) · [邮局西侧的红篷](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#east-lane) · [装卸区转角](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#east-truck) · [林地边的宣传栏](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#east-boards) |
+| 1f57b915 | [快递通道](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/east-parcels) | [东门快递通道](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#east-parcels) · [快递服务中心](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#east-sort) · [林间横道](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#east-path) |
 
 ## 88a6d926 · 环骑南三食堂
 

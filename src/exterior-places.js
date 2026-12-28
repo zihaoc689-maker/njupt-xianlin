@@ -1,3 +1,4 @@
+import {E,lockerWall} from './east-plan.js'
 import {arena,diningThree} from './blocks.js'
 import {wenyuan,streetLimits,streetProfile} from './perimeter.js'
 
@@ -65,6 +66,21 @@ export function exteriorLabel(site,x,y,z,local,street){
   const inside=(f,l,r,b,t)=>{
     const [u,v]=f.local(x,z)
     return u>=l&&u<=r&&v>=b&&v<=t
+  }
+  if(y<3&&x>305&&z< -996&&z> -1165){
+    const [u,v]=E.local(x,z)
+    if(u>26&&u<37&&v< -5.45&&v> -13.7)return '东门 · 人行自行车通道'
+    if(u>25&&u<36.4&&Math.abs(v)<=5.45)return '东门 · 门岗'
+    if(inside(lockerWall,-.64,18.76,-5.5,4.213))return '东门取餐柜'
+    if(u>35&&u<80&&v<36&&v> -24)return '东门外'
+    if(u> -20.9&&u<28.64&&v> -42.52&&v< -29.52)return '快递服务中心'
+    if(u> -21.32&&u<3.23&&v> -18.179&&v< -7.26)return '南邮仙林邮局'
+    if(u> -2.86&&u<21.08&&v>7.679&&v<14.2)return '东门信箱廊'
+    if(u> -43.99&&u< -21.32&&v< -8.22&&v> -60.15)
+      return v> -20?'战邮路 · 宣传栏':Math.abs(v+35.68)<1.58?'邮局西侧 · 林间横道':'邮局西侧 · 树林'
+    if(street===site.eastGate.mail&&v< -8.22)return '邮局西侧 · 服务巷'
+    if(street===site.eastGate.west&&v< -8.22)return '手球场东侧'
+    if(street===site.eastGate.main)return '战邮路'
   }
   const [cx,cz]=diningThree.local(x,z)
   if(cx>-55&&cx<58&&cz>-72&&cz<56&&y<5.8){

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {launch} from './browser.mjs'
 import {rideStops,pairs,extras,outdoorPairs} from '../src/visits.js'
+import {eastViews} from '../src/east-views.js'
 import {all,paired,photoIndex} from './gallery-data.mjs'
 import {pt,DEG} from '../src/math.js'
 
@@ -20,7 +21,8 @@ const filtered=items.filter(([id])=>!skip.has(id)&&(!partial.length||partial.inc
 const batches=old?[
   [filtered.filter(item=>item[4]==='37e2371b'),'.test/before-meilan-night/game.html'],
   [filtered.filter(([id])=>id.startsWith('third-')),process.env.THIRD_BASELINE||'.test/before-third-ride/game.html'],
-  [filtered.filter(item=>rideStops.includes(item)&&!item[0].startsWith('third-')&&item[4]!=='37e2371b'),'.test/before-south-video/game.html'],
+  [filtered.filter(item=>eastViews.includes(item)),process.env.EAST_BASELINE||'.test/before-east/game.html'],
+  [filtered.filter(item=>rideStops.includes(item)&&!eastViews.includes(item)&&!item[0].startsWith('third-')&&item[4]!=='37e2371b'),'.test/before-south-video/game.html'],
   [filtered.filter(item=>outdoorPairs.includes(item)),'.test/before-walkway/game.html'],
   [filtered.filter(item=>pairs.includes(item)&&!outdoorPairs.includes(item)),'.test/before/game.html']
 ]:[[filtered,undefined]]
@@ -38,7 +40,7 @@ for(const [shots,source] of batches){
       g.step(Math.max(0,.44-g.t),false)
     })
     let count=0,quiet=false
-    const clearView=new Set(['e-bikes','lab-path','crest-top','first-approach','gate-shield','westward','wheel-mark','tea-poster','fruit-south','crest-lit','print-shop','print-box','column-bike','lychee-poster','mobile-notices','second-lit','print-flaps','lan-privet','vent-wall','grove-mouth','bulletin-bend','canopy-lane'])
+    const clearView=new Set(['east-stall','east-trike','east-readers','e-bikes','lab-path','crest-top','first-approach','gate-shield','westward','wheel-mark','tea-poster','fruit-south','crest-lit','print-shop','print-box','column-bike','lychee-poster','mobile-notices','second-lit','print-flaps','lan-privet','vent-wall','grove-mouth','bulletin-bend','canopy-lane'])
     for(const [id,label,,pose,clip,cue] of shots){
       const [u,v,yaw=0,pitch=0,time=0,third=0,bike=0,lift=0,fov=0,under=0,winter=0]=typeof pose==='string'?[]:pose
       if(clearView.has(id)!==quiet){

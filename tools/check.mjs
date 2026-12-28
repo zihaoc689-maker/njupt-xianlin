@@ -24,6 +24,7 @@ import {libraryRoute} from './library-route.mjs'
 import {activityRoute} from './activity-route.mjs'
 import {films} from './gallery-data.mjs'
 import {thirdCanteen} from './third-canteen.mjs'
+import {eastGate} from './east-gate.mjs'
 import {northRoute} from './north-route.mjs'
 
 const script=(name,...args)=>{
@@ -61,7 +62,7 @@ for(const o of ctx.site.objects)if(o.kind==='tree'){
 console.log(crowns,'seasonal crowns aligned and clear approach at the scholar stone.')
 const points=places(ctx)
 assert.equal(new Set(points.map(p=>p.id)).size,points.length)
-assert.equal(points.length,168)
+assert.equal(points.length,170)
 assert.equal(points.filter(p=>p.stamp).length,16)
 assert.equal(points.filter(p=>p.indoor).length,6)
 assert.equal(ctx.site.pads.length,81)
@@ -117,7 +118,7 @@ for(const [id,title,,pose] of stops){
     assert.equal(!!ctx.site.roomAt(x,z),false,'Outdoor video entered a room at '+id)
     const area=exteriorLabel(ctx.site,x,y,z,nearest(outdoor,x,z),ctx.site.roadAt(x,z,1.46))
     assert(area,'Missing area at '+id)
-    const expected={bronze:'后母戊鼎','low-stand':'西看台下停车道','east-window':'北区运动场东看台','sports-under':'新体育馆中庭','clinic-canopy':'门诊部','return-stair':'新体育馆 1 号门'}
+    const expected={'east-boards':'战邮路 · 宣传栏','east-post':'南邮仙林邮局','east-shade':'东门取餐柜','east-readers':'东门 · 人行自行车通道','east-parcels':'快递服务中心',bronze:'后母戊鼎','low-stand':'西看台下停车道','east-window':'北区运动场东看台','sports-under':'新体育馆中庭','clinic-canopy':'门诊部','return-stair':'新体育馆 1 号门'}
     if(expected[id])assert.equal(area,expected[id],id)
   }
   assert.equal(student.riding,!!pose[6]&&Array.isArray(pose),id)
@@ -140,7 +141,7 @@ for(const p of points){
 }
 for(const step of [1/12,1/30,1/120])assert.equal(walkAll(ctx,[],step).length,0)
 console.log('\n• Exterior route tests')
-for(let test of [meilan,southGate,traffic,southRide,gatewayRoute,westRoute,libraryRoute,activityRoute,northRoute])test(ctx)
+for(let test of [meilan,southGate,eastGate,traffic,southRide,gatewayRoute,westRoute,libraryRoute,activityRoute,northRoute])test(ctx)
 thirdCanteen(ctx,points)
 script('frame-pacing')
 script('draw-culling')
@@ -155,6 +156,6 @@ script('auto')
 if(!process.argv.includes('--cpu')){
   script('build')
   script('build','--test')
-  for(const task of ['lock','mouse','controls','ride','quality','season','rooms','scenery','paving-stability','avenue-play','window-stability','night-walk','day-ride','third-ride','touch','release','updates','invitations'])script(task)
+  for(const task of ['lock','mouse','controls','ride','quality','season','rooms','scenery','paving-stability','avenue-play','window-stability','night-walk','day-ride','third-ride','east-walk','touch','release','updates','invitations'])script(task)
 }
 console.log('\nAll checks passed.')

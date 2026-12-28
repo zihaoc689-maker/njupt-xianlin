@@ -6,8 +6,8 @@ import {frame} from './math.js'
 
 // White city delivery lorry seen at the Teaching 4 speed cushion. Park it
 // in the lay-by to leave the southbound lane open to riders and walkers.
-function lorry(b,g){
-  const ivory=0xe3e1da,steel=0xb0b3b4,coal=0x2e3135,rubber=0x1a1d21,red=0xa82223
+function lorry(b,g,scarlet=false){
+  const ivory=scarlet?0xb61e24:0xe3e1da,steel=0xb0b3b4,coal=0x2e3135,rubber=0x1a1d21,red=0xa82223
   const box=(x,y,z,w,h,d,tone,k=M.metal)=>b.cub(g,x,y,z,w,h,d,tone,k)
   const rod=(a,q,r,c)=>b.rod(a,q,r,c,6,r,M.metal,false)
   const rear=frame(0,-2.897,Math.PI)
@@ -22,7 +22,7 @@ function lorry(b,g){
     for(let y of [1.183,3.217])box(s*.997,y,-.741,.044,.047,4.248,0xc8c7c0)
     for(let j=0;j<22;j++){
       const z=-2.739+j*.191
-      box(1.002*s,2.192,z,.012,1.992,.013,0xc0c0be)
+      box(1.002*s,2.192,z,.012,1.992,.013,scarlet?0x8b1519:0xc0c0be)
       if(j%2===0)box(s*1.038,1.063,z,.007,.096,.382,j%4?red:ivory,M.paint)
     }
     box(.494*s,2.203,-2.857,.962,2.091,.066,ivory,M.panel)
@@ -41,7 +41,7 @@ function lorry(b,g){
     for(let j=0;j<4;j++)box(.906*s,.306+j*.111,1.564,.247,.034,.258,steel)
   }
   box(0,.844,-2.896,.478,.171,.043,0x284273)
-  b.label(rear,0,.846,.023,.43,.131,'NJ·U1086',ivory,{size:25})
+  b.label(rear,0,.846,.023,.43,.131,scarlet?'NJ·E7520':'NJ·U1086',scarlet?0xeeeae5:ivory,{size:25})
   box(0,1.499,2.078,1.942,1.267,1.287,ivory,M.clearcoat)
   box(0,2.372,1.915,1.932,.679,.917,ivory,M.clearcoat)
   box(0,2.783,1.978,1.952,.163,1.229,ivory,M.clearcoat)
@@ -81,11 +81,11 @@ function lorry(b,g){
   box(0,.617,2.929,1.901,.287,.122,ivory)
   box(0,.59,2.996,1.319,.081,.022,coal)
   box(0,.766,3.023,.457,.151,.05,0x284273)
-  b.label(g,0,.766,3.053,.418,.109,'NJ·U1086',ivory,{size:25})
+  b.label(g,0,.766,3.053,.418,.109,scarlet?'NJ·E7520':'NJ·U1086',scarlet?0xeeeae5:ivory,{size:25})
   b.ball(0,1.507,2.922,.099,.086,.029,steel,14,5,M.metal)
 }
 
-export function deliveryTruck(ctx,g){
-  place(ctx,'vehicle:lorry',g,.004,lorry,176)
+export function deliveryTruck(ctx,g,y=.004,scarlet=false){
+  place(ctx,scarlet?'vehicle:lorry-red':'vehicle:lorry',g,y,(b,f)=>lorry(b,f,scarlet),176)
   return ctx.site.block(...g(),2.081,6.071,g.a,'prop',3.331)
 }

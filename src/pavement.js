@@ -1,3 +1,4 @@
+import {eastCrossing} from './east-plan.js'
 import {M} from './mesh.js'
 import {pt,frame,DEG,S,Grid,offset,along,dist,lerp,clamp,smooth,segmentDistance,rng} from './math.js'
 import {athletics,courtPortals,tilt,courtCrossings} from './blocks.js'
@@ -12,7 +13,7 @@ const crossings=[
   [1396.24,2511.18,10.4,13.84],[1377.94,2403.47,10.4,4.99],[1374,2295.14,10.4],[1374.55,2094.84,10.4,-2.45],
   [1468,1574,10,5],[1370,1289,10,29],[1262,1093,10,29],
   [1201,1061,10,119],[992,1176,10,119],[850,1203,11,29],[662,865,11,29],[835,2816,10],[796,2089,11,90],
-  [1776,1351,10,119],[1396,1995,10,-13],[1469,1782,10,-9],
+  [1180+eastCrossing[0]/S,3000+eastCrossing[1]/S,11,119],[1396,1995,10,-13],[1469,1782,10,-9],
   ...courtCrossings.map(([x,z],i)=>[1180+x/S,3000+z/S,i?7.3:11,i?90:119]),
   ...courtPortals.map(p=>{
     const [x,z]=athletics(136.31,athletics.local(...p)[1])

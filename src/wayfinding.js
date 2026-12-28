@@ -4,7 +4,7 @@ import {place} from './details.js'
 const silver=0xb3bcbc,post=0x65757b,deep=0x205671,cream=0xeeeae2
 const names={
   鼎山东路:'DINGSHAN DONG LU',鼎山南路:'DINGSHAN NAN LU',鼎山西路:'DINGSHAN XI LU',鼎山北路:'DINGSHAN BEI LU',
-  鼎新大道:'DINGXIN DADAO',文鼎路:'WENDING LU',鼎峰路:'DINGFENG LU',学鼎路:'XUEDING LU',桃李路:'TAOLI LU',
+  鼎新大道:'DINGXIN DADAO',文鼎路:'WENDING LU',鼎峰路:'DINGFENG LU',战邮路:'ZHANYOU LU',桃李路:'TAOLI LU',
   青春路:'QINGCHUN LU',桂苑路:'GUIYUAN LU',梅兰西街:'MEILAN XI JIE'
 }
 // Each hint is projected onto a real kerb. Offsets may slide along it to
@@ -16,7 +16,7 @@ const locations=[
   ['鼎山南路',1336,2189,-1],['鼎山南路',1131,2189,1],['鼎山南路',1502,2191,1],
   ['鼎山北路',1168,1082,-1],['鼎山北路',945,1201,1],['鼎山北路',1456,982,-1],
   ['鼎新大道',1180,2838,1],['鼎新大道',1180,2239,-1],['文鼎路',895,2994,1],['文鼎路',1595,2807,-1],
-  ['学鼎路',1543,1482,1],['学鼎路',1731,1375,-1],['鼎峰路',672,899,-1],['鼎峰路',821,1152,1],
+  ['战邮路',1543,1482,1],['鼎峰路',672,899,-1],['鼎峰路',821,1152,1],
   ['桃李路',1506,1020,-1],['青春路',1394,1238,1],['桂苑路',1703,1280,1],['桂苑路',1525,1371,-1],['梅兰西街',1425,2496,-1]
 ]
 function base(b){

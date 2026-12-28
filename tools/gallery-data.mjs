@@ -36,6 +36,11 @@ export const films=[
   ['141809','南门至南一食堂',4],
   ['cc7c657d','南一至南二食堂',4],
   ['8f928f6d','南二食堂至战邮广场',4],
+  ['f227efb5','东门内外',5],
+  ['1d2a4b05','取餐小道',5],
+  ['389fecf8','战邮路和自行车',5],
+  ['0fc9362a','邮局和红篷',5],
+  ['1f57b915','快递区与林间路',5],
 ]
 
 // A camera can be in open space now but completely obstructed in the
@@ -47,6 +52,9 @@ export const all=[...rideStops,...pairs,...extras]
 // Video seeking belongs to the album only. Daytime view stops must
 // not advance the evening crowd clock when a player visits them.
 const rideCue={
+  'east-gate':33.4,'east-shade':3.4,'east-notice':5.3,'east-lockers':12,'east-readers':22.7,
+  'east-boxes':37.4,'east-trike':42,'east-stall':46.8,'east-sign':53.3,'east-bikes':57,
+  'east-post':68.3,'east-lane':74.5,'east-truck':78.6,'east-parcels':84.4,'east-sort':89,
   'third-market':5,'third-south':9.5,'third-taoli':18.5,'third-health':22,
   'third-east':25.4,'third-stairs':27.3,'third-side':38.3,'third-north':42,
   'third-terrace':44.1,'third-pickup':54.2,'third-west':58.5,'third-lane':63.6,

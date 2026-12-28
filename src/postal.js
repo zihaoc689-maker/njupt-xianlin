@@ -1,15 +1,18 @@
 import {M} from './mesh.js'
-import {postOffice,depot} from './blocks.js'
-import {rng} from './math.js'
-import {hall,trim,ink,iron,side} from './architecture.js'
 import {place} from './details.js'
 import {castLetter} from './lettering.js'
-import {glazing,visor} from './public-facade.js'
-import {bed} from './south.js'
+import {acUnit} from './facade.js'
+import {E} from './east-plan.js'
+import {point,tile,steel,iron,notice,barredWindow,binBag,utilityCover,slab,carton} from './east-props.js'
+import {mailGallery} from './mail-gallery.js'
+import {parcelYard} from './east-yard.js'
+import {eastGate} from './east-gate.js'
+import {pickupBay} from './east-lockers.js'
+import {zhanyouStreet} from './east-street.js'
 
-const green=0x14624d,leaf=0x298563,brass=0xe6c474,blue=0x2675a6,dark=0x244056,cream=0xe6e4da,steel=0xc0cbcb
+const green=0x12624a,leaf=0x298563,brass=0xe6c474,ink=0x263137,cream=0xe6e4da
 function letterbox(ctx,f){
-  const {b,site}=ctx,y=-.053
+  const {b,site}=ctx,y=site.floor(...f())
   const cap=(low,high,r,R,c)=>b.post(f.x,f.z,y+low,y+high,r,c,24,R,M.metal)
   cap(0,.075,.346,.346,iron)
   cap(.075,.136,.321,.301,green)
@@ -31,107 +34,159 @@ function letterbox(ctx,f){
   b.label(f,0,y+.941,.269,.256,.1,'信 件',brass,{size:31})
   site.pole(...f(),.311,'prop',1.41)
 }
+function postalMark(b,g,x,y,z,w){
+  // Stylised postal wing and the two lines on the return of the fascia.
+  const uv=b.atlas.draw('east:post',229,68,(c,W,H)=>{
+    c.fillStyle='#f0e078'
+    for(let k=0;k<4;k++){
+      const y=12+k*10
+      c.beginPath();c.moveTo(1+k*4,y);c.lineTo(58-k*3,y)
+      c.lineTo(54-k*3,y+6);c.lineTo(3+k*4,y+6);c.fill()
+    }
+    c.beginPath();c.moveTo(37,5);c.lineTo(47,5);c.lineTo(26,56);c.lineTo(15,56);c.fill()
+    c.fillStyle='#fffdf2';c.textAlign='left';c.font='bold 36px Microsoft YaHei,sans-serif'
+    c.fillText('中国邮政',66,36,160)
+    c.font='bold 22px Arial';c.letterSpacing='1px';c.fillText('CHINA POST',68,59,160)
+  })
+  b.face(g,x,y,z,w,w*68/229,0xf9f7e8,M.sign,1,1,uv)
+}
+
 function office(ctx){
-  const {b,site}=ctx,f=postOffice,g=side(f,19.87,19.23,3)
-  hall(ctx,f,19.87,19.23,2,'admin',{color:0xe0ddc9,accent:green,skip:[3]})
-  site.plaza(...g(0,5.77),21.12,11.638,g.a)
-  site.plaza(...g(-12.861,7.53),5.417,8.067,g.a,'stone')
-  glazing(ctx,g.sub(0,.219),17.38,-.049,3.35,14,2,3,0x355d67,iron)
-  glazing(ctx,g.sub(0,.234),17.171,4.997,2.762,12,3,0,0x466b78,iron)
-  b.cub(g,0,8.046,.339,19.577,.301,1.297,green,M.panel)
-  b.cub(g,0,4.608,.211,19.238,.502,.771,0xe6ddc5,M.limestone)
-  for(let i=-3;i<=3;i++){
-    b.cub(g,i*2.892,6.415,.376,.251,2.974,.667,trim,M.limestone)
-    b.cub(g,i*2.892,6.415,.709,.102,2.942,.061,green,M.metal)
+  const {b,site}=ctx,g=E.sub(-12.6,-12.62,-Math.PI/2),front=E.sub(-4.86,-9.39)
+  // The door belongs to the short west end, not the street elevation.
+  // Stop the shell short of the reveal so there is real parallax through it.
+  b.cub(g,0,1.846,-8.13,6.46,4.04,14.7,0x725341,M.wood)
+  site.block(...g(0,-7.74),6.46,15.48,g.a,'building',4.234)
+  slab(site,-14.78,-13.14,4.64,10.27)
+  b.cub(g,0,.005,.116,6.53,.071,.66,0xafa89b,M.granite)
+  // Recessed vestibule seen through the open leaf.
+  b.cub(g,0,1.453,-.742,4.515,2.964,.052,0x232729)
+  for(let i=0;i<3;i++){
+    b.cub(g,-.074,1.489,-.656+i*.083,3.136-.586*i,2.789,.036,[0x192529,0x263439,0x192222][i],M.matte)
   }
-  for(let t of [-1,1]){
-    b.cub(g,9.116*t,2.297,.226,.799,4.737,.61,0xc6bb9e,M.limestone)
-    b.cub(g,6.36*t,.272,.511,5.329,.682,.733,green,M.panel)
-    b.cub(g,6.36*t,.628,.544,5.373,.093,.808,brass,M.metal)
-    b.cub(g,6.315*t,1.156,.452,4.923,.194,.088,0x339569,M.panel)
-    b.cub(g,6.315*t,1.346,.452,4.923,.096,.088,brass,M.metal)
-    bed(ctx,g.sub(7.838*t,3.448),2.873,1.332,'lime',.234,.456)
+  // Faint shapes behind the doors give the glass a second surface to
+  // reflect against. The shop remains an exterior-only landmark.
+  b.cub(g,-.01,1.791,-.456,1.994,.743,.055,0x193c35)
+  b.cub(g,-.221,1.707,-.422,1.288,.034,.021,0x41624f)
+  b.cub(g,0,.689,-.358,1.983,.101,.573,0x48433b,M.wood)
+  for(let i=0;i<3;i++){
+    const p=g.sub(-.651+i*.597,-.258,i*.15-.102)
+    carton(ctx,p,.744,.479+i*.041,.307-i*.051,.332,i)
+    if(i===1)carton(ctx,p.sub(-.038,0,.19),1,.384,.179,.284,3)
   }
-  visor(ctx,g,3.321,19.271,2.063,14,green)
-  b.cub(g,0,3.871,2.035,19.541,1.144,.268,green,M.panel)
-  b.cub(g,0,4.466,2.091,19.682,.074,.359,brass,M.metal)
-  b.cub(g,0,3.304,2.123,19.734,.073,.363,leaf,M.metal)
-  castLetter(b,g,-1.431,3.889,2.296,4.308,.762,.114,'校园邮局',trim,iron,{size:44,space:.149})
-  b.label(g,2.71,3.897,2.189,3.179,.368,'POST OFFICE',brass,{font:'Arial',size:34})
-  for(let j=0;j<4;j++)b.cub(g,-6.179+j*.137,4.093-j*.142,2.258,1.933-j*.27,.072,.089,brass,M.metal)
-  letterbox(ctx,g.sub(-4.831,2.515))
-  b.cub(g,4.739,1.568,.556,1.282,1.706,.141,cream,M.panel)
-  b.cub(g,4.739,1.987,.654,1.138,.525,.041,green,M.panel)
-  b.label(g,4.739,1.992,.681,1.012,.237,'邮政服务',trim,{size:31})
-  for(let [i,name] of ['信函  /  包裹','报刊  /  邮票'].entries())b.label(g,4.739,1.46-i*.311,.651,.941,.161,name,green,{size:24})
-  site.lights.push({x:g.x,z:g.z,r:6})
-}
-
-function shelves(b,f){
-  const r=rng(154)
-  const cardboard=[0xc58e56,0xb69c7f,0xb38255,0xd4ac78,0xa06f42]
-  b.box(0,1.056,-.271,2.54,2.127,.064,0x344856)
-  for(let h=0;h<=4;h++){
-    const y=h*.49+.119
-    b.box(0,y,0,2.554,.061,.641,steel,0,M.metal)
-    if(h===4)break
-    const n=5-(h%2)
-    for(let i=0;i<n;i++){
-      if(r()<.13)continue
-      const w=r(.293,.448),d=r(.324,.489),t=r(.194,.387),x=(i-(n-1)*.5)*(2.297/n)
-      const box=f.sub(x,.278-d/2,r(-.086,.086))
-      b.cub(box,0,y+.032+t*.5,0,w,t,d,cardboard[Math.floor(r(0,5))],M.canvas)
-      b.cub(box,.02,y+.036+t,.001,.055,.008,d+.01,0xd5b273,M.panel)
-      b.cub(box,.02,y+.036+t*.5,d*.5,.055,t,.012,0xe7bc76,M.panel)
-      b.cub(box,-.065,y+.037+t*.54,d*.5+.004,.113,.101,.009,0xebe9e1)
-      b.cub(box,-.065,y+.04+t*.44,d*.5+.011,.078,.021,.006,iron)
+  b.cub(g,0,2.745,.078,2.102,.098,.164,0x3a3e3e,M.metal)
+  b.cub(g,0,.045,.237,2.315,.013,.384,0x595653,M.granite)
+  for(const s of [-1,1]){
+    b.cub(g,2.769*s,1.414,-.361,.922,3.07,.851,0x976943,M.wood)
+    b.cub(g,s*1.674,1.432,-.384,1.296,2.879,.715,0xefece1,M.panel)
+    for(const u of [1.02,2.33])b.cub(g,u*s,1.43,.036,.08,2.84,.104,0x242928,M.metal)
+    b.cub(g,s*2.408,1.423,.085,.077,2.914,.114,0xb18654,M.bronze)
+    b.cub(g,s*1.028,1.413,-.356,.056,2.914,.687,0x292827,M.metal)
+    const door=g.sub(s*.992,.063,s<0?-1.285:1.667)
+    const x=-s*.475
+    ctx.clear.face(door,x,1.371,0,.951,2.589,0x9fbac2,M.clear)
+    b.cub(door,x,1.197,.006,.948,.061,.016,0x32735d,M.paint)
+    for(const y of [.087,2.663])b.cub(door,x,y,.001,.961,.081,.064,0x6e7979,M.metal)
+    for(const a of [.014,.942])b.cub(door,-s*a,1.375,0,.022,2.631,.051,0x6c7876,M.metal)
+    for(const y of [.228,2.519])b.cub(door,-s*.078,y,0,.153,.121,.075,0x3e4748,M.metal)
+    if(s<0)notice(b,door,.51,1.66,.017,.19,.25,3)
+    site.block(...door(x,0),.954,.081,door.a,'prop',2.707)
+    for(const v of [-.111,.111]){
+      b.post(...door(-s*.841,v),.944,1.771,.018,steel,9,.018,M.metal)
+      for(let y of [1.051,1.656])b.cub(door,-s*.841,y,v*.5,.034,.037,.122,steel,M.metal)
     }
   }
-  for(let x of [-1.234,1.234])b.box(x,1.076,.31,.058,2.147,.055,blue,0,M.metal)
-}
-function lockers(b){
-  b.box(0,1.091,0,2.57,2.183,.665,dark,0,M.panel)
-  for(let j=-2;j<=2;j++){
-    const count=j%2?6:5
-    for(let i=0;i<count;i++){
-      const y=.109+2*(i+.5)/count
-      b.box(j*.498,y,.364,.479,2/count-.018,.073,(i+j)%4===0?blue:0xdfe7e3,0,M.panel)
-      b.box(j*.498+.151,y+.047,.414,.092,.049,.029,iron)
-      b.box(j*.498+.149,y+.05,.432,.079,.012,.009,0xa8cdc8)
+  notice(b,g,1.91,1.759,.028,.58,.832,1)
+  notice(b,g,1.353,1.932,.031,.383,.416,3)
+  notice(b,g,1.365,1.566,.033,.373,.213)
+  b.cub(g,0,3.495,-.137,6.762,1.406,.861,0x0c7054,M.panel)
+  b.cub(g,0,2.784,.213,6.645,.028,.034,0xffedc9,M.light)
+  b.cub(g,0,2.822,.301,6.771,.068,.047,0xe4dd54,M.paint)
+  b.cub(g,0,4.209,-.131,6.878,.087,.953,0x1c594b,M.metal)
+  b.cub(g,0,4.128,.299,6.776,.053,.061,0x203b30)
+  postalMark(b,g,-2.348,3.853,.323,1.695)
+  castLetter(b,g,.35,3.382,.402,3.859,.611,.087,'南邮仙林邮局',0xfffef1,0x7f877f,{size:46,space:.156})
+  // The green street fascia has a short step down on its western return.
+  b.cub(front,0,3.636,.048,15.813,1.092,.393,green,M.panel)
+  b.cub(front,-6.958,2.934,.048,1.903,.321,.393,green,M.panel)
+  b.cub(front,0,4.208,.045,15.882,.076,.493,0x225144,M.metal)
+  b.cub(front,-6.958,2.804,.263,1.926,.064,.06,0xded862,M.paint)
+  b.cub(front,.954,3.103,.263,13.916,.06,.06,0xded862,M.paint)
+  b.rod(point(front,-6,2.807,.265),point(front,-5.71,3.11,.265),.038,0xded862,6)
+  castLetter(b,front,-1.368,3.615,.339,4.565,.632,.08,'南邮仙林邮局',0xf9f9eb,0x7c817a,{size:44,space:.206})
+  postalMark(b,front,6.241,3.622,.268,2.64)
+  b.cub(front,0,.091,.012,15.59,.313,.192,0x7e7871,M.granite)
+  // Close timber fins cast thin, continuous shadows on the brown cladding.
+  b.near(71,()=>{
+    for(let j=0;j<185;j++){
+      const x=-7.707+j*.0837
+      b.cub(front,x,1.621,.018,.068,2.974,.047,j%3?0x805e47:0x785541,M.wood)
     }
-  }
-  b.box(0,1.366,.451,.516,.761,.102,dark,0,M.panel)
-  b.box(0,1.47,.506,.418,.387,.029,0x5daaba,0,M.light)
-  b.box(0,1.143,.539,.285,.144,.099,0x151f2b,0,M.panel)
-  b.box(0,1.152,.586,.192,.025,.018,0x81d38f,0,M.light)
+    for(let s of [-1,1])for(let k=0;k<11;k++)b.cub(g,s*(2.411+k*.078),1.397,.078,.058,2.807,.039,0x876142,M.wood)
+  })
+  for(let x of [-4.946,-.561])barredWindow(ctx,front.sub(x,.056),1.638,.812,1.882,false)
+  for(let i=0;i<2;i++)notice(b,front,3.725+i*.391,1.592,.06,.361,.742,3)
+  b.cub(front,4.862,1.637,.095,.184,.247,.156,0xb6996f)
+  b.cub(front,4.862,1.637,.18,.115,.156,.026,0xf0e7d2)
+  b.cub(E,-4.875,3.945,-12.723,15.572,.136,6.498,0x686866,M.standingSeam)
+  b.cub(E,2.931,3.632,-12.626,.273,1.119,6.641,green,M.panel)
+  b.cub(E,2.938,3.103,-12.616,.342,.06,6.644,0xdcd251)
+  for(const [x,v,a,k] of [[1.41,.96,-.26,.97],[2.116,.769,.22,1.108],[2.836,.898,.62,.925],
+    [1.736,1.484,-.218,1.06],[2.492,1.45,.276,.982]])
+    binBag(ctx,g.sub(x,v,a),-.047,true,k)
+  for(const [u,v,d] of [[1.307,2.663,.967],[-1.843,1.194,.791],[2.653,1.825,1.061]])
+    utilityCover(ctx,g.sub(u,v),-.047,d)
+  site.eastGate.post=g
 }
 
-function courier(ctx){
-  const {b,site}=ctx,f=depot,g=f.sub(0,7.23)
-  hall(ctx,f,39.4,14.46,1,'meal',{skip:[0],flat:true,color:0xc7d5d9,accent:blue})
-  site.plaza(...g(0,6.02),41.21,12.164,f.a)
-  glazing(ctx,g.sub(-.01,.197),38.082,0,3.494,28,3,0,0x364953,dark)
-  glazing(ctx,g.sub(-11.74,.43),6.625,-.06,3.122,6,2,3,0x355468,iron)
-  for(let i=-3;i<=3;i++)b.cub(g,i*6.351,2.021,.402,.203,4.228,.957,0xc0b99e,M.limestone)
-  // Keep the queue and doors west of the gate guardhouse.
-  visor(ctx,g,3.176,39.428,2.837,26,blue)
-  b.cub(g,0,3.588,2.794,39.588,.844,.299,0x15669b,M.panel)
-  b.cub(g,0,4.047,2.805,39.696,.111,.377,trim,M.metal)
-  castLetter(b,g,-11.551,3.59,3.051,6.308,.637,.081,'快递服务中心',trim,dark,{size:50,space:.223})
-  b.label(g,10.31,3.596,2.959,6.732,.439,'自 助 取 件 区',trim,{size:41})
-  site.block(...g(0,1.412),39.46,2.937,g.a,'canopy',4.123,3.015)
-  for(let i=0;i<7;i++){
-    const x=i<2?-17.852+i*2.648:i<5?1.831+2.796*(i-2):12.819+(i-5)*2.82
-    const rack=g.sub(x,1.319)
-    if(i<2)place(ctx,'campus-parcel-rack',rack,-.056,shelves,66)
-    else place(ctx,'campus-lockers',rack,-.057,lockers,72)
-    b.cub(rack,0,2.281,.056,2.606,.419,.724,i<2?blue:dark,M.panel)
-    b.label(rack,0,2.286,.432,1.613,.236,i<2?'寄 件  /  0'+(i+1):'快 递 柜  /  0'+(i-1),trim,{size:23})
-    site.block(...rack(),2.621,.845,rack.a,'prop',2.452)
+function serviceWing(ctx){
+  const {b,site}=ctx
+  // The taller tiled wing sits behind the timber shop. Its projecting
+  // square returns enclose the shut doors, leaving the side path outside.
+  for(const [x,z,w,d,h] of [[8.147,-22.414,40.346,10.44,4.78],[15.43,-14.59,22.78,5.208,4.31],[25.219,-11.155,4.58,1.674,4.16]]){
+    const f=E.sub(x,z)
+    b.cub(f,0,h*.5-.119,0,w,h+.238,d,tile,M.smallTile)
+    b.cub(f,0,h+.067,0,w+.123,.139,d+.134,0xcfcfc9,M.concrete)
+    b.cub(f,0,.117,0,w+.078,.552,d+.087,0x87867f,M.granite)
+    site.block(...f(),w,d,f.a,'building',h+.141)
   }
-  for(let x of [-11.162,5.312,14.18]){
-    const [u,v]=g(x,2.217)
-    site.lights.push({x:u,z:v,r:5.04})
+  const side=E.sub(15.83,-11.986)
+  for(let x of [-10.226,-6.163,-2.14,1.889,5.846])barredWindow(ctx,side.sub(x,0),2.151,1.262,2.103)
+  for(let [x,y] of [[-8.437,1.617],[-7.672,.758],[-4.228,1.113],[.42,.822],[3.026,2.139]]){
+    place(ctx,'ac',side.sub(x,.235),y,acUnit,108)
+    b.cub(side,x+.468,y*.5,.068,.037,y,.036,0xb2aa9a)
   }
+  const flank=E.sub(-12.026,-22.414,-Math.PI/2)
+  for(let x of [-3.421,.18,3.516])barredWindow(ctx,flank.sub(x,0),2.258,1.621,2.239)
+  const back=E.sub(8.147,-27.634,Math.PI)
+  for(let i=0;i<10;i++)barredWindow(ctx,back.sub(-18.003+4*i,0),2.74,1.882,1.44)
+  for(let x of [4.14,12.35,22.721]){
+    b.post(...E(x,-11.874),0,4.469,.067,0xb6b3a9,9,.067,M.panel)
+    for(let h of [1.05,2.68,4.11])b.post(...E(x,-11.874),h,h+.043,.078,0x7c7b75,8)
+  }
+  const porch=E.sub(24.926,-10.316)
+  b.cub(porch,0,1.371,.03,1.752,2.774,.123,iron,M.metal)
+  b.cub(porch,0,1.321,.096,1.63,2.605,.082,0x727d7b,M.panel)
+  b.cub(porch,0,1.302,.147,.045,2.58,.071,steel,M.metal)
+  b.cub(porch,0,2.957,.435,3.553,.311,1.213,tile,M.smallTile)
+  for(let s of [-1,1]){
+    b.cub(porch,1.477*s,1.389,.42,.441,2.866,1.063,tile,M.smallTile)
+    site.block(...porch(1.477*s,.42),.444,1.058,porch.a,'prop',2.826)
+  }
+  b.cub(porch,-2.146,.841,.292,.893,1.68,.57,0x9c4942,M.metal)
+  b.cub(porch,-2.146,1.686,.291,.946,.096,.639,0xb0604e,M.metal)
+  for(let x of [-2.331,-1.962])b.cub(porch,x,1.13,.596,.291,.522,.028,0x363738,M.pane)
+  b.label(porch,-2.146,.54,.599,.636,.194,'消防器材',0xece9d7,{size:23})
+  site.block(...porch(-2.146,.302),.912,.628,porch.a,'prop',1.746)
+  slab(site,24.841,-9.476,5.346,2.782)
 }
-export function postal(ctx){office(ctx);courier(ctx)}
+export function postal(ctx){
+  office(ctx)
+  serviceWing(ctx)
+  mailGallery(ctx)
+  parcelYard(ctx)
+  eastGate(ctx)
+  pickupBay(ctx)
+  zhanyouStreet(ctx)
+  letterbox(ctx,E.sub(-5.642,7.916,Math.PI-.324))
+}

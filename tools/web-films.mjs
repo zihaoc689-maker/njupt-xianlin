@@ -7,7 +7,7 @@ const local='.test/encoder/node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe'
 const ff=process.env.FFMPEG||(existsSync(local)?local:'ffmpeg')
 await mkdir('docs/web',{recursive:true})
 const targets=process.argv.slice(2)
-for(const name of ['meilan-night','dingxin-tour','dingshan-ride','third-ride']){
+for(const name of ['meilan-night','dingxin-tour','dingshan-ride','third-ride','east-walk']){
   if(targets.length&&!targets.includes(name))continue
   const input='docs/'+name+'.mp4',output='docs/web/'+name+'.mp4'
   const limit=name==='dingshan-ride'?'3650k':'4900k'

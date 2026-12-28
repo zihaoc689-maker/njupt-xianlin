@@ -1,4 +1,5 @@
 import {TAU,pt,pts,along,dist,lerp,offset,frame,rng,arc,clamp,smooth} from './math.js'
+import {E,lockerWall} from './east-plan.js'
 import {diningTwo} from './blocks.js'
 import {marketWalk} from './meilan-walk.js'
 import {clearSegment} from './navigation.js'
@@ -380,6 +381,18 @@ export function schedule(ctx){
   const hedge=coat.ds[5]+5.434
   Object.assign(coat,{colors:0,pack:true,parka:true,pony:true,book:true,aisle:true,
     start:(4*coat.d-hedge-66.98*coat.speed)%(2*coat.d)})
+  // Keep the service staff and the students collecting parcels separate
+  // from the timed route past the two canteens.
+  r=rng(720271)
+  path([E(-19.47,-6.87),E(-19.47,-35.33),E(20.117,-35.33)],27,true)
+  path([E(-47.81,-35.779),E(-19.814,-35.779)],37,true)
+  path([E(4.328,6.839),E(30.273,6.842),lockerWall(2.14,1.692),lockerWall(15.33,1.692)],26,true,true)
+  path([E(9.341,-6.793),E(26.439,-6.793),E(29.53,-8.486),E(42.74,-8.486)],29,true,true)
+  for(const [u,v] of [[-14.397,-19.848],[-14.323,-22.852],[8.719,-37.664]])
+    stationary(...E(u,v),E.a+1.534,{staff:true,pack:false,book:false})
+  stationary(...E(-16.236,-20.133),E.a-1.432,{book:true})
+  stationary(...E(-14.592,-14.228),E.a-1.38,{book:false})
+  stationary(...lockerWall(7.663,1.103),lockerWall.a,{pack:true})
   return actors
 }
 

@@ -73,7 +73,7 @@ try{
   })
   await page.goto(pathToFileURL(old).href)
   assert.equal(await page.locator('#githubLink').getAttribute('href'),repo)
-  for(const hash of ['walk/meilan','ride/dingshan','ride/third','']){
+  for(const hash of ['walk/meilan','ride/dingshan','ride/third','walk/east','']){
     await page.locator('[data-start="'+hash+'"]').click()
     assert.equal(await page.locator('#shareURL').inputValue(),site+(hash?'#'+hash:''))
     assert.equal(await page.locator('[data-start][aria-pressed=true]').count(),1)

@@ -38,8 +38,6 @@ export const thirdEntry=thirdEast.sub(-8.4,0)
 export const thirdSouth=diningThree.sub(9.5,38.8)
 export const thirdNorth=diningThree.sub(9.5,-48,Math.PI)
 export const diningTwo=frame(...pt(1463,2099),-.5*Math.PI)
-export const postOffice=frame(...pt(1790,1389),tilt)
-export const depot=frame(...pt(1761,1312),tilt)
 export const diningOne=frame(...pt(1524,2674),-.5*Math.PI+.286)
 
 // The south field, the stepped court boundary and both kerb ramps use

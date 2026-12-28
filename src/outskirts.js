@@ -2,6 +2,7 @@ import {TAU,contains,frame,offset,along,segmentDistance,rng,Grid} from './math.j
 import {M} from './mesh.js'
 import {athletics} from './blocks.js'
 import {boundary} from './site.js'
+import {eastFrontage} from './east-frontage.js'
 import {avenueSkyline} from './wenyuan-skyline.js'
 
 // The urban context is illustrative. Open spaces and residential blocks
@@ -9,7 +10,7 @@ import {avenueSkyline} from './wenyuan-skyline.js'
 export function outskirts(b,ctx){
   const {site,forest}=ctx,r=rng(23761),grid=new Grid()
   const tree=(x,z,s,species)=>{
-    if(site.outerRoadAt(x,z,1.12)||z>69&&Math.abs(x)<107&&contains(site.playable,x,z))return
+    if(site.outerRoadAt(x,z,1.12)||contains(site.playable,x,z))return
     forest.push({x,z,y:-.11,s,a:r(0,TAU),sy:r(.9,1.27)*s,species})
   }
   site.blocksBeyond=[]
@@ -85,6 +86,7 @@ export function outskirts(b,ctx){
     }
   }
   avenueSkyline(b,site,reserve)
+  eastFrontage(b,ctx,reserve)
   // A lower wing and two rows of trees behind the T-junction. Step
   // around the driveways and keep both sidewalks open to the horizon.
   const wing=frame(44.12,241.8,.227)

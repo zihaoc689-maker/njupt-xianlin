@@ -1,4 +1,5 @@
-import {serviceCenter as service,stageEntry,clubEntry,arena,oldHall,diningOne,diningThree,thirdEntry,depot,postOffice,courtBlock,southCourts,courtPlan} from './blocks.js'
+import {serviceCenter as service,stageEntry,clubEntry,arena,oldHall,diningOne,diningThree,thirdEntry,courtBlock,southCourts,courtPlan} from './blocks.js'
+import {E,checkpoint} from './east-plan.js'
 import {pt,X,Z,frame,DEG,dist} from './math.js'
 import {yiban} from './library-east.js'
 import {exteriorPlaces} from './exterior-places.js'
@@ -99,7 +100,7 @@ export function places(ctx){
   add('basket1','南区篮球场','运动',ball(),ball(2.36,4.72),.154,'从南区运动场东侧的石板路进入。顺着球场边缘往南走就是鼎山东路。',{alias:'南区球场 南篮球场 南操场篮球场'})
   add('court2','北区篮球场','运动',courtBlock(0,14.32),courtBlock(0,8),rot,'从球场西侧的出入口穿过鼎山北路，可到北区运动场。',{alias:'北区球场 北篮球场 北操场篮球场'})
   add('tennis2','北区网球场','运动',courtBlock(0,-34.54),courtBlock(0,-25.48),rot,'从篮球场向北，隔网相对的是一排网球场。夜间可沿步道灯返回东看台。',{alias:'北区球场 北网球场 北操场网球场',pitch:.035})
-  area('handball','手球场','运动',1565,1400,rot+Math.PI/2,22.96,'学鼎路北侧，两块场地上立着红白相间的球门柱。',{alias:'南区手球场 学鼎路手球场'})
+  area('handball','手球场','运动',1565,1400,rot+Math.PI/2,22.96,'战邮路北侧，两块场地上立着红白相间的球门柱。',{alias:'南区手球场 学鼎路手球场'})
   area('south1','南一食堂','生活',1524,2674,west+.286,42,'红色雨棚下是第一食堂。夜里，门前的铺砖上会亮起盾形校徽投影。',{alias:'仙林湾 一食堂 校徽投影 梅兰夜行',pitch:.068})
   add('south2','南二食堂','生活',pt(1463,2099),[127.3,Z(2099)],west,'穿过树荫下的铺石广场，从银色玻璃幕墙下走进餐厅，能看到五个餐饮窗口。',{alias:'二食堂 餐厅',pitch:.052})
   add('south3','南三食堂','生活',diningThree(5,-3),thirdEntry(0,20.98),thirdEntry.a,
@@ -110,12 +111,14 @@ export function places(ctx){
   add('street','梅兰西街','生活',pt(1414,2355),pt(1405,2226),Math.PI,'梅兰一条街外侧的铺砖路沿着蓝白柱廊向南。经过兰苑和梅苑的两个拱门，可以走到南一食堂。',{alias:'商业街 超市 书店 生活街 梅兰西街'})
   add('meilan','梅兰一条街','生活',lan(33.115,2.94),lan(-9.9,2.416),-3.15,'顺着紫色灯箱走进兰苑外廊，穿过绿篱旁的短道和梅苑的店铺，到南一食堂看校徽投影。',{alias:'梅兰街 梅兰夜行 梅兰一条街 兰苑商铺 丹阳眼镜 南邮图文 中国移动 校之友 超市 水果 夜景',pitch:-.015,radius:16})
   add('mei-coffee','梅苑咖啡店','生活',mei(34.117,.781),mei(28.028,8.016),-2.025,'暖色灯带在咖啡店上方转角。穿过梅苑门洞，继续向南是书店、文具店和红色公告栏。',{alias:'梅兰一条街 星巴克 咖啡 奶茶 蜜雪冰城 便利店 邮苑书店 晨光文具 百度洗衣 自助洗衣 水果园 荔枝',pitch:.024,radius:21})
-  add('post','快递服务中心','生活',depot(),depot(-11.92,18.01),rot-.091,'东门北侧的收发点，隔路可以望见邮政所。',{short:'快递点',alias:'快递柜 收发点',pitch:.072})
-  add('mail','邮政所','生活',postOffice(),postOffice(-23.187,-2.025),rot-Math.PI/2-.087,'从东门往南拐，投信筒就在绿色门头下方。',{alias:'校园邮局 邮筒',pitch:.126})
+  add('post','快递服务中心','生活',E(5,-36),E(-16,-35.69),E.a-Math.PI/2,'沿邮局西侧的水泥巷向北走，右拐进入有蓝绿篷布和转运车的分拣通道。',{short:'快递点',alias:'快递柜 收发点 圆通速递',pitch:-.07,radius:16})
+  add('mail','南邮仙林邮局','生活',E(-10.8,-12.31),E(-19.55,-8.47),E.a-1.067,'从战邮路拐入侧巷，门口的蓝色邮袋旁是邮局的玻璃门。',{short:'仙林邮局',alias:'校园邮局 邮筒 邮政所 中国邮政',pitch:.031,radius:12})
+  add('east-boxes','东门信箱廊','生活',E(10.5,12.86),E(9.6,6.84),E.a-.17,'战邮路南侧的白砖廊架下，成排信箱沿着青色雨棚排开。',{short:'信箱廊',alias:'信箱 投信筒 邮箱',pitch:.016,radius:10})
+  add('east-lockers','东门取餐柜','生活',E(31.2,13.46),E(25.143,6.887),E.a-2.053,'从蓝色帐篷旁的小路进入树下的取餐区，围栏边的白色柜墙内外两面都能走到。',{short:'取餐柜',alias:'外卖柜 外卖 取餐点',pitch:-.056,radius:11})
   add('shuttle','学科楼转盘 · 交通车站','生活',pt(943,1218),pt(937,1217),-112*DEG,'鼎山北路旁停着一辆校区交通车。沿人行道往东北，可以走到青春剧场。',{short:'交通车站',alias:'候车 校车 班车 公交站 鼎山北路',radius:14,pitch:.018})
   area('north','北门','校门',641,834,rot,27,'沿鼎峰路向北走向校门，西侧是青年教师公寓，东侧是北区运动场。')
   area('west','西门','校门',700,2089,east,29,'从西门向东走，经过鼎山西路就能到许愿树。')
-  area('east','东门','校门',1775,1350,rot-Math.PI/2,26,'沿学鼎路往西南，能到运动场边的环岛。')
+  add('east','东门','校门',E(checkpoint,0),E(10.08,2.51),E.a-Math.PI/2,'沿战邮路向东，岗亭左边是人行和自行车通道。出校后右转可绕到取餐柜外侧。',{alias:'战邮路 学鼎路 东大门 门岗',radius:22,pitch:-.036})
   for(const [id,label,x,z,a,desc] of [
     ['reading','图书馆 · 阅览室',40.4,-590.08,west,'沿两侧书架慢慢走，尽头是借阅服务台。'],
     ['class','教三 · 教室',-38.7,Z(2641),east,'沿着过道向前走，看看讲台和黑板上的内容。'],

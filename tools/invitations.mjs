@@ -17,7 +17,8 @@ try{
     ['', '', 'south'],
     ['walk/meilan','evening-start','meilan'],
     ['ride/dingshan','bridge-cross','dingshan'],
-    ['ride/third','third-south','third']
+    ['ride/third','third-south','third'],
+    ['walk/east','east-gate','east']
   ]){
     if(exportCards&&process.argv.length>3&&!process.argv.slice(3).includes(name))continue
     if(visit){

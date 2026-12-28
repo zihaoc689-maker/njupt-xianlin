@@ -6,6 +6,7 @@ import {Batch,M} from './mesh.js'
 
 import {renderRoads,terrain} from './roads.js'
 import {plant,vegetation} from './green.js'
+import {eastMotion} from './east-motion.js'
 import {canteenScreens} from './third-signs.js'
 import {winterScreens} from './library-curtain.js'
 import {makeLake} from './lake.js'
@@ -89,7 +90,8 @@ export async function makeWorld(renderer,progress){
   }
   const screens=winterScreens(scene,material,b.atlas)
   const restaurant=canteenScreens(scene,material,b.atlas)
-  const traffic=streetCars(scene,material,signDepth,b.atlas)
+  const checkpoint=eastMotion(scene,material,signDepth,b.atlas,site.eastGate)
+  const traffic=streetCars(scene,material,signDepth,b.atlas,site)
   // Classify once per shared geometry. Solid objects skip fetching UVs
   // and testing the lettering and wire masks in every shadow pass.
   const masks=new Map()
@@ -133,6 +135,6 @@ export async function makeWorld(renderer,progress){
     leaves.prepare(x,z,aerial,ctx.detail,camera,reach+13,view)
     leaves.blossom(x,z,t,aerial||weather.winter,ctx.detail)
   }
-  return {scene,site,ctx,parts,weather,update,lake,life,traffic,leaves}
+  return {scene,site,ctx,parts,weather,update,lake,life,traffic,leaves,checkpoint}
 }
 

@@ -84,6 +84,8 @@ export function plant(ctx){
   for(const t of site.lanBeds)record(...t,true,true,true)
   r=rng(844217)
   for(const t of site.southGate.trees)record(...t,true)
+  r=rng(652132)
+  for(const t of site.eastGate.trees)record(...t,true,true,true)
   r=sequence
   for(let [u,v] of rounds){
     // Both survey islands have their own planting plans.

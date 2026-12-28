@@ -42,7 +42,7 @@ function caution(b,f){
 
 // Each interlocking rubber segment has a rounded profile, countersunk bolt
 // sockets and reflective inlays on both slopes. No invisible solid across a lane.
-function speedPad(b,f){
+export function speedPad(b,f){
   const ends=[[-.183,.006],[-.137,.02],[-.063,.034],[.063,.034],[.137,.02],[.183,.006]]
   const a=(k,z)=>[ends[k][0],ends[k][1],z]
   for(let i=1;i<ends.length;i++){
@@ -95,7 +95,7 @@ export function slow(ctx,at,t,w,gap=0,studs=false){
   }
   r.humps.push({f,w,gap})
 }
-function studs(b,f,width){
+export function studs(b,f,width){
   for(const u of [-.149,.149]){
     stripe(b,f(u,-width/2),f(u,width/2),.098,0xd9d4bf)
     for(let k=-width/2+.034;k<width/2;k+=.123){
@@ -105,7 +105,7 @@ function studs(b,f,width){
   }
 }
 
-function fenceSpan(b,f,blue=false){
+export function fenceSpan(b,f,blue=false){
   const enamel=0xf8f8ef
   for(const u of [-1.406,1.406]){
     b.cub(f,u,.034,0,.163,.069,.31,0x333739)

@@ -167,6 +167,14 @@ for(const [index,road] of site.streets.entries()){
         if(road===site.northeastRide.qingchun&&road.bollards.has(b)&&
           Math.abs(f.local(b.x,b.z)[0])<.46&&u>1&&u<2.73)fitted=true
         if(road.cycleRail?.has(b)&&u>=3.036&&u<3.543)fitted=true
+        // Only the known median and kerb fixtures at the east checkpoint.
+        // east-gate.mjs sweeps the two traffic lanes and all four readers.
+        const gate=site.eastGate
+        if(road===gate.main){
+          if(gate.rails.includes(b)&&(u<.51||u>4.39))fitted=true
+          if(gate.kerb.includes(b)&&u>3.34)fitted=true
+          if(b===gate.redTruck&&u>2.97)fitted=true
+        }
       }
       if(b&&!marked&&!fitted&&b.kind!=='edge'&&b.kind!=='island'&&
          !(side&&['light','tree','prop'].includes(b.kind))&&

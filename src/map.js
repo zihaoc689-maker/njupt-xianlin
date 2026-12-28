@@ -1,3 +1,4 @@
+import {E,checkpoint,readerLine} from './east-plan.js'
 import {wenyuan,streetProfile} from './perimeter.js'
 import {walkBoundary as boundary,lakes,inLake} from './site.js'
 import {X,Z,pt,TAU,clamp,contains,dist,frame,rng} from './math.js'
@@ -72,9 +73,8 @@ function makePaper(ctx){
     line(c,path,w>7?'#e7ddbf':'#f5f2e9',w)
     if(w>7)line(c,path,'#fffdf6',.82)
   }
-  // City road at the south gate, clipped along the far sidewalk. Keep
-  // the school axis legible through the gap in the stone bollards.
-  for(let {path,width,walk} of [...site.approaches.filter(a=>a.name==='南门'),site.southStreet,site.outside[0]]){
+  // Both explorable exits keep their street connection on the minimap.
+  for(let {path,width,walk} of [...site.approaches.filter(a=>a.name==='南门'||a.from===site.eastGate.main),site.southStreet,site.outside[0],site.outside[2]]){
     line(c,path,'#f9fbfa',width+2*walk)
     line(c,path,'#d1d8d9',width)
     line(c,path,'#f6faf8',.84)
@@ -121,7 +121,11 @@ function makePaper(ctx){
       }
     }
   }
-  for(const o of site.objects)if(o.kind==='island')circle(c,o.x,o.z,o.radius,'#7eae76','#f4eee0',1.6)
+  for(const o of site.objects)if(o.kind==='island'&&o.radius)circle(c,o.x,o.z,o.radius,'#7eae76','#f4eee0',1.6)
+  for(const f of site.eastGate.lockers)rect(c,...f(),.89,.713,f.a,'#517e93')
+  for(let i=0;i<5;i++)rect(c,...E(checkpoint,readerLine(i)),.99,.283,E.a,'#65808b')
+  for(const r of site.eastGate.rails)rect(c,r.x,r.z,r.w,.21,r.angle,'#91a1a6')
+  rect(c,...E(checkpoint,0),3.2,.93,E.a,'#cfac69')
   for(let j=0;j<2;j++)for(const r of site.footprints){
     const {x,z,w,d,angle,radius}=r
     const fill=j?'#adbfce':'#758da3',border=j?'#f8faf9':null
@@ -268,6 +272,7 @@ export class CampusMap{
     get('#placeDesc').textContent=p.blurb
     get('#dayRide').hidden=!['south','dingshan-east','square','school-spirit','south-flag'].includes(p.id)
     get('#thirdRide').hidden=p.id!=='south3'&&p.id!=='dining3'
+    get('#eastWalk').hidden=!['east','post','mail','east-lockers','east-boxes'].includes(p.id)
     get('#nightWalk').hidden=!['meilan','mei-coffee','street','south1','south2'].includes(p.id)
     get('#placeKind').textContent=p.indoor?'室内':p.kind
     get('#placeKind').style.color=c

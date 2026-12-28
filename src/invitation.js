@@ -4,6 +4,7 @@ export const site='https://zihaoc689-maker.github.io/njupt-xianlin/'
 export const routes={
   '':['南门出发','走进南门，自由步行或骑车探索校园。','FREE WALK'],
   'walk/meilan':['梅兰夜行','从南二食堂，沿梅兰一条街走到南一。','NIGHT WALK'],
+  'walk/east':['东门漫步','从取餐柜穿过门岗，沿战邮路去仙林邮局。','EAST GATE'],
   'ride/third':['环骑南三','沿青春路绕南三食堂一周，回到蓝色门头前。','CANTEEN LOOP'],
   'ride/dingshan':['鼎山骑行','从南门出发，沿鼎山东路骑到战邮广场。','BIKE RIDE']
 }

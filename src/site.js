@@ -173,7 +173,7 @@ export class Site {
     if(g<0||onSpit(x,z))return g
     if(g>hill+.001)return g
     let surface=hill-.116
-    if(z>71&&x> -114&&x<105&&this.outerFinish)surface=Math.max(surface,this.outerFinish(x,z))
+    if(this.outerFinish&&((z>71&&x> -114&&x<105)||(x>395&&z< -1000&&z> -1150)))surface=Math.max(surface,this.outerFinish(x,z))
     if(hill<.07){
       for(const a of this.reserved.at(x,z))if(a.type&&inRect(x,z,a)&&(!a.taper||a.taper(x,z)))surface=Math.max(surface,a.type==='slab'?-.047:-.057)
     }

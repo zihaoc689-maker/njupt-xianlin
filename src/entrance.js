@@ -110,7 +110,7 @@ function lantern(b,f){
 // The carriageway, tactile paving and the bicycle lane stay unobstructed.
 export function campusGate(ctx,f,name){
   const {site,b}=ctx
-  const en={'北门':'NORTH GATE','东门':'EAST GATE','西门':'WEST GATE'}[name]
+  const en={'北门':'NORTH GATE','西门':'WEST GATE'}[name]
   const stone=0x8b8c87,darkBlue=0x194563
   for(let s of [-1,1]){
     const g=f.sub(s*11.42,0)

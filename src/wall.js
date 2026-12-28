@@ -1,11 +1,12 @@
 import {M} from './mesh.js'
 import {middle,dist,pt} from './math.js'
+import {eastWallStart} from './east-plan.js'
 import {place} from './details.js'
 
 // These are also the only streets that run to the limit of the playable site.
 const openings=[
   [1180,3160,72,'南门'],[633,812,24,'鼎峰路'],[663,2089,21,'西门'],
-  [1834,1320,22,'学鼎路'],[1731,2729,13,'文鼎路'],[696,2995,12,'文鼎路']
+  [1834,1320,22,'战邮路'],[1731,2729,13,'文鼎路'],[696,2995,12,'文鼎路']
 ].map(([u,v,r,name])=>[...pt(u,v),r,name])
 export function atGate(x,z,road){
   return openings.some(([u,v,r,name])=>(!road||road.name===name)&&(x-u)**2+(z-v)**2<r*r)
@@ -58,9 +59,14 @@ export function campusWall(ctx){
   for(let i=0;i<p.length;i++){
     const a=p[i],c=p[(i+1)%p.length],f=middle(a,c),len=dist(a,c)
     const n=Math.max(1,Math.round(len/4.8)),w=len/n
+    const pickup=eastWallStart(a)
     for(let j=0;j<n;j++){
       const g=f.sub((j+.5)*w-len*.5,0)
+      // Inside the extended east boundary, the service fence joins the
+      // first two old spans. Its other end now goes round the locker bay.
+      if(pickup&&j===n-1)continue
       if([-.48,0,.48].some(t=>atGate(...g(w*t,0))))continue
+      if(pickup)site.block(...g(),w+.04,.395,g.a,'wall',2.39)
       const y=site.elevation(...g())
       place(ctx,'campus-wall',g,y,parapet,0,w/4.8)
       place(ctx,'campus-rail',g,y,rails,167,w/4.8)

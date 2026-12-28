@@ -3,6 +3,7 @@ import {shadowProjector} from './projector.js'
 import {Player} from './player.js'
 import {Controls} from './input.js'
 import {marketTrip} from './meilan-walk.js'
+import {eastTrip} from './east-walk.js'
 import {thirdTrip} from './third-ride.js'
 import {dingshanTrip} from './dingshan-ride.js'
 import {Navigation} from './navigation.js'
@@ -244,16 +245,16 @@ async function start(){
     refresh()
   }
   function recordedTrip(trip,startup=false){
-    const third=trip==='thirdRide',cycling=trip!=='nightWalk'
+    const third=trip==='thirdRide',east=trip==='eastWalk',cycling=third||trip==='dayRide'
     if(orbit.active)endOrbit()
-    const goal=third?thirdTrip(get('south3')):cycling?dingshanTrip(site,get('square')):marketTrip(site,get('south1'))
+    const goal=east?eastTrip(get('post')):third?thirdTrip(get('south3')):cycling?dingshanTrip(site,get('square')):marketTrip(site,get('south1'))
     nav.cancel()
     player.spawn(...goal.route[0],goal.initialYaw,goal.initialPitch)
     player.first=true
     if(cycling)player.toggleBike()
-    weather.mode=cycling?0:2
+    weather.mode=trip==='nightWalk'?2:0
     weather.winter=true
-    if(!cycling)world.life.startWalk(t)
+    if(trip==='nightWalk')world.life.startWalk(t)
     control.lastLook=-1e6
     if(!startup)open()
     nav.to(player.pos,goal,true,cycling)
@@ -262,9 +263,9 @@ async function start(){
     player.pose(t,1)
     if(!startup)map.mini(t,true)
     refresh()
-    const tour=third?'环骑南三':cycling?'鼎山骑行':'梅兰夜行'
+    const tour=east?'东门漫步':third?'环骑南三':cycling?'鼎山骑行':'梅兰夜行'
     notify(tour+(touch?' · 推动摇杆接管':' · G 暂停或继续，WASD 接管'))
-    return third?'南三食堂':cycling?'南门':'梅兰一条街'
+    return east?'东门':third?'南三食堂':cycling?'南门':'梅兰一条街'
   }
   function startGuide(){
     const p=map.focus
@@ -312,7 +313,7 @@ async function start(){
     if(cmd==='home'){travel(points[0]);return}
     if(cmd==='direct'||(cmd==='enter'&&modal==='atlas')){travel(map.focus);return}
     if(cmd==='route'){startGuide();return}
-    if(cmd==='nightWalk'||cmd==='dayRide'||cmd==='thirdRide'){recordedTrip(cmd);return}
+    if(cmd==='nightWalk'||cmd==='dayRide'||cmd==='thirdRide'||cmd==='eastWalk'){recordedTrip(cmd);return}
     if(cmd==='near'){map.near();return}
     if(cmd==='fit'){map.fitAll();return}
     if(cmd==='plus'||cmd==='minus'){map.scaleBy(cmd==='plus'?1.46:1/1.46);return}
@@ -448,6 +449,7 @@ async function start(){
     trail.update(nav,player,t,!photoMode&&showHud&&!orbit.active&&!(nav.auto&&nav.goal?.glance))
     world.life.update(player,t,dt,prefs.crowd&&!orbit.active,weather.mode,weather.winter,
       !!(nav.auto&&nav.goal?.glance&&!player.riding&&!orbit.active&&!modal))
+    world.checkpoint(orbit.active?orbit.x:player.pos.x,orbit.active?orbit.z:player.pos.z,player,world.life.nearby)
     weather.walkerShadows(world.life.nearby)
     castShadows(orbit.active)
     output(prefs.quality,orbit.active?orbit.distance:0,movingFor>0?'motion':'still')
@@ -521,7 +523,8 @@ async function start(){
     control.reset();last=performance.now()
     audio.pause(document.hidden)
   })
-  const visit=location.hash==='#walk/meilan'?recordedTrip('nightWalk',true):
+  const visit=location.hash==='#walk/east'?recordedTrip('eastWalk',true):
+    location.hash==='#walk/meilan'?recordedTrip('nightWalk',true):
     location.hash==='#ride/dingshan'?recordedTrip('dayRide',true):
     location.hash==='#ride/third'?recordedTrip('thirdRide',true):arrive(location.hash,get,player,weather,world.life)
   await progress(.89,'准备光照与材质')

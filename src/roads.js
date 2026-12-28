@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {basin,bridgeLine as bridges} from './basins.js'
+import {eastApproach,postalLanes} from './east-plan.js'
 import {gateApproaches} from './perimeter.js'
 import {chestnutStairs} from './hill-steps.js'
 import {eastWalk,promenadePaving} from './dingxin.js'
@@ -64,7 +65,7 @@ export function layRoads(site){
     stands(34.521,-33.467),stands(52.712,-33.384),stands(64.923,-17.487),...pts(729,820,661,864)],1.3,'street',2)
   access.survey=()=>true
   road('鼎山东路',10.4,pts(1232,1043,1365,1280,1426,1407,1468,1522,1482,1626,1470,1744,1436,1848,1397,1963,1374,2057,1374,2189,1374,2396,1396,2520,1440,2651,1519,2852),2.75,'street',2)
-  road('学鼎路',11,pts(1468,1522,1837,1317),2.3)
+  eastApproach(road('战邮路',11,pts(1468,1522,1837,1317),2.75))
   road('鼎山东路',7.3,pts(1456,1787,1702,1787),1.9)
   // The south end opens into the first canteen's forecourt, clear of the
   // parallel tree pits and the two groups of shared bikes.
@@ -335,6 +336,7 @@ export function layRoads(site){
   ],0,'path',1)
   planWest(site)
   planTraffic(site)
+  postalLanes(site)
   layPavements(site)
 }
 
@@ -420,7 +422,7 @@ export function renderRoads(b,site){
     // concrete from flickering through the adjoining blacktop.
     const poured=r===site.northeastRide.trackRoad||r===site.northeastRide.westGui
     const roadY=(type==='round'?.006:poured?.0032:r.lift||0)+height
-    const asphalt=r.survey?(x,z)=>r.survey(x,z)?0xa8a7a7:0x6b7076:0x6b7076
+    const asphalt=r.finish??(r.survey?(x,z)=>r.survey(x,z)?0xa8a7a7:0x6b7076:0x6b7076)
     const mode=typeof r.slabs==='function'?(x,z)=>r.slabs(x,z)?M.roadSlab:M.asphalt:
       r.slabs?M.roadSlab:axis?M.avenue:M.asphalt
     if(walk){

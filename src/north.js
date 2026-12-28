@@ -86,7 +86,7 @@ export function activity(ctx){
   officeWings(ctx)
   serviceGarden(ctx)
   ctx.signposts.push([...site.services.frame(54.943,14.437),rot+Math.PI*.5,'学生事务服务中心','theatre','square'])
-  for(let [u,v,a,name] of [[643,833,rot+Math.PI,'北门'],[1775,1350,rot+Math.PI/2,'东门'],[700,2089,-Math.PI/2,'西门']]){
+  for(let [u,v,a,name] of [[643,833,rot+Math.PI,'北门'],[700,2089,-Math.PI/2,'西门']]){
     campusGate(ctx,frame(...pt(u,v),a),name)
   }
   memorial(ctx)

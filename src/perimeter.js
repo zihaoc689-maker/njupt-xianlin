@@ -1,5 +1,6 @@
 import {pts,offset,dist,curve,Grid,contains,segmentDistance} from './math.js'
 
+import {E,eastWallStart} from './east-plan.js'
 import {chain} from './route-profile.js'
 
 // Reference line for the street, stop lines, flag lawn and the playable
@@ -40,7 +41,11 @@ export function playableBorder(boundary){
   const i=boundary.findIndex(([x,z])=>x<0&&z>100)
   const p=at(east,boundary[i-1],boundary[i]),q=at(west,boundary[i],boundary[i+1])
   const far=wenyuan.cuts(west,east).reverse().map(t=>wenyuan(t,back)())
-  return [...boundary.slice(0,i),p,...far,q,...boundary.slice(i+1)]
+  // Allow walking round the double-sided lockers as far as the city
+  // pavement. The two limits join the old fence beyond the pickup bay.
+  const j=boundary.findIndex(eastWallStart)
+  const pickup=[E(79.6,-26),E(67.8,0),E(56.8,23.8),E(51.34,35.49),E(38.38,34.234),E(28.56,28.21)]
+  return [...boundary.slice(0,j+1),...pickup,...boundary.slice(j+1,i),p,...far,q,...boundary.slice(i+1)]
 }
 
 // Keep the through streets separate from the internal street index.
