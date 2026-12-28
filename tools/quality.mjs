@@ -58,6 +58,37 @@ try{
     if(i>=12)assert(cached<=steps[11].cached,'Unbounded shader cache')
   }
   assert(steps.at(-1).textures<=steps[5].textures+2,'Unbounded target allocation')
+  const look=await page.evaluate(()=>{
+    const g=testGame,r=g.renderer,gl=r.getContext(),draw=r.render
+    const views=[],targets=new Set()
+    const two=fmt=>gl.getInternalformatParameter(gl.RENDERBUFFER,fmt,gl.SAMPLES)?.includes(2)
+    r.render=function(scene,camera){
+      if(camera===g.camera){
+        const target=r.getRenderTarget()
+        targets.add(target)
+        views.push({aa:target?.samples??0,w:gl.drawingBufferWidth,h:gl.drawingBufferHeight})
+      }
+      return draw.apply(this,arguments)
+    }
+    try{
+      g.action('quality1')
+      g.step(1)
+      const turn=()=>{g.player.look(.117,0);g.step(.016)}
+      turn();g.step(.016)
+      for(let i=0;i<13;i++)g.step(.016)
+      turn()
+      g.action('camera');turn();g.action('camera')
+      return {views,targets:targets.size,canSwitch:two(gl.SRGB8_ALPHA8)&&two(gl.DEPTH_COMPONENT24),
+        error:gl.getError()}
+    }finally{r.render=draw}
+  })
+  const still=look.views[0],fast=look.canSwitch&&still.aa>2?2:still.aa
+  assert.equal(look.error,0)
+  assert(look.views.every(s=>s.w===still.w&&s.h===still.h),'Resized while turning')
+  assert.equal(look.targets,fast===still.aa?1:2,'Reallocated during turns')
+  assert.deepEqual(look.views.slice(1,3).map(s=>s.aa),[fast,fast])
+  assert.deepEqual(look.views.slice(-3).map(s=>s.aa),[still.aa,fast,still.aa])
+  console.log('Still / turning / photo samples',still.aa,fast,look.views.at(-1).aa)
   assert.deepEqual(errors,[])
   assert.deepEqual(requests,[])
   console.log('Shadow rendering, receivers, targets and programs stable across '+steps.length+' quality transitions.')

@@ -7,6 +7,8 @@ import {thirdTrip} from './third-ride.js'
 import {dingshanTrip} from './dingshan-ride.js'
 import {Navigation} from './navigation.js'
 import {Trail} from './trail.js'
+import {primeScenery} from './scenery.js'
+import {balancedResolution,frameQueue} from './frame-pacing.js'
 import {sceneOutput} from './ambient-occlusion.js'
 import {makeWorld} from './world.js'
 import {clocks} from './weather.js'
@@ -65,14 +67,18 @@ async function start(){
   }
   await progress(.04,'准备三维画面')
   const bench=__TEST__?location.hash:''
-  const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:!touch&&!bench.includes('aa0'),logarithmicDepthBuffer:bench.includes('log'),powerPreference:'high-performance'})
+  // The post-processing path already resolves MSAA before its full-screen triangle.
+  const antialias=!touch&&!bench.includes('aa0')
+  const post=antialias&&!bench.includes('ao0')&&!bench.includes('log')
+  const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:antialias&&!post,logarithmicDepthBuffer:bench.includes('log'),powerPreference:'high-performance'})
+  const queue=frameQueue(renderer.getContext())
   renderer.shadowMap.type=T.PCFSoftShadowMap
   renderer.shadowMap.enabled=true
   const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.145,2300)
   const world=await makeWorld(renderer,progress)
   const {scene,site,weather}=world
   weather.winter=prefs.winter
-  const output=sceneOutput(renderer,scene,camera,weather,!bench.includes('ao0')&&!bench.includes('log'))
+  const output=sceneOutput(renderer,scene,camera,weather,post)
   await progress(.79,'放置校园路标')
   const player=new Player(world,camera)
   const castShadows=shadowProjector(renderer,world,player)
@@ -101,19 +107,24 @@ async function start(){
   let map=null,t=0,manual=false,tickHud=-1,last=0,pausedAt=0,qualityFactor=1
   await progress(.86,'绘制校园地图')
   map=new CampusMap(world.ctx,points,player,nav,visited,action)
+  const dimensions=new T.Vector2(),budget=balancedResolution()
   function size(){
     const w=innerWidth,h=innerHeight
     const q=prefs.quality
     const ceiling=[1040000,2470000,5260000][q]
     const ratio=Math.min(devicePixelRatio*(q===0?.8:q===1?1:1.32),Math.sqrt(ceiling/(w*h)))*qualityFactor
-    renderer.setPixelRatio(Math.max(.48,Math.min(2,ratio)))
-    renderer.setSize(w,h,false)
+    const scale=Math.max(.48,Math.min(2,ratio))
+    renderer.getSize(dimensions)
+    if(dimensions.x!==w||dimensions.y!==h||scale!==renderer.getPixelRatio()){
+      renderer.setDrawingBufferSize(w,h,scale)
+      queue.reset()
+    }
     camera.aspect=w/h;camera.updateProjectionMatrix()
     if(modal==='atlas')map.draw()
     else if(!modal)map.mini(t,true)
   }
   function quality(level){
-    prefs.quality=level;qualityFactor=1
+    prefs.quality=level;qualityFactor=1;budget.reset()
     world.lake.userData.reflect=level>0
     world.weather.u.uReflectionSteps.value=[9,14,16][level]
     world.ctx.detail=level
@@ -127,7 +138,7 @@ async function start(){
   quality(prefs.quality)
   window.addEventListener('resize',size)
   window.addEventListener('fullscreenchange',refresh)
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();failure(Error('图形上下文丢失，请重新载入。'))})
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();queue.reset();failure(Error('图形上下文丢失，请重新载入。'))})
   function counter(){
     const n=stamps.filter(p=>visited.has(p.id)).length
     $('#progress').textContent='漫游印章  '+n+' / '+stamps.length
@@ -414,7 +425,16 @@ async function start(){
     }
   }
 
+  const previousView=new T.Quaternion()
+  let movingFor=0
   function render(dt){
+    // Quaternion distance has no discontinuity at ±π. Keep the faster
+    // target through brief gaps in mouse events, with no camera smoothing.
+    const angle=2*Math.acos(Math.min(1,Math.abs(previousView.dot(camera.quaternion))))
+    previousView.copy(camera.quaternion)
+    if(modal||photoMode||prefs.quality!==1||dt>.12||dt<=0)movingFor=0
+    else if(angle>Math.max(.009,dt*1.3)||!orbit.active&&player.speed>3.8)movingFor=.18
+    else movingFor=Math.max(0,movingFor-dt)
     const riding=player.riding&&!orbit.active
     weather.u.uBike.value.set(-Math.sin(player.yaw),player.bike.tilt-.164,-Math.cos(player.yaw),riding?1:0)
     if(orbit.active){
@@ -430,7 +450,7 @@ async function start(){
       !!(nav.auto&&nav.goal?.glance&&!player.riding&&!orbit.active&&!modal))
     weather.walkerShadows(world.life.nearby)
     castShadows(orbit.active)
-    output(prefs.quality,orbit.active?orbit.distance:0)
+    output(prefs.quality,orbit.active?orbit.distance:0,false,movingFor>0)
     if(orbit.active&&showHud)orbit.showLabels()
   }
   function cleanFrame(){
@@ -474,7 +494,7 @@ async function start(){
     }else player.pose(t,dt)
     if(draw)render(dt)
   }
-  let avg=0,frames=0
+  let elapsed=0
   function animate(now){
     requestAnimationFrame(animate)
     if(manual||document.hidden)return
@@ -482,19 +502,22 @@ async function start(){
     pausedAt=now
     const delta=clamp((now-last)/1000,.0001,.104)
     last=now
-    step(delta)
+    elapsed+=delta
+    step(delta,false)
+    if(!queue.available(now))return
+    const frame=Math.min(elapsed,.104)
+    elapsed=0
+    render(frame)
+    queue.submitted(now)
     // Allow the balanced preset to lower the render resolution on slower
     // graphics devices, without ever changing the simulation clock.
-    if(prefs.quality===1&&t>4&&!modal){
-      frames++;avg+=delta
-      if(frames>=110){
-        if(avg>5.6&&qualityFactor>.74){qualityFactor=Math.max(.72,qualityFactor-.1);size()}
-        else if(avg<2.3&&qualityFactor<1){qualityFactor=Math.min(1,qualityFactor+.05);size()}
-        frames=avg=0
-      }
-    }
+    if(prefs.quality===1&&t>2&&!modal&&!photoMode){
+      const scale=budget.sample(frame,qualityFactor)
+      if(scale!==qualityFactor){qualityFactor=scale;size()}
+    }else budget.reset()
   }
   document.addEventListener('visibilitychange',()=>{
+    queue.reset();budget.reset();elapsed=movingFor=0
     control.reset();last=performance.now()
     audio.pause(document.hidden)
   })
@@ -503,10 +526,12 @@ async function start(){
     location.hash==='#ride/third'?recordedTrip('thirdRide',true):arrive(location.hash,get,player,weather,world.life)
   await progress(.89,'准备光照与材质')
   const ready=output(prefs.quality,0,true)
+  const priming=!touch&&prefs.quality>0&&navigator.deviceMemory>=8
+    ?primeScenery(renderer,camera,world.parts):null
   refresh()
   player.pose(0,1)
   identify(false);updateHud()
-  await ready
+  await Promise.all([ready,priming])
   await progress(.96,visit?'前往'+visit:'站在南门前')
   render(visit?3:.016)
   await progress(1,'准备出发')
@@ -515,7 +540,7 @@ async function start(){
   setTimeout(()=>$('#boot').hidden=true,540)
   if(__TEST__){
     window.testGame={world,player,camera,renderer,map,nav,control,points,prefs,step,action,open,travel,get,render,capture,identify,refresh,orbit,
-      manual(flag=true){manual=flag;last=performance.now()},
+      manual(flag=true){manual=flag;queue.reset();budget.reset();elapsed=0;last=performance.now()},
       rewind(){if(manual){t=0;tickHud=-1}},
       get t(){return t},get here(){return label},get indoor(){return indoor},get panel(){return modal}}
   }

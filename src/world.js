@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {instanceDraw} from './instance-draw.js'
+import {scenerySectors} from './scenery.js'
 import {groupFor} from './surface-batches.js'
 import {Batch,M} from './mesh.js'
 
@@ -100,13 +101,14 @@ export async function makeWorld(renderer,progress){
     capacity=Math.max(capacity,obj.instanceMatrix.count)
     uncoloured.push(obj)
   })
-  const arrange=instanceDraw(parts,firstModel,weather)
+  const {arrange,person}=instanceDraw(parts,weather,b.walls,site.southGate)
+  const showScenery=scenerySectors(scene,parts)
   const neutral=new T.InstancedBufferAttribute(new Float32Array(capacity*3).fill(1),3)
   for(const obj of uncoloured)obj.instanceColor=neutral
   weather.groupMaterials()
   weather.finish(site,b.atlas,leaves.tex)
   const lake=makeLake(scene,ctx,weather.u)
-  const life=students(scene,ctx)
+  const life=students(scene,ctx,person)
   function update(x,y,z,t,dt,aerial=false,camera=null,player=null){
     traffic.draw(t,x,z,player)
     weather.tick(x,y,z,t,dt)
@@ -117,12 +119,7 @@ export async function makeWorld(renderer,progress){
     const reach=aerial?2840:Math.min(1190,537/Math.max(weather.boost,.45))
     leaves.prepare(x,z,aerial,ctx.detail,camera,reach+13)
     leaves.blossom(x,z,t,aerial||weather.winter,ctx.detail)
-    for(let i=0;i<parts.length;i++){
-      const {mesh,range,radius,x:u,z:v}=parts[i]
-      const max=radius+(range||reach)
-      mesh.visible=!(weather.winter?parts[i].flowering:parts[i].winter)&&
-        !(aerial&&range&&range<165)&&(x-u)**2+(z-v)**2<max*max
-    }
+    showScenery(x,z,reach,aerial,weather.winter)
     arrange(camera,aerial)
   }
   return {scene,site,ctx,parts,weather,update,lake,life,traffic}

@@ -47,6 +47,7 @@ export function layout(){
   // Keep the large fixed structures in smaller cells than the terrain.
   // Most facade detail behind the camera can then skip both render passes.
   b.zone=62
+  b.walls=[]
   b.groupFor=groupFor
   const ctx={site,b,trees:[],beds:[],benches:[],bikes:[],signposts:[],flags:[],fountains:[],seats:[],lots:[],flowers:[],racks:[],service:[]}
   ctx.clear=new Batch(b.atlas)

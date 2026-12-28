@@ -171,6 +171,10 @@ export class Batch{
     this.bucket(a[0],a[2],mode).tri(a,b,c,colorOf(tint),mode,shade,uv,normals)
   }
   box(x,y,z,w,h,d,tint,a=0,mode=0){
+    if(this.walls&&!this.range&&w>3&&h>3&&d>3&&
+      (mode===M.clad||mode===M.brick||mode===M.simple||mode===M.wall||mode===M.concrete||mode===M.rock)){
+      this.walls.push({x,y,z,w,h,d,a})
+    }
     const f=frame(x,z,a), lo=y-h/2,hi=y+h/2,b=this.bucket(x,z,mode),color=colorOf(tint)
     const A=f(-w*.5,d*.5),B=f(w*.5,d*.5),C=f(w*.5,-d*.5),D=f(-w*.5,-d*.5)
     const a0=V(A,lo),b0=V(B,lo),c0=V(C,lo),d0=V(D,lo)

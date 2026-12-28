@@ -107,13 +107,18 @@ function library(scene){
     if(color!==undefined)mesh.setColorAt(i,tone.set(color))
   }
   const objs=Object.values(pieces)
+  function upload(attribute,n){
+    attribute.clearUpdateRanges()
+    attribute.addUpdateRange(0,n*attribute.itemSize)
+    attribute.needsUpdate=true
+  }
   return {add,casters:objs.filter(ob=>ob!==plane),
     clear(){for(const ob of objs)ob.count=0},
     commit(){for(const ob of objs){
       ob.visible=!!ob.count
       if(!ob.count)continue
-      ob.instanceMatrix.needsUpdate=true
-      if(ob.instanceColor)ob.instanceColor.needsUpdate=true
+      upload(ob.instanceMatrix,ob.count)
+      if(ob.instanceColor)upload(ob.instanceColor,ob.count)
     }}
   }
 }
@@ -255,9 +260,10 @@ function pose(add,actor,x,y,z,yaw,t,moving){
   }
 }
 
-export function students(scene,ctx){
+export function students(scene,ctx,visible){
   const {site}=ctx,actors=schedule(ctx)
   const {add,clear,commit,casters}=library(scene)
+  const [beamX,beamZ]=site.badgeProjector
   const nearby=[],group=[]
   let supperStart=0,until=0
   for(const [index,a] of actors.entries()){
@@ -315,7 +321,11 @@ export function students(scene,ctx){
       const a=nearby[i],x=a.sceneX,z=a.sceneZ
       if(a.seat)a.seat.occupied=true
       a.close=i<34&&a.distance2<(a.close?29*29:26*26)
-      pose(add,a,x,a.seat?a.seat.y:site.floor(x,z),z,a.rotation,a.stepTime,a.speed>0)
+      // Simulation, seat occupancy, avoidance and lamp shadows still
+      // include everyone nearby. Keep the crest projector's casters too.
+      const y=a.seat?a.seat.y:site.floor(x,z)
+      if(visible(x,y+1,z)||mode===2&&(x-beamX)**2+(z-beamZ)**2<8**2)
+        pose(add,a,x,y,z,a.rotation,a.stepTime,a.speed>0)
     }
     commit()
   }

@@ -151,10 +151,21 @@ void main(){
   #include <colorspace_fragment>
 }`
 export function sceneOutput(renderer,scene,camera,weather,enabled=true){
-  const gl=renderer.getContext()
   const samples=Math.min(renderer.capabilities.maxSamples,4)
-  const canUse=enabled&&samples>=2&&gl.getContextAttributes().antialias
-  let input=null,ao=null,light=null,spread=null
+  const canUse=enabled&&samples>=2
+  // Some drivers round 2x up to 4x. In that case one target is enough.
+  const gl=renderer.getContext()
+  const supportsTwo=fmt=>gl.getInternalformatParameter(gl.RENDERBUFFER,fmt,gl.SAMPLES)?.includes(2)
+  const adaptive=canUse&&samples>2&&supportsTwo(gl.SRGB8_ALPHA8)&&supportsTwo(gl.DEPTH_COMPONENT24)
+  let still=null,motion=null,ao=null,light=null,spread=null
+  function resize(target,w,h,samples){
+    if(!target)target=new T.WebGLRenderTarget(w,h,{samples,colorSpace:T.SRGBColorSpace,
+      depthTexture:new T.DepthTexture(w,h,T.UnsignedIntType)})
+    else if(target.width===w&&target.height===h)return target
+    else target.setSize(w,h)
+    renderer.initRenderTarget(target)
+    return target
+  }
   const uniforms={
     halo:{value:null},emission:{value:null},axis:{value:new T.Vector2()},
     depth:{value:null},picture:{value:null},shade:{value:null},night:weather.u.uNight,
@@ -204,7 +215,7 @@ export function sceneOutput(renderer,scene,camera,weather,enabled=true){
     draw(light,blur)
   }
   renderer.info.autoReset=false
-  return (quality,orbit,prepare=false)=>{
+  return (quality,orbit,prepare=false,moving=false)=>{
     renderer.info.reset()
     if(!canUse){
       if(prepare)return renderer.compileAsync(scene,camera)
@@ -220,12 +231,14 @@ export function sceneOutput(renderer,scene,camera,weather,enabled=true){
       ao=light=spread=null
       for(const key of ['halo','emission','shade'])uniforms[key].value=null
     }
-    if(!input){
-      input=new T.WebGLRenderTarget(w,h,{samples,colorSpace:T.SRGBColorSpace,
-        depthTexture:new T.DepthTexture(w,h,T.UnsignedIntType)})
-      uniforms.depth.value=input.depthTexture
-      uniforms.picture.value=input.texture
-    }else input.setSize(w,h)
+    // Allocate on preset/size changes, never on the first mouse movement.
+    if(quality===2&&motion){motion.dispose();motion=null}
+    if(quality===0&&adaptive&&still){still.dispose();still=null}
+    if(quality>0||!adaptive)still=resize(still,w,h,samples)
+    if(quality<2&&adaptive)motion=resize(motion,w,h,2)
+    const input=motion&&(quality===0||moving)?motion:still
+    uniforms.depth.value=input.depthTexture
+    uniforms.picture.value=input.texture
     if(!direct){
       if(!ao){
         ao=new T.WebGLRenderTarget(sw,sh,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:false})

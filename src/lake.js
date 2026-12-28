@@ -70,6 +70,46 @@ export function waterSurface() {
   const shape=new T.Shape(basin.map(([x,z])=>new T.Vector2(x,-z)))
   return new T.ShapeGeometry(shape)
 }
+// The bounding sphere of a long stretch of water often contains the camera,
+// even with every drop behind it. Reject only triangles outside a common clip
+// plane. A reflection uses the opposite horizontal axis and the same height.
+// Keep the wave displacement and a bilinear border inside the scissor.
+function mirrorRegion(mirror,padX,padY){
+  const {position}=mirror.geometry.attributes,indices=mirror.geometry.index.array
+  const clip=new T.Matrix4(),flags=new Uint8Array(position.count)
+  const target=mirror.getRenderTarget()
+  return camera=>{
+    clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mirror.matrixWorld)
+    const m=clip.elements
+    let left=1,right=-1,top=-1,bottom=1,near=false
+    for(let i=0;i<position.count;i++){
+      const u=position.getX(i),v=position.getY(i)
+      const x=m[0]*u+m[4]*v+m[12],y=m[1]*u+m[5]*v+m[13]
+      const z=m[2]*u+m[6]*v+m[14],w=m[3]*u+m[7]*v+m[15]
+      flags[i]=(x< -w?1:0)|(x>w?2:0)|(y< -w?4:0)|(y>w?8:0)|(z< -w?16:0)|(z>w?32:0)
+      if(z< -w){near=true;continue}
+      left=Math.min(left,-x/w);right=Math.max(right,-x/w)
+      bottom=Math.min(bottom,y/w);top=Math.max(top,y/w)
+    }
+    for(let i=0;i<indices.length;i+=3){
+      if(flags[indices[i]]&flags[indices[i+1]]&flags[indices[i+2]])continue
+      // At a near-plane crossing the unclipped vertices alone do not bound
+      // the projected surface. Use the full target in that case.
+      target.scissorTest=!near
+      if(!near){
+        const w=target.width,h=target.height
+        const x=Math.max(0,Math.floor((.5+left*.5-padX)*w))
+        const y=Math.max(0,Math.floor((.5+bottom*.5-padY)*h))
+        const end=Math.min(w,Math.ceil((.5+right*.5+padX)*w))
+        const upper=Math.min(h,Math.ceil((.5+top*.5+padY)*h))
+        target.scissor.set(x,y,end-x,upper-y)
+      }
+      return true
+    }
+    return false
+  }
+}
+
 // Both stretches of still water by the inscribed wall are coplanar.
 // A single shallow-water pass keeps the gold lettering and tent legs in
 // register as the visitor walks across the apron. Never reflect a mirror.
@@ -111,12 +151,12 @@ function gatePool(scene,gate,u,lake){
   pool.position.y=gate.pools[0].y
   Object.assign(pool.material.uniforms,{uTime:u.uTime,uNight:u.uNight,uSun:u.uSun,uRipples:u.uRoad,uReflection:{value:0}})
   scene.add(pool)
-  const render=pool.onBeforeRender.bind(pool)
+  const render=pool.onBeforeRender.bind(pool),visible=mirrorRegion(pool,.023,.031)
   pool.onBeforeRender=(renderer,scene,camera)=>{
     const {x,y,z}=camera.position,dist=Math.hypot(x,y,z-gate.z)
     const weight=lake.userData.reflect===false?0:Math.min(1,(35-dist)/6)
     pool.material.uniforms.uReflection.value=Math.max(0,weight)
-    if(weight<=0||y<.14)return
+    if(weight<=0||y<.14||!visible(camera))return
     const old=lake.visible
     lake.visible=false
     try{render(renderer,scene,camera)}finally{lake.visible=old}
@@ -130,12 +170,12 @@ export function makeLake(scene,ctx,u) {
   water.rotation.x=-Math.PI/2;water.position.y=waterY
   scene.add(water)
   const pool=gatePool(scene,ctx.site.southGate,u,water)
-  const render=water.onBeforeRender.bind(water)
+  const render=water.onBeforeRender.bind(water),visible=mirrorRegion(water,.067,.12)
   water.onBeforeRender=(renderer,scene,camera)=>{
     const {x,y,z}=camera.position
     let real=Math.hypot(x-104,z+53)<157&&y<92&&water.userData.reflect!==false
     water.material.uniforms.uReflection.value=real?1:0
-    if(real){
+    if(real&&visible(camera)){
       const old=pool.visible
       pool.visible=false
       try{render(renderer,scene,camera)}finally{pool.visible=old}
