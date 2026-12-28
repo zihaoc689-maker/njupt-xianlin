@@ -1,0 +1,155 @@
+// Record both playable guides from the offline build. Keep physics,
+// bicycle steering, traffic and the walkers running at 30 Hz throughout.
+import {launch} from './browser.mjs'
+import {checkFilmWindows,windowDetail} from './window-samples.mjs'
+import {mkdir,writeFile,copyFile,stat} from 'node:fs/promises'
+import {existsSync} from 'node:fs'
+import {spawn} from 'node:child_process'
+import {once} from 'node:events'
+import assert from 'node:assert/strict'
+
+const sample=process.argv.includes('--samples'),night=process.argv.includes('--night')
+const id=night?'meilan-night':'dingshan-ride'
+const w=sample?960:1920,h=w*9/16,fps=30,folder='.test/'+id
+const executable='.test/encoder/node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe'
+const ffmpeg=process.env.FFMPEG||(existsSync(executable)?executable:'ffmpeg')
+const file='.test/'+id+'.mp4'
+await mkdir(folder,{recursive:true})
+process.env.BENCH=night?'walk/meilan':'ride/dingshan'
+const {page,browser,errors,requests}=await launch({w,h})
+let enc
+try{
+  const frames=await page.evaluate(({w,h,fps,night})=>{
+    const g=testGame,q=g.player,{weather,life}=g.world,screen=g.renderer.domElement
+    g.manual()
+    if(!g.nav.auto||!q.first||!weather.winter||q.riding===night||weather.mode!==(night?2:0))throw Error('Broken guide link')
+    g.action('quality2')
+    g.action('hud')
+    g.control.reset()
+    for(const a of life.actors){a.side=0;a.rotation=null}
+    g.rewind()
+    g.action(night?'nightWalk':'dayRide')
+    const canvas=document.createElement('canvas')
+    canvas.width=w;canvas.height=h
+    const c=canvas.getContext('2d',{alpha:false})
+    c.imageSmoothingQuality='high'
+    let last=-1
+    const count=Math.round((night?74.4:180)*fps)
+    const captions=[
+      [0,6,'南门','南京邮电大学  ·  仙林校区'],
+      [16,22,'文鼎路桥','中博湖'],
+      [51,56,'鼎山东路','文鼎路东转盘'],
+      [62,68,'第一食堂','鼎山东路南段'],
+      [79,85,'梅兰一条街','梅苑'],
+      [98,104,'梅兰一条街','兰苑'],
+      [113,119,'第二食堂','鼎山南路口'],
+      [129,135,'菊苑','鼎山东路中段'],
+      [146,152,'南区运动场','鼎山东路北段'],
+      [175,180,'战邮广场','南门出发  ·  全程 1.28 公里']
+    ]
+    function caption(t){
+      const cue=captions.find(([start,end])=>t>=start&&t<end)
+      if(!cue)return
+      const [start,end,title,sub]=cue
+      c.save()
+      c.scale(w/1920,h/1080)
+      c.globalAlpha=Math.min(1,(t-start)*2,(end-t)*2)
+      const bg=c.createRadialGradient(75,995,40,83,994,561)
+      bg.addColorStop(0,'rgba(6,23,38,.64)')
+      bg.addColorStop(1,'rgba(6,23,38,0)')
+      c.fillStyle=bg
+      c.fillRect(0,408,652,672)
+      c.fillStyle='#f8d78a'
+      c.fillRect(75,902,5,98)
+      c.shadowColor='#091e36'
+      c.shadowBlur=6
+      c.fillStyle='#fff'
+      c.font='bold 50px "Microsoft YaHei", sans-serif'
+      c.fillText(title,103,948)
+      c.font='26px "Microsoft YaHei", sans-serif'
+      c.fillText(sub,106,996)
+      c.restore()
+    }
+    window.movieFrame=(n,draw=true)=>{
+      if(n!==last+1)throw Error('Broken time sequence')
+      last=n
+      if(n)g.step(1/fps,false)
+      if(q.riding===night||g.indoor||(!g.nav.auto&&n<count-(night?4:9)))throw Error('Unexpected stop '+n+' '+g.here)
+      if(!draw){
+        if(n%3===0)life.update(q,g.t,3/fps,true,weather.mode,weather.winter)
+        return
+      }
+      g.render(n?1/fps:4)
+      c.drawImage(screen,0,0,w,h)
+      if(!night)caption(n/fps)
+      const close=life.nearby[0]
+      return [
+        canvas.toDataURL('image/jpeg',.965).split(',')[1],g.here,
+        g.nav.remaining,+Math.sqrt(close?.distance2??999).toFixed(3),
+        [q.pos.x,q.pos.z,q.viewYaw,q.viewPitch,g.camera.position.y,g.camera.fov].map(x=>+x.toFixed(4))
+      ]
+    }
+    return count
+  },{w,h,fps,night})
+  console.log(id,w,h,frames,'frames')
+  let exit
+  if(!sample){
+    enc=spawn(ffmpeg,['-hide_banner','-loglevel','error','-nostdin','-y',
+      '-f','image2pipe','-framerate',String(fps),'-vcodec','mjpeg','-i','pipe:0',
+      '-an','-c:v','libx264','-pix_fmt','yuv420p','-preset','medium','-threads','6','-crf','18',
+      '-movflags','+faststart',file],{windowsHide:true,stdio:['pipe','ignore','inherit']})
+    exit=once(enc,'exit')
+    await once(enc,'spawn')
+  }
+  const log=[],start=Date.now(),ends=frames-1
+  let at=0,next=0
+  for(let n=0;n<frames;n++){
+    const selected=n%15===0||night&&n>2070&&n%5===0
+    if(sample&&!selected&&n!==ends)continue
+    const [image,here,left,nearest,pose]=await page.evaluate(([a,b])=>{
+      for(let i=a;i<b;i++)window.movieFrame(i,false)
+      return window.movieFrame(b)
+    },[at,n])
+    at=n+1
+    const bytes=Buffer.from(image,'base64')
+    assert(bytes.length>w*h*.024,'Empty frame '+n)
+    if(sample||selected)await writeFile(folder+'/'+n+'.jpg',bytes)
+    if(!sample&&!enc.stdin.write(bytes))await once(enc.stdin,'drain')
+    log.push([n,here,+left.toFixed(3),nearest,...pose])
+    if(n>=next||n===ends){
+      console.log(n+' / '+frames,here,Math.round((Date.now()-start)/1000)+' s')
+      next+=300
+    }
+    if(errors.length)throw Error(errors.at(-1))
+  }
+  if(!sample)enc.stdin.end()
+  if(night)await page.evaluate(()=>{
+    testGame.step(.16,false)
+    if(testGame.nav.goal||!testGame.here.includes('南一'))throw Error('Missed first canteen')
+  })
+  else await page.evaluate(()=>{
+    const {nav,player,world}=testGame
+    const v=world.site.southRide.memorial.local(player.pos.x,player.pos.z)
+    if(nav.goal||!player.riding||Math.hypot(v[0],v[1]-27.3)>1.33)throw Error('Missed Zhanyou Square')
+  })
+  assert.deepEqual(errors,[])
+  assert.deepEqual(requests,[])
+  await writeFile(folder+'/frames.json',JSON.stringify(log))
+  if(!sample){
+    const [code]=await exit
+    assert.equal(code,0)
+    assert((await stat(file)).size>2e6)
+    const detail='.test/meilan-windows.mp4'
+    if(night){
+      checkFilmWindows(ffmpeg,file,log)
+      windowDetail(ffmpeg,file,detail)
+    }
+    await mkdir('docs',{recursive:true})
+    await copyFile(file,'docs/'+id+'.mp4')
+    if(night)await copyFile(detail,'docs/meilan-windows.mp4')
+    console.log('Recorded docs/'+id+'.mp4')
+  }
+}finally{
+  if(enc?.exitCode==null)enc?.kill()
+  await browser.close()
+}

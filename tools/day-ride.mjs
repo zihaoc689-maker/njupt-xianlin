@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict'
+import {launch} from './browser.mjs'
+process.env.BENCH='ride/dingshan'
+const {browser,page,shot,errors,requests}=await launch({w:1360,h:765})
+try{
+  await page.evaluate(()=>testGame.manual())
+  const status=()=>page.evaluate(()=>{
+    const {player:p,world:w,nav:n,here,camera:c}=testGame
+    return {first:p.first,mode:w.weather.mode,winter:w.weather.winter,here,
+      location:p.pos.toArray(),look:p.freeLook,head:p.viewYaw,yaw:p.yaw,pitch:p.viewPitch,riding:p.riding,
+      auto:n.auto,goal:n.goal?.id,left:n.remaining,speed:p.speed,
+      lean:(p.pos.x-c.position.x)*Math.sin(p.yaw)+(p.pos.z-c.position.z)*Math.cos(p.yaw)}
+  })
+  const step=duration=>page.evaluate(dt=>{
+    const g=testGame
+    for(let i=0;i<Math.round(dt*30);i++)g.step(1/30,false)
+    g.render(1.3)
+  },duration)
+  const started=s=>assert(s.auto&&s.riding&&s.first&&s.winter&&s.mode===0&&s.goal==='square'&&s.left>1266&&s.left<1280,JSON.stringify(s))
+  started(await status())
+  // The linked guide has already run for a few frames during boot.
+  await page.evaluate(()=>testGame.action('dayRide'))
+  await page.keyboard.press('h')
+  let clock=0
+  for(const t of [4,7,9.8,11.53,13.2,21.2,25,39,43,52,62,65.8,73,84,92,116,133,148,162,176,180.8]){
+    await step(t-clock);clock=t
+    const s=await status()
+    console.log(t,s.here,Math.round(s.left))
+    await shot('day-test-'+Math.round(10*t))
+    if(t<179)assert(s.auto&&s.riding&&s.first&&Math.abs(s.lean-.397)<.001)
+    else assert(!s.auto&&s.riding&&!s.goal&&s.here.includes('战邮广场'))
+  }
+  await page.keyboard.press('h')
+  await page.keyboard.press('m')
+  await page.locator('#find').fill('鼎山东路')
+  await page.locator('[data-place="dingshan-east"]').click()
+  const control=page.locator('#dayRide')
+  assert(await control.isVisible())
+  assert(await page.locator('#nightWalk').isHidden())
+  await shot('day-map')
+  await control.click()
+  started(await status())
+  await step(26)
+  await page.keyboard.press('g')
+  const paused=await status()
+  assert(!paused.auto&&paused.speed===0)
+  await step(.4)
+  assert.deepEqual(paused.location,(await status()).location)
+  await page.keyboard.press('g')
+  await step(2)
+  assert((await status()).left<paused.left-10)
+  await page.keyboard.down('Alt')
+  assert((await status()).look)
+  const rotate=(x,y)=>page.evaluate(([x,y])=>testGame.player.look(x,y),[x,y])
+  await rotate(.95,.12)
+  await step(1)
+  const side=await status()
+  assert(side.auto&&side.riding&&side.look&&Math.abs(side.head-side.yaw)>.35)
+  await shot('day-alt')
+  await rotate(side.head-side.yaw,.98+side.pitch)
+  await step(.3)
+  await shot('day-bars')
+  await page.keyboard.up('Alt')
+  await step(1.4)
+  assert(!(await status()).look)
+  await page.keyboard.press('v')
+  await step(1.4)
+  assert(!(await status()).first)
+  await shot('day-bike')
+  await page.keyboard.down('w')
+  await step(.4)
+  await page.keyboard.up('w')
+  assert(!(await status()).auto)
+  await page.keyboard.press('g')
+  await step(3)
+  const again=await status()
+  assert(again.auto&&again.riding&&again.left<paused.left-58)
+  await page.keyboard.press('b')
+  await step(.5)
+  const off=await status()
+  assert(!off.auto&&!off.riding)
+  await page.setViewportSize({width:393,height:852})
+  await page.keyboard.press('m')
+  await page.locator('.mapSearch').click()
+  await page.locator('#find').fill('南门')
+  await page.locator('[data-place="south"]').click()
+  assert(await control.isVisible())
+  await shot('day-map-mobile')
+  await control.click()
+  started(await status())
+  await step(7)
+  const mobile=await status()
+  assert(mobile.auto&&mobile.left>1218&&mobile.left<1259)
+  await shot('day-start-mobile')
+  assert.deepEqual(errors,[])
+  assert.deepEqual(requests,[])
+  console.log('Ride, Alt, pause, resume, dismount and mobile launch OK')
+}finally{await browser.close()}

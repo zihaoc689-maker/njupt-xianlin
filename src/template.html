@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="njupt-version" content="/*VERSION*/">
+  <meta name="description" content="在南邮仙林漫游中扮演一名大学生，自由步行、骑车、拍照，沿着鼎山东路和梅兰一条街探索校园。非官方 3D 校园游戏。">
+  <meta property="og:title" content="南邮仙林漫游 · 3D 校园探索">
+  <meta property="og:description" content="从南京邮电大学仙林校区南门出发，骑过鼎山东路，沿梅兰一条街看夜景。打开浏览器即可游玩。">
+  <meta property="og:image" content="https://zihaoc689-maker.github.io/njupt-xianlin/docs/ride.jpg">
+  <meta property="og:image:alt" content="学生在南邮仙林校区南门骑自行车的实机画面">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#132c3b">
+  <title>南邮仙林漫游 · 南京邮电大学仙林校区</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 64 64'%3E%3Crect fill='%23133850' width='64' height='64' rx='16'/%3E%3Cpath d='M10 23H54 M16 23V49 M48 23V49 M21 16H43' stroke='%23ffd582' stroke-width='5'/%3E%3C/svg%3E">
+  <style>/*STYLE*/</style>
+</head>
+<body>
+  <canvas id="scene" tabindex="0" aria-label="南京邮电大学仙林校区三维漫游。WASD 移动，鼠标转向，按住 Alt 自由观察，M 打开地图。"></canvas>
+  <main id="hud" hidden>
+    <section id="radarFrame">
+      <button data-do="map" id="mini" aria-label="打开校园地图" title="校园地图  M">
+        <canvas id="radar" width="300" height="300"></canvas>
+        <span class="north">N</span>
+        <i class="fold" data-icon="map" data-size="17"></i>
+      </button>
+    </section>
+    <nav class="actions" aria-label="漫游工具">
+      <button class="glass clock" id="clock" data-do="time" aria-label="切换时段" title="切换时段  T"></button>
+      <button class="glass circle" data-do="sound" id="sound" aria-label="环境声音" title="环境声音  N" data-icon="mute"></button>
+      <button class="glass circle" data-do="camera" aria-label="拍照模式" title="拍照模式  C" data-icon="camera"></button>
+      <button class="glass circle" id="openSettings" data-do="settings" aria-label="漫游设置" title="漫游设置  O" data-icon="settings"></button>
+      <button class="glass circle" id="helpBtn" data-do="help" aria-label="操作说明" title="操作说明  ?" data-icon="help"></button>
+      <button class="glass circle" id="full" data-do="full" aria-label="全屏" title="切换全屏" data-icon="full"></button>
+    </nav>
+    <section id="directions" hidden>
+      <div class="glass routeBar">
+        <span id="heading" data-icon="north"></span>
+        <div class="where"><strong id="routeName"></strong><span id="remaining"></span></div>
+        <button id="guide" data-do="guide" title="自动跟随路线  G"></button>
+        <button class="quiet" data-do="cancel" title="结束引导" aria-label="结束引导" data-icon="close" data-size="18"></button>
+      </div>
+    </section>
+    <section class="location">
+      <div class="eyebrow"><i data-icon="pin" data-size="16"></i>南京邮电大学 <b></b> 仙林校区</div>
+      <div class="placeTitle"><h1 id="here">南门</h1><span id="inside" hidden>室内</span></div>
+      <button data-do="book" id="passport" title="查看漫游手册  J"><i data-icon="stamp" data-size="15"></i><span id="progress"></span></button>
+    </section>
+    <section id="hotbar">
+      <div class="keys">
+        <span><kbd>WASD</kbd><span id="moveText">移动</span></span>
+        <span><kbd>Shift</kbd><span id="fastText">跑步</span></span>
+        <button id="mouseLock" data-do="lock" title="单击画面锁定指针，移动鼠标直接转向，Esc 释放"><i data-icon="mouse" data-size="18"></i><span>单击画面锁定鼠标</span></button>
+        <span class="altHelp"><kbd>Alt</kbd>按住环顾</span>
+        <button data-do="cycle" id="rideKey"><kbd>B</kbd><span>骑车</span></button>
+        <button data-do="view"><kbd>V</kbd><span id="switchView">切换视角</span></button>
+        <button data-do="map"><kbd>M</kbd>地图</button>
+      </div>
+    </section>
+    <div id="speed" class="glass" hidden><i data-icon="cycle"></i><strong>0</strong>km/h<span class="brake"><kbd>空格</kbd>刹车</span></div>
+    <span id="freeStatus" class="glass"><i data-icon="view" data-size="17"></i>自由观察</span>
+    <button id="seatHint" class="glass prompt" data-do="interact" hidden><kbd>E</kbd><i data-icon="sit" data-size="18"></i><span>坐下</span></button>
+    <section id="touch">
+      <div id="stick" aria-label="虚拟摇杆"><i></i></div>
+      <button class="glass circle" data-do="cycle" id="rideBtn" aria-label="骑车或下车" data-icon="cycle"></button>
+      <button class="glass circle" data-do="view" aria-label="切换视角" data-icon="view"></button>
+      <button class="glass circle" data-do="dash" id="dash" aria-label="跑步开关" data-icon="run"></button>
+      <button class="glass circle" id="leap" data-do="jump" aria-label="跳跃" data-icon="jump"></button>
+    </section>
+  </main>
+  <div id="notices" role="status" aria-live="polite"><span id="notice"></span></div>
+  <div id="flash"></div>
+  <section id="cameraMode" hidden>
+    <div id="reticle"><i></i><i></i><i></i><i></i></div>
+    <div class="glass photoBar">
+      <button data-do="view" title="切换视角"><i data-icon="view"></i>视角</button>
+      <button data-do="time" title="切换时段" data-icon="sun"></button>
+      <button data-do="photo" class="shutter" aria-label="保存照片" title="保存照片  P"></button>
+      <button data-do="frame" title="辅助线" data-icon="scan"></button>
+      <button data-do="close" title="退出拍照" data-icon="close"></button>
+    </div>
+  </section>
+  <button id="backHud" hidden class="glass circle" data-do="hud" data-icon="view" aria-label="显示操作界面"></button>
+  <section id="survey" hidden>
+    <div id="aerialPoints"></div>
+    <div class="surveyHead glass"><i data-icon="map"></i>校区鸟瞰</div>
+    <button class="glass" id="alignNorth" data-do="north" title="地图朝北" aria-label="地图朝北"><span>N</span><i></i></button>
+    <div class="aim"></div>
+    <div class="surveyBottom">
+      <span class="surveyHint">WASD 平移　·　拖动旋转　·　滚轮缩放　·　点地名定位</span>
+      <div class="surveyTools glass">
+        <button data-do="aerial">返回漫游</button>
+        <button data-do="overview">看全校</button>
+        <button data-do="orbitIn" data-icon="plus" aria-label="拉近"></button>
+        <button data-do="orbitOut" data-icon="minus" aria-label="拉远"></button>
+        <button data-do="land" title="在准星附近落地" class="land">在此落地</button>
+      </div>
+    </div>
+    <div id="surveyPad"><button data-pan="0,-1">↑</button><button data-pan="-1,0">←</button><button data-pan="1,0">→</button><button data-pan="0,1">↓</button></div>
+  </section>
+  <div id="cover" hidden>
+    <section id="atlas" class="panel" role="dialog" aria-modal="true" aria-label="校园地图" hidden>
+      <aside class="finder">
+        <header class="mapHead">
+          <div><h2>校园地图</h2><small>南京邮电大学 · 仙林校区</small></div>
+          <button data-do="book" class="outline" title="漫游手册"><i data-icon="stamp" data-size="16"></i><span id="total"></span></button>
+        </header>
+        <div class="lookup"><i data-icon="search" data-size="19"></i><input type="search" id="find" autocomplete="off" placeholder="搜地名、楼名或宿舍号" aria-label="搜索地点"></div>
+        <nav id="categories"></nav>
+        <div id="list"></div>
+        <section class="selection">
+          <div class="detail"><span id="placeKind"></span><strong id="placeName">南门</strong><small id="distance"></small></div>
+          <p id="placeDesc"></p>
+          <button class="journey" id="dayRide" data-do="dayRide" hidden><span>鼎山骑行</span>南门 → 战邮广场<i data-icon="cycle" data-size="16"></i></button>
+          <button class="journey" id="nightWalk" data-do="nightWalk" hidden><span>梅兰夜行</span>南二食堂 → 南一食堂<i data-icon="play" data-size="15"></i></button>
+          <div class="travel">
+            <button id="route" data-do="route" class="secondary"><i data-icon="route" data-size="17"></i><span>步行引导</span></button>
+            <button id="direct" data-do="direct" class="primary">直接前往<i data-icon="arrow" data-size="17"></i></button>
+          </div>
+        </section>
+      </aside>
+      <div class="mapView">
+        <canvas id="chart" aria-label="导览地图，可拖动、缩放、点选地点"></canvas>
+        <button class="aerialBtn" data-do="overview" title="三维鸟瞰  X"><i data-icon="view" data-size="17"></i>3D 鸟瞰</button>
+        <button class="mapSearch outline" data-do="list"><i data-icon="search" data-size="16"></i>查找地点</button>
+        <div class="chartBtns">
+          <button data-do="near" data-icon="locate" title="定位到我" aria-label="定位到我"></button>
+          <button data-do="fit" data-icon="full" title="显示全校" aria-label="显示全校"></button>
+          <button data-do="plus" data-icon="plus" title="放大地图" aria-label="放大地图"></button>
+          <button data-do="minus" data-icon="minus" title="缩小地图" aria-label="缩小地图"></button>
+        </div>
+        <span class="mapTip">拖动平移 · 滚轮缩放 · 点选目的地</span>
+      </div>
+      <button class="x" data-do="close" data-icon="close" aria-label="关闭地图" title="关闭地图  M / Esc"></button>
+    </section>
+    <section class="panel sheet" id="journal" hidden role="dialog" aria-label="漫游手册">
+      <button class="x" data-do="close" data-icon="close" aria-label="关闭手册"></button>
+      <div class="sheetBody">
+        <div class="mark">NJUPT  /  XIANLIN</div>
+        <h2>漫游手册</h2>
+        <p class="subtitle" id="stampInfo"></p>
+        <div id="stamps"></div>
+        <p class="muted">经过这些地点时会自动盖章。点选印章，可在地图中查看位置。</p>
+        <button data-do="map" class="primary">查看校园地图<i data-icon="arrow" data-size="17"></i></button>
+      </div>
+    </section>
+    <section class="panel sheet" id="config" hidden role="dialog" aria-label="漫游设置">
+      <button class="x" data-do="close" data-icon="close" aria-label="关闭设置"></button>
+      <div class="sheetBody">
+        <div class="mark">NJUPT  /  XIANLIN</div>
+        <div class="settingsHead"><h2>漫游设置</h2>
+          <button class="outline" id="openSharing" data-do="sharing"><i data-icon="share" data-size="16"></i>分享与更新</button>
+        </div>
+        <div class="rule"></div>
+        <div class="row"><strong>学生形象</strong><div class="choices">
+          <button data-do="style0">短发</button><button data-do="style1">马尾</button>
+        </div></div>
+        <div class="row"><strong>视角</strong><div class="choices">
+          <button data-do="third">第三人称</button><button data-do="first">第一人称</button>
+        </div></div>
+        <div class="row"><label for="sensitivity"><strong>转向灵敏度</strong></label>
+          <div class="sense"><input type="range" id="sensitivity" min="40" max="190" value="100" step="5">
+            <button type="button" data-do="senseReset" title="恢复默认灵敏度" id="senseValue">100%</button></div>
+        </div>
+        <div class="row"><strong>时段</strong><div class="choices">
+          <button data-do="time0">晴日</button><button data-do="time1">落日</button><button data-do="time2">夜晚</button>
+        </div></div>
+        <div class="row"><strong>季节</strong><div class="choices">
+          <button data-do="season0">花季</button><button data-do="season1">冬季</button>
+        </div></div>
+        <div class="row"><strong>画质</strong><div class="choices">
+          <button data-do="quality0">流畅</button><button data-do="quality1">均衡</button><button data-do="quality2">精细</button>
+        </div></div>
+        <div class="row"><strong>环境声音</strong><button id="toggleSound" class="toggle" data-do="sound" aria-label="环境声音"></button></div>
+        <div class="row"><strong>校园行人</strong><button id="togglePeople" class="toggle" data-do="crowd" aria-label="校园行人"></button></div>
+        <div class="row"><strong>按键提示</strong><button id="toggleKeys" class="toggle" data-do="keys" aria-label="按键提示"></button></div>
+        <div class="rule"></div>
+        <div class="row links">
+          <button data-do="help"><i data-icon="help" data-size="17"></i>操作说明</button>
+          <button data-do="home"><i data-icon="home" data-size="17"></i>回到南门</button>
+          <button data-do="full"><i data-icon="full" data-size="17"></i>全屏</button>
+        </div>
+        <button class="primary wide" data-do="close">继续漫游</button>
+      </div>
+    </section>
+    <section id="sharing" class="panel sheet" role="dialog" aria-modal="true" aria-labelledby="sharingTitle" hidden>
+      <button class="x" data-do="close" data-icon="close" aria-label="关闭分享与更新"></button>
+      <div class="sheetBody">
+        <div class="mark">NJUPT  /  XIANLIN</div>
+        <h2 id="sharingTitle">分享与更新</h2>
+        <div class="shareIntro">
+          <div class="shareTitle"><i data-icon="share" data-size="19"></i>邀请朋友逛校园</div>
+          <div class="starts" role="group" aria-label="选择分享起点">
+            <button data-start="" aria-pressed="true">南门出发</button>
+            <button data-start="walk/meilan" aria-pressed="false">梅兰夜行</button>
+            <button data-start="ride/dingshan" aria-pressed="false">鼎山骑行</button>
+          </div>
+          <div class="address">
+            <input id="shareURL" aria-label="公开游玩链接" spellcheck="false" readonly>
+            <button id="copyURL" class="primary"><i data-icon="copy" data-size="16"></i><span>复制链接</span></button>
+          </div>
+          <p id="shareInfo" role="status">打开链接即可游玩，印章和个人设置仅保留在本机。</p>
+        </div>
+        <div class="updateHead">
+          <div><strong>游戏版本</strong> <span id="currentVersion"></span></div>
+          <a id="releaseLog" target="_blank" rel="noreferrer noopener">更新记录 <i data-icon="external" data-size="15"></i></a>
+        </div>
+        <div class="row updateChoice">
+          <strong>自动检查并下载更新</strong>
+          <button class="toggle" id="autoUpdates" role="switch" aria-label="自动检查并下载更新" aria-checked="true"></button>
+        </div>
+        <p class="muted" id="updatePolicy"></p>
+        <div class="updateReport">
+          <div id="updateMessage" role="status" aria-live="polite">还没有检查更新</div>
+          <progress hidden id="updateProgress" aria-label="下载进度" max="1"></progress>
+        </div>
+        <div class="updateButtons">
+          <button id="checkUpdate" class="secondary"><i data-icon="refresh" data-size="17"></i><span>检查更新</span></button>
+          <button id="saveGame" class="primary"><i data-icon="download" data-size="17"></i><span>下载离线版</span></button>
+        </div>
+        <div class="updateFoot">
+          <button data-do="settings"><i data-icon="settings" data-size="16"></i>漫游设置</button>
+          <a id="githubLink" target="_blank" rel="noreferrer noopener">GitHub <i data-icon="external" data-size="15"></i></a>
+        </div>
+      </div>
+    </section>
+    <section class="panel sheet" id="instructions" hidden role="dialog" aria-label="操作说明">
+      <button class="x" data-do="close" data-icon="close" aria-label="关闭说明"></button>
+      <div class="sheetBody">
+        <div class="mark">NJUPT  /  XIANLIN</div><h2>操作说明</h2>
+        <p class="subtitle">从南门出发，穿过门廊，顺着鼎新大道走到大草坪。向右转，就能看见图书馆的七彩台阶。</p>
+        <div id="controlsTable"></div>
+        <p class="muted">移动鼠标直接转向。单击画面即可捕获指针，持续转身时不会碰到屏幕边缘。按 Esc 释放鼠标，再单击即可恢复。按住 Alt 可环顾四周，松开后视角回正。</p>
+        <p class="muted">在室外按 B 骑车。W 前进，S 减速后倒车，A / D 转弯，Shift 加速，空格刹车。进入室内或靠近台阶会自动下车。</p>
+        <p class="muted">触屏可用左侧摇杆移动，拖动右侧画面环顾。双指缩放地图。</p>
+        <p class="muted">可走进图书馆阅览室、教三教室、南一至南三食堂和安恒青春剧场。按 M 搜索「鼎山东路」，可以从栗子山脚出发骑行。</p>
+        <p class="muted">校区参考公开地图和照片近似建模，室内布局与景观经过艺术化处理。游戏地图仅供漫游。</p>
+        <button class="primary wide" data-do="close">继续漫游</button>
+      </div>
+    </section>
+  </div>
+  <section id="boot">
+    <div class="bootInner">
+      <img id="universityCrest" class="emblem" width="110" height="110" alt="南京邮电大学校徽" src="data:image/png;base64,/*CREST*/">
+      <h1>南邮仙林漫游</h1><div class="sub">NANJING UNIVERSITY OF POSTS AND TELECOMMUNICATIONS</div>
+      <div class="track"><i id="fill"></i></div>
+      <div class="status"><span id="loading">准备校园场景</span><span id="percent">0%</span></div>
+      <div id="failure" hidden><p></p><button onclick="location.reload()">重新载入</button></div>
+      <noscript>请在支持 WebGL 2 的浏览器中开启 JavaScript 后打开。</noscript>
+    </div>
+  </section>
+  <script>/*GAME*/</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+# 南邮仙林漫游
+
+**[在线游玩](https://zihaoc689-maker.github.io/njupt-xianlin/)　·　[下载单文件离线版](https://github.com/zihaoc689-maker/njupt-xianlin/releases/latest/download/NJUPT-Xianlin.html)　·　[实机相册](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html)　·　[版本记录](https://github.com/zihaoc689-maker/njupt-xianlin/releases)**
+
+从南京邮电大学仙林校区南门出发，扮演一名学生，自由步行、骑车、拍照和收集印章。这是非官方 3D 校园漫游游戏，地图仅供游戏内探索。
+
+[![南门骑行实机画面，点击开始游玩](./docs/ride.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/)
+
+[梅兰夜行](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/meilan)　·　[鼎山骑行](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/dingshan)　·　[东侧步道](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/dingxin)　·　[时光长廊](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/wisteria)　·　[鼎山东路](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/east)　·　[60 秒外景实录](https://zihaoc689-maker.github.io/njupt-xianlin/docs/web/dingxin-tour.mp4)　·　[游戏地图](./docs/map.jpg)
+
+使用支持 WebGL 2 的 Chrome 或 Edge，开启图形加速。下载版只需双击 **NJUPT-Xianlin.html**，也可以打开源码包内的 **index.html**。模型、纹理与游戏代码均已内嵌，断网也可以玩。
+
+## 分享与更新
+
+按 `O` 打开「漫游设置」，点「分享与更新」，选择 **南门出发、梅兰夜行或鼎山骑行** 并复制链接。朋友使用浏览器就能进入相应场景。链接不含本机路径、印章或个人设置。
+
+- **网页版** 会在后台下载新版。看到设置按钮上的提示点后，进入「分享与更新」点「切换至新版」。页面重新载入，同一浏览器下的设置和印章会保留。
+- **离线版** 联网时发现新版会请求浏览器下载新的 HTML。打开下载目录中的新文件即可游玩。浏览器可能询问保存位置或阻止自动下载，这时可手动点「另存新版」。原文件始终保留。浏览器可能按不同的本地文件路径分开存储印章和设置。
+- 默认在启动后、恢复网络时和游玩期间每隔约 6 小时检查。关闭「自动检查并下载更新」后，仍可点「检查更新」并自行选择是否下载。游戏不会上传存档或实拍素材。版本检查仅访问本项目的 GitHub Pages 和备用 GitHub 原始文件地址，下载后核对版本、文件大小和 SHA-256。
+
+## 沿着实拍路线出发
+
+| 在游戏里跟随路线 | 途经 | 无界面实机录像 |
+| --- | --- | --- |
+| [梅兰夜行](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/meilan) | 南二食堂 → 兰苑外廊 → 梅苑 → 南一食堂正门 | [冬夜，74.4 秒](https://zihaoc689-maker.github.io/njupt-xianlin/docs/web/meilan-night.mp4) |
+| [鼎山骑行](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/dingshan) | 南门 → 中博湖 → 鼎山东路 → 南一、南二 → 菊苑 → 战邮广场 | [冬日，3 分钟](https://zihaoc689-maker.github.io/njupt-xianlin/docs/web/dingshan-ride.mp4) |
+
+在游戏内按 `M`，搜索「梅兰一条街」或「南门」，选择对应的「梅兰夜行」或「鼎山骑行」。这两条路线会自动出发。按住 `Alt` 环顾，按 `G` 暂停和继续，按方向键或 `WASD` 接管。离开路线较远后再启动引导，会从当前位置重新寻路。用 `O` 在花季和冬季之间切换，`T` 调整时间。
+
+夜行从[南二食堂的斑马线](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#evening-start)起步。转入[紫色灯箱旁的外廊](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#magenta)，沿着眼镜店、图文店、快递柜和超市往南走。走出兰苑，穿过树篱间的小路，进入[梅苑外廊](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#vent-wall)。经过咖啡店、穿堂、书店、洗衣店和水果园，到[红色展板](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#red-exhibit)前右转，顺着窄道到[南一食堂的校徽投影](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#crest-lit)。想继续探索，可以过街去看[树篱间的入口](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/grove-mouth)。
+
+![南一食堂入口的黄色灯箱、门楣和地面校徽投影](./docs/photos/crest-lit.jpg)
+
+[实机相册](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#evening-start)包含 290 个可进入游戏的机位。「视频沿线」按 30 段素材分组，共 222 景，其中梅兰冬夜有 96 景。点「实机视频」可按提示跳到录像对应时间。选「到这里漫游」能从图中位置自由行走。俯视照片会落在附近安全地面，游戏使用正常的游玩视野。详见[按视频查找场景](./docs/video-notes.md)。
+
+![鼎新大道东侧，时光长廊的白色弧架与垂落的紫藤](./docs/photos/wisteria.jpg)
+
+## 沿鼎新大道东侧向北
+
+按 `M` 搜索「鼎新大道东侧步道」，点「直接前往」。沿法桐向北，经过栗子山脚的休息台阶就是时光长廊。也可以搜「紫藤」，直接从花架前出发。按 `B` 上车，按住 `Alt` 向右看。再按 `B` 下车，靠近一张空木椅按 `E` 坐下，按 `T` 看亮灯后的步道。
+
+这条路从圆楼旁沿中博湖西岸通到鼎山南路。游戏里长约 453 米，路宽从临湖段的 6 米渐变到 8.8 米。紫藤沿山脚的 18 跨弧架延伸约 47 米。铺砖横带、法桐的绿色支架、灯柱、长椅与花架按两张参考照片建模，位置、尺寸和间距根据照片与底图估算，未经实地测绘。
+
+放大地图，鼎新大道东侧的浅杏色砖路通往鼎山南路，淡紫色横格标出花架。地图上打开「运动」，可以分别选择南北网球场、篮球场和手球场。
+
+[法桐树带](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#dingxin)　·　[坡脚小径](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#hillside)　·　[骑车穿过花架](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#dx-ride)　·　[黄昏的时光长廊](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#vine-dusk)
+
+## 鼎山东路
+
+![从鼎山东路弯道向北看，左侧樱花树和山坡在人行道以外，右手边是梅苑](./docs/photos/approach.jpg)
+
+
+按 `M` 搜索「鼎山东路」，点「直接前往」。按 `B` 骑车，沿路向北，左手是栗子山，右手是梅兰西街。回头往南可以去中博湖。按 `V` 切到第一人称，能近看路牌、路缘石、盲道和雨水箅。
+
+「前后对照」另有 46 个机位，可拖动分界线查看地形修复、步道、花架和其他区域的变化。「实机图集」收录 22 个机位。合计 251 个机位能对照各自更新前的旧版游戏画面。带有资料链接的机位可从页脚查看对应学校照片、地图和资料，访问外部网页时需要联网。保留 `docs` 目录可在本地离线浏览图集、对照和视频。
+
+旧版有 15 段道路和 6 处铺装被地形覆盖，其中鼎山东路的山坡最高穿出约 3.125 米。新版按含人行道的完整宽度修整路基，登山步道则沿坡面铺设。复查校内道路、外围道路、校门连接和广场铺装共 651 项，未发现地形穿出。详见[道路排查记录](./docs/roads.md)。
+
+## 第一次出发
+
+1. **单击三维画面**捕获鼠标。直接移动鼠标转向，可连续转身，无需按住左键。按 `Esc` 可以释放指针并点击界面，再单击场景即可恢复。
+2. 按住 `W` 穿过两边的伸缩门。按 `B` 骑车，`Shift` 加速。按住 `Alt` 移动鼠标，就能一边直行一边回头看鼎新石和旗杆。松开 `Alt` 回到原方向。
+3. 按 `M`，搜索「图书馆」，选中后点「骑行引导」。沿地面箭头前进，或按 `G` 自动骑行。到大草坪后，下车沿七彩台阶走到图书馆门前，回头看大草坪。
+4. 按 `T` 切换到落日或夜晚，再从地图前往中博湖。按 `V` 切到第一人称，按 `P` 保存不带界面的 PNG 照片。
+
+![在南门骑车时按住 Alt，自由观察人物侧面](./docs/ride.jpg)
+
+## 操作
+
+| 按键或手势 | 用途 |
+| --- | --- |
+| 单击场景、移动鼠标 | 捕获指针，水平转身、抬头或低头。捕获后可越过屏幕边缘持续转向 |
+| 按住 `Alt` | 自由环顾，保持原来的移动朝向。步行、骑行和两种人称均可使用 |
+| `Esc` / `L` | 释放指针 / 切换锁定状态。指针已释放时，`Esc` 还可关闭面板或结束引导 |
+| `W A S D` | 步行时前后左右移动。骑行时 `W` 前进、`S` 减速后倒车、`A` 和 `D` 转弯 |
+| `B` | 室外骑车或下车。遇台阶、室内入口或车轮空间不足时自动下车 |
+| 按住 `Shift` | 跑步或骑车加速。游戏内平路骑行约 30 km/h，加速可达约 44 km/h |
+| `空格` / `E` | 步行时跳跃、骑行时刹车 / 在空座位附近坐下或起身 |
+| `V` / 滚轮 | 切换第一、第三人称 / 调整第三人称距离。继续拉近可切入第一人称 |
+| `↑ ↓` / `← →` / `Q F` | 键盘前后移动 / 左右转身 / 抬头低头 |
+| `M` / `G` | 地图选点 / 启动或暂停自动跑步、自动骑行。按移动键接管后仍保留路线 |
+| `X` / `Enter` | 进入或离开鸟瞰 / 在选定位置附近落地 |
+| `T` / `N` | 切换晴日、落日、夜晚 / 开关风声、鸟叫、脚步和自行车声 |
+| `J` / `R` | 查看 16 枚漫游印章 / 回到南门 |
+| `C` / `P` / `H` | 拍照取景 / 导出照片 / 隐藏或显示界面 |
+| `O` / `?` | 设置学生形象、转向灵敏度、画质、季节、行人和提示 / 查看操作说明 |
+
+- **地图**有 168 个命名地点，其中 162 个在室外。搜「教3」「梅苑」「55」「K2」「交通车站」「南区网球场」「手球场」或「观众席」都能找到对应地点。点地图上的空地也可以自选目的地。选「直接前往」会在附近可通行的位置步行落地。
+- **鸟瞰**用 `WASD` 平移、滚轮缩放、拖动画面转动，点击地名可定位到入口。点右上方指北针使北方朝上。按 `X` 返回原位置，按 `Enter` 在新地点落地。使用鼠标时，只有独立鸟瞰模式需要拖动旋转。
+- **触屏**用左侧摇杆移动，在右侧滑动转向。自行车按钮上下车，跑步按钮切换加速，骑车时按住「刹车」。点击小地图查找地点，双指缩放。触屏操作已在 Chrome 模拟设备上测试。
+- **存档**在浏览器允许的情况下，本地保留印章、形象、灵敏度、画质、季节、行人和按键提示偏好。普通入口从南门出发。相同文件换路径或换浏览器时，原记录可能无法读取。
+- **性能**默认使用均衡画质。低功耗设备可在设置里选流畅，关闭校园行人。若预览窗口不允许指针锁定，请直接用浏览器打开本地 HTML。刚按过 `Esc` 时，浏览器可能暂时限制再次捕获，稍等后再单击画面。
+
+## 可以去哪里
+
+| 路线 | 看点 |
+| --- | --- |
+| 南门 → 求是楼与圆楼 → 中博湖 | 鼎新石、旗杆、门廊、甘霖榭、环湖步道、三好亭和喷泉 |
+| 鼎新大道东侧步道 → 时光长廊 → 鼎山南路 | 湖岸、法桐、山脚石阶、紫藤下的座椅、彩色球墩和教学楼立面 |
+| 教一至教五 → 大草坪 → 图书馆 | 教学楼庭院、教三教室、许愿树、WE LOVE NJUPT、I ♥ NJUPT、七彩台阶、阅览室 |
+| 南一食堂 → 鼎山东路 → 梅兰西街 → 南二食堂 | 林荫骑行、樱花坡、店铺橱窗、食堂窗口、停车架和宿舍楼号 |
+| 青春广场 → 鼎山 → 战邮广场 | 青铜鼎、山顶亭的斗拱、纪念柱、露天看台和战邮广场花架 |
+| 西区学科楼群 → 花田 → 北区 | 材料学科楼、向日葵、交通车站、体育馆、运动场和可就座的看台 |
+| [学科楼前](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#lab-entry) → 体育馆 → [北区球场](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#courtway) | 学科楼前的弧形步道、跳远沙坑、看台外的林荫步道和通往球场的三处过街口 |
+| 学鼎路 → [南区球场](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#southcourt) → 鼎山东路 | 沿跑道东侧的小路穿过球场区，近看[网球场](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#net)的练习墙和[篮球场](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#basket)的透明篮板 |
+| 青春剧场 → 南三食堂 → 东门 | 剧场观众席、邮政主题餐厅、宿舍外廊、快递柜和邮筒 |
+
+![游戏鸟瞰视角，带有可点选的地名](./docs/overview.jpg)
+
+本次更新集中在室外场景。图书馆正门有绿植、玻璃栏板、扶手和防滑踏面。为留出桂苑路的通行空间，游戏内桃苑 22 至 27 舍和内院横路一起向院内移了约 3.24 米。
+
+游戏中南区按底图排了 10 片网球场和 14 片篮球场，北区两座看台按通行空间布置了 2,688 把座椅。场地数量、看台背面的格栅门、跳远区和绿化的具体位置均为近似还原。
+
+原有六处室内场景维持原样，包括图书馆阅览室、教三教室、南一食堂、南二食堂、南三食堂和安恒青春剧场。室内布局和陈设为示意，其他建筑以外观、连廊、庭院和周边通道为主。
+
+本游戏为非官方作品。路网参考校方地图，外景综合了所提供的视频、照片与不同时间的公开资料。建筑和地形没有经过测绘。K1 至 K6 为游戏内楼号。第四食堂等部分外立面依据公开方案和可见轮廓推断。保留南门大巴、梅苑蓝色货运三轮车等识别度高的车辆。普通车辆、人流和行进时机按游戏需要布置。文苑路有行驶车辆，校内停放的车辆为静态陈设。请勿将游戏用于现实导航或判断实际运营情况。
+
+[南门](./docs/south.jpg)　·　[大草坪](./docs/lawn.jpg)　·　[阅览室](./docs/reading.jpg)　·　[中博湖夜景](./docs/lake.jpg)
+
+## 公开资料与素材
+
+- 以校方地图的道路、湖岸和楼群相对位置为底稿，交叉参考学生导览中的地名与生活区分布。参考[南京邮电大学校区地图](https://www.njupt.edu.cn/17230/list.htm)和[NJUPT-NAVI 仙林校区介绍](https://www.njuptnavi.top/freshman/campus_introduction/xianlin/)。
+- 校门、圆楼、湖景、花田、草坪、图书馆和部分学科楼的外观参考校方公开图像。见[校园景色](https://www.njupt.edu.cn/17229/list.htm)、[研究生院](https://pg.njupt.edu.cn/)和[基建处](https://jjc.njupt.edu.cn/)。
+- 鼎新大道、教学楼、办公楼及花架对照[校方校园导览](https://www.sohu.com/a/167519158_349987)、[教学区示意图](https://m.njupt.edu.cn/2026/0611/c72a303994/page.htm)和[绿化养护资料](https://zbb.njupt.edu.cn/zbggfwl/9668.chtml)。广场、圆楼外阶、湖岸和许愿树参考[仙林正门](https://jjy.njupt.edu.cn/2021/0504/c14290a192106/page.htm)、[绿色校园](https://www.njupt.edu.cn/2024/0117/c53a254737/page.htm)和[大草坪](https://ygb.njupt.edu.cn/_t239/2024/1119/c3799a274540/page.htm)。
+- 学院入口和食堂外观另参考[集成电路学院](https://ic.njupt.edu.cn/cpyc/list.htm)和[食堂外景](https://hqjt.njupt.edu.cn/2022/0831/c4999a225248/page.htm)。
+- 战邮广场、材料学科楼和第四食堂补充参考校方的项目与校园报道。见[战邮广场](https://www.njupt.edu.cn/2022/0930/c53a227307/page.htm)、[材料学科楼](https://jjc.njupt.edu.cn/2023/1208/c6572a251650/page.htm)和[第四食堂](https://jjc.njupt.edu.cn/2026/1015/c6572a309656/page.htm)。
+- 游戏按早期学生宿舍和青年教师公寓资料补绘楼群，另建 K 组团六栋公寓。参考[仙林校区公寓资料](https://zbb.njupt.edu.cn/zbggfwl/7996.chtml)和[K 组团学生生活配套公告](https://zbb.njupt.edu.cn/zbggfwl/9669.chtml)。
+- 宿舍外廊、楼间连廊、台阶与亭子参考[梅苑](https://hqc.njupt.edu.cn/2022/0831/c4999a225246/page.htm)、[K 组团](https://jjc.njupt.edu.cn/2026/0901/c6572a307767/page.htm)、[图书馆彩虹天梯](https://www.njupt.edu.cn/2016/0418/c215a100652/page.htm)与[三好亭](https://jijin.njupt.edu.cn/2023/0504/c14675a240169/page.htm)。
+- 看台、跑道和田赛区参考[主体育场简介](https://www.njupt.edu.cn/2010/1029/c53a95957/page.htm)、[校运会近景](https://www.njupt.edu.cn/2025/1026/c17118a290618/page.htm)、[运动场俯拍](https://www.njupt.edu.cn/2026/1024/c17117a310288/page.htm)、[看台立面](https://sps.njupt.edu.cn/_t164/2025/0512/c2541a283505/page.htm)和[跳远场地](https://psu.njupt.edu.cn/2025/1118/c16192a292202/page.htm)。
+- 球场配色、篮架、练习墙与灯具参考[网球赛](https://tyb.njupt.edu.cn/_t851/2026/0630/c7257a305601/page.htm)及[研究生篮球赛](https://ygb.njupt.edu.cn/2023/1121/c3793a250308/page.htm)实拍。
+- 体育场馆和剧场参考[校运动会](https://tyb.njupt.edu.cn/2026/1102/c7231a310811/page.htm)、[体育馆屋面工程](https://www.shhonour.cn/al-info.asp?id=39&type_id=4)、[青春广场及剧场改造](https://hqjt.njupt.edu.cn/2022/0905/c4999a225467/page.htm)和[安恒青春剧场](https://m.njupt.edu.cn/2026/1217/c17117a314083/page.htm)。
+- 室内陈设参考[南一、南三食堂](https://hqjt.njupt.edu.cn/2022/0831/c4999a225248/page.htm)、[南二食堂](https://www.njupt.edu.cn/2026/0904/c17118a307960/page.htm)、[阅览空间](https://lib.njupt.edu.cn/2026/0602/c1428a303193/page.htm)、[图书馆存包柜](https://lib.njupt.edu.cn/2025/0905/c1429a288168/page.htm)和[多媒体教室](https://xxb.njupt.edu.cn/2018/0702/c5251a130478/page.htm)。
+- 道路周边参考[校区交通车停靠点](https://hqc.njupt.edu.cn/2025/0903/c5002a288069/page.htm)、[校园停车场](https://www.njupt.edu.cn/2018/0625/c207a130126/page.htm)和[充电设施](https://bwc.njupt.edu.cn/2024/0705/c543a267424/page.htm)。校训文字参考[学校章程](https://m.njupt.edu.cn/17221/list.htm)。
+
+实景视频、照片及地图用于人工参考。校区几何、人物、自行车、界面和导览图由代码绘制。盾形校徽使用所提供的蓝白原图制作，梅苑展板的小图来自 30 张本游戏的渲染画面。实拍视频、人物影像和原声不随游戏分发。环境音由 Web Audio 实时合成，默认关闭。实机预览不含音轨，部分录像配有地名字幕。
+
+三维渲染使用 [Three.js](https://github.com/mrdoob/three.js/tree/r180)，MIT 许可全文随 HTML 分发。六张压缩纹理来自 [Poly Haven 的 CC0 素材库](https://polyhaven.com/license)。
+
+| 资源文件 | 来源 |
+| --- | --- |
+| `assets/day.webp` | [Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) |
+| `assets/dusk.webp` | [Qwantani Sunset](https://polyhaven.com/a/qwantani_sunset_puresky) |
+| `assets/grass.webp` | [Leafy Grass](https://polyhaven.com/a/leafy_grass) |
+| `assets/road.webp` | [Clean Asphalt](https://polyhaven.com/a/clean_asphalt) |
+| `assets/wall.webp` | [Concrete Wall 004](https://polyhaven.com/a/concrete_wall_004) |
+| `assets/bark.webp` | [Bark Brown 02](https://polyhaven.com/a/bark_brown_02) |
+
+## 开发与验证
+
+直接玩无需执行以下命令。修改源代码后，可在项目目录用 Node.js、npm 和本机 Chrome 重建与验证。Windows PowerShell 下使用 `npm.cmd`。
+
+```powershell
+npm.cmd ci
+npm.cmd run build
+npm.cmd test
+```
+
+- `src/world-data.js`、`src/site.js` 和 `src/places.js` 组织场景布局、碰撞和地标。`src/landform.js`、`src/roads.js`、`src/pavement.js` 生成地面和路网。`src/architecture.js` 与各区模块生成建筑。`src/interior.js`、`src/refectory.js`、`src/stage.js` 生成室内场景。
+- `src/dingxin.js` 定义步道的线位和铺装，`src/avenue.js` 布置树带、支架、灯柱与休息台，`src/wisteria.js` 构建弧架、藤蔓、花穗及木椅。`src/basins.js`、`src/shoreline.js` 与 `src/waterfront.js` 共用湖岸和桥下水面的几何坐标。
+- `src/input.js`、`src/player.js`、`src/student.js` 和 `src/bicycle.js` 负责输入、移动、人物及骑行姿态。`src/navigation.js` 基于通行检测生成路线，`src/map.js` 在同一坐标系里绘制地图。
+- `node tools/check.mjs --cpu` 可单独复查地标、步行、骑行和落点。完整测试还会打开测试版及最终 HTML，验证首次单击捕获指针、连续多圈转向、Alt 自由观察、骑行、触屏、室内交互、导出照片、保存印章和断网运行，并单独验证版本更新。
+- `node tools/promenade.mjs` 检查东侧步道、路口、球墩和花架座椅，`node tools/court.mjs` 检查南区球场沿线、六个入口和休息区，`node tools/shore.mjs` 检查湖岸、桥下水面及室外阶梯。`node tools/road-audit.mjs --csv` 会重算[路面净距](./docs/roads.csv)。运行 `node tools/build.mjs --test` 后，用 `node tools/avenue-play.mjs` 验证步道的浏览器操作、花穗轮廓和 24 个骑行回望视角。`node tools/paving-stability.mjs` 检查移动时路面闪烁和树影稳定性。
+- 在测试版上执行 `node tools/window-stability.mjs`，会以三档画质跟踪梅兰夜行开场的 9 个窗格。`node tools/window-route.mjs` 单独复查整条路线的 2,232 帧，按窗格和距离核对亮灯状态，跳过被树枝、廊柱遮住的采样点。
+- 浏览器测试默认使用 Chrome。要用 Edge 复测，在当前 PowerShell 窗口中设置 `$env:CAMPUS_BROWSER='msedge'` 后执行 `npm.cmd test`。
+- `npm.cmd run screenshots` 生成带操作界面的截图。`npm.cmd run gallery` 按 `src/visits.js` 的机位更新新版实机图，旧版图片随相册保留。只更新室外时可分别用 `npm.cmd run screenshots -- --outside` 和 `npm.cmd run gallery -- --outside`。`npm.cmd run test:gallery` 检查对照、全屏、视频和游戏跳转。
+- `node tools/build.mjs --test` 后，执行 `node tools/south-film.mjs --night` 录制梅兰夜行，执行 `node tools/south-film.mjs` 录制鼎山骑行。两条录像沿用游戏内路线和控制器。导出夜行录像时会先解码前 84 帧，检查窗格亮度是否突变。检查通过后才替换相册里的 MP4，同时导出[开场窗户的半速特写](https://zihaoc689-maker.github.io/njupt-xianlin/docs/meilan-windows.mp4)。
+- `npm.cmd run tour` 可重新录制 1920 × 1080、30 帧/秒、60 秒的无声 MP4，需在 PATH 或环境变量 `FFMPEG` 中提供支持 libx264 的 FFmpeg 可执行文件。
+
+## 发布后续版本
+
+版本号取自 `package.json`，只发布递增的 `主版本.次版本.补丁版本`。下列命令供仓库维护者在项目根目录执行。示例递增补丁版本，发布前先提交本次源代码改动。
+
+```powershell
+npm.cmd version patch --no-git-tag-version
+npm.cmd run build
+npm.cmd test
+git add package.json package-lock.json index.html version.json
+$tag = 'v' + (Get-Content package.json -Raw | ConvertFrom-Json).version
+git commit -m "发布 $tag"
+git tag -a $tag -m "南邮仙林漫游 $tag"
+git push --atomic origin main $tag
+```
+
+构建会把版本号嵌入 `index.html`，并生成匹配的 `version.json`。请在全部检查通过后将两者一起推送。主分支发布到 GitHub Pages 后，早期版本的玩家就能检测到更新。已发布的版本号和标签请勿重复使用。
+
+在 [GitHub Releases](https://github.com/zihaoc689-maker/njupt-xianlin/releases) 选择刚推送的标签，新建正式版。将该标签下的 `index.html` 原样复制成 `NJUPT-Xianlin.html` 后上传为附件，设为最新版本。「下载离线版」始终指向这个文件名。用 `Get-FileHash .\NJUPT-Xianlin.html -Algorithm SHA256` 核对它与 `version.json` 的校验值一致。
+
+- `npm.cmd run test:updates` 使用本地网页和模拟版本检查分享地址、开关、断网切换、损坏文件、备用下载和版本比较。
+- `node tools/web-films.mjs` 会把三段本地高清实机录像转码到 `docs/web/`。相册默认使用这些副本。在有原版录像的电脑上，用 `docs/walk.html?hd` 可以播放本地高清版。仓库不含用户提供的原始照片与视频合集。

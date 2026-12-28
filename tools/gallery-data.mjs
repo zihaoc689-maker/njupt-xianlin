@@ -1,0 +1,70 @@
+import sharp from 'sharp'
+import {mkdir,stat,writeFile} from 'node:fs/promises'
+import {rideStops,pairs,extras} from '../src/visits.js'
+
+// The IDs match the last six digits of the local video names or, for unnamed
+// clips, the first eight characters. No absolute paths or clips are packaged.
+export const films=[
+  ['37e2371b','梅兰一条街夜行',0],
+  ['72280ce7','门廊与校风墙',1],
+  ['e924c796','文苑路对街回望',1],
+  ['f3bd300d','旗台与校门外广场',1],
+  ['155918','南门与校史馆',2],
+  ['155810','中博湖圆楼岸线',2],
+  ['155535','咖啡亭与栗子山',2],
+  ['161255','文鼎路至鼎山北路',2],
+  ['162426','北操场西看台',2],
+  ['162539','桂苑至看台车道',2],
+  ['162747','足球场与东看台',2],
+  ['164251','新体育馆',2],
+  ['164204','事务中心与门诊部',2],
+  ['164219','青春剧场与活动中心',2],
+  ['145158','桃苑内街',3],
+  ['145340','桃苑宿舍',3],
+  ['145536','桃苑西侧草地',3],
+  ['145810','战邮广场',3],
+  ['150139','南区运动场',3],
+  ['150338','微型消防站',3],
+  ['150453','菊苑门前',3],
+  ['150612','南二食堂北侧',3],
+  ['150834','档案馆与校友之家',3],
+  ['150939','图书馆西门',3],
+  ['151145','图书馆南侧',3],
+  ['151335','鼎新大道西侧',3],
+  ['151751','教学楼架空层',3],
+  ['141809','南门至南一食堂',4],
+  ['cc7c657d','南一至南二食堂',4],
+  ['8f928f6d','南二食堂至战邮广场',4],
+]
+
+// A camera can be in open space now but completely obstructed in the
+// original release. Those stops get a single photo instead of a wipe.
+const solo=new Set(['stadium-gate','swing','shop-table','cargo-bike','mei-cross','mei-mart','partners','fire-case',
+  'menu-rail','lan-parcels','lan-pickup','orange-ladder','print-table','coffee-stand','print-court','book-return','fruit-pass'])
+export const paired=([id])=>!solo.has(id)
+export const all=[...rideStops,...pairs,...extras]
+// Video seeking belongs to the album only. Daytime view stops must
+// not advance the evening crowd clock when a player visits them.
+const rideCue={
+  'south-departure':15,'bridge-cross':23,'east-junction':38,'east-start':53,
+  'dining-lane':61,'red-canopy':65.6,'east-parking':73.3,shops:82,market:99.8,
+  pedestrians:105,'south-bikes':111.5,'second-front':115.5,'east-library':125,
+  'ju-lane':131,'slope-view':137.5,'track-side':149,'zhanyou-turn':161,'zhanyou-front':178
+}
+export async function photoIndex(base){
+  const labels=all.map(row=>{
+    const [id,title,text,pose,clip,cue]=row
+    return {id,title,text,cue:cue??rideCue[id],compare:!extras.includes(row)&&paired(row),
+      ...(clip?{clip,cycling:!!pose[6],dusk:pose[4]===1,night:pose[4]===2}:{})}
+  })
+  const data='window.walkFilms = '+JSON.stringify(films)+'\nwindow.walkFrames = '+JSON.stringify(labels,null,2)+'\n'
+  await mkdir(base+'/thumbs',{recursive:true})
+  for(const {id} of labels){
+    const src=base+'/'+id+'.jpg',dest=base+'/thumbs/'+id+'.webp'
+    const input=await stat(src).catch(()=>null)
+    if(!input)continue
+    if((await stat(dest).catch(()=>null))?.mtimeMs>=input.mtimeMs)continue
+    await sharp(src).resize(320,180).webp({quality:86}).toFile(dest)
+  }
+  await writeFile(base+'/frames.js',data)
+}

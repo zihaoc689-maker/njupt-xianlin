@@ -1,0 +1,107 @@
+import {arena} from './blocks.js'
+import {wenyuan,streetLimits,streetProfile} from './perimeter.js'
+
+// Put the pins on the objects and the arrivals on open, cycle-friendly
+// ground. Upper and lower galleries must not share a guessed spawn height.
+export function exteriorPlaces(site,add){
+  const ding=site.gatewayDing,coffee=site.teachingCoffee,k=site.westSide.k
+  const west=site.standPass.frame,east=site.eastPass.frame
+  const turf=site.northeastRide.lawn.g,micro=site.southRide.fire
+  const north=site.archiveDoor,south=site.librarySouth
+  const gate=site.southGate,street=wenyuan(2.815,26.309)
+  add('school-spirit','南门校风墙','风景',[0,gate.z],[1.15,12.49],Math.PI-.067,
+    '站在浅水池前读“勤奋 求实 进取 创新”。从雨棚下的宽通道可以骑到旗台旁。转身向北，能看到校名门廊。',
+    {radius:12,pitch:-.031,alias:'南门广场 校风 景墙 喷泉 题字',short:'校风墙'})
+  add('south-flag','南门旗台','校门',gate.flag(),[7.748,86.313],Math.PI-.315,
+    '石板沿草坪铺向三根旗杆。走过路边的木花箱和石球，就是文苑路。',
+    {radius:20,pitch:.164,alias:'旗杆 旗台 南门外 广场 石板路',short:'南门旗台'})
+  add('wenyuan','文苑路 · 南门对街','校门',street(),street(),.116,
+    '从街对面回望校门，左边是求是楼，右边是圆楼。两侧斑马线都能回到门前广场。',
+    {radius:33,pitch:.067,alias:'南门外 校门外 文苑路9号 公交车 出租车 斑马线',short:'文苑路'})
+  add('bronze','后母戊鼎','风景',ding(),ding(3.3,6),.197,
+    '校门内侧两排银柱之间的青铜方鼎。绕过蓝色花盆，能在石座背面看到河南校友会的落款。',
+    {radius:8.5,pitch:-.056,alias:'司母戊鼎 铜鼎 南门 鼎新大道 河南校友会'})
+  add('coffee','教学区咖啡亭','生活',coffee(),coffee(-7,15),coffee.a-.196,
+    '教三与教四之间的蓝色咖啡亭。沿斑马线过街，到蓝伞下的空座边按 E 坐下。',
+    {radius:13,pitch:.033,alias:'瑞幸 瑞幸咖啡 luckin coffee 咖啡车',short:'咖啡亭'})
+  add('k-court','K 组团入口','宿舍',k(site.westSide.kWalk.u,0),k(-7,21),k.a-.25,
+    '从第四食堂往北，K5 与 K6 之间有两段台阶。沿旁边的弯道可以骑车进院。',
+    {radius:18,pitch:.145,alias:'K组团 K5 K6 学生公寓',short:'K 组团'})
+  add('west-stand','北区运动场西看台','运动',west(0,-15),west(-8,-46),west.a-Math.PI+.125,
+    '走上两段宽台阶，穿过主席台入口就能看到球场。骑车可以从台阶旁绕到看台下方。',
+    {radius:20,pitch:.086,alias:'北操场 主席台 看台停车场',short:'西看台'})
+  add('east-stand','北区运动场东看台','运动',east(0,0),east(-39,16),east.a-.315,
+    '从训练场和看台之间的通道走上外廊，穿过任意一个出口，都能俯瞰田径场。',
+    {radius:17,pitch:.114,alias:'北操场 东看台外廊',short:'东看台'})
+  add('practice','北区足球训练场','运动',turf(),turf(-13.8,21),turf.a-.135,
+    '东看台旁的小球场。沿绿网找到两侧的开口，就能走进场地。',
+    {radius:16,pitch:.012,alias:'小足球场 足球场 训练草坪',short:'足球训练场'})
+  add('arena-one','新体育馆 1 号门','运动',arena(20.435,-36.418),arena(18,-49),arena.a-Math.PI-.195,
+    '从北区运动场出来，沿折返楼梯可登上连桥。桥下另有一条通往中庭的路。',
+    {radius:17,pitch:.182,alias:'新体育馆 北门 一号门 1号门 连桥 训练馆',short:'体育馆 1 号门'})
+  add('archives','档案馆与校友之家','教学',north(),north(0,12),north.a,
+    '图书馆北侧，彩绘台阶上方是档案馆和校友之家。沿旗杆往西能找到粉色的消防志愿服务车。',
+    {radius:17,pitch:.163,alias:'图书馆北门 校友之家 消防志愿服务车',short:'档案馆'})
+  add('library-south','图书馆南阶','教学',south(),south(-4,8),south.a-.07,
+    '从鼎山南路走上星图台阶，玻璃雨棚下能看到网络思政工作中心的导向牌。',
+    {radius:15,pitch:.139,alias:'图书馆南门 星图 网络思政工作中心'})
+  add('fire-station','微型消防站','生活',micro(),micro(5,5),micro.a+.603,
+    '沿鼎山东路从菊苑往北走，在运动场前的路口可以找到这座红白相间的小站。',
+    {radius:8,pitch:.025,alias:'消防服 消防器材 南区消防站',short:'消防站'})
+}
+
+// Long structures extend beyond the radius of an entrance pin. Use their
+// actual local frames, especially where a ride can pass underneath a stand.
+export function exteriorLabel(site,x,y,z,local,street){
+  if(local?.indoor)return local.label
+  if(z>74&&x> -98&&x<86){
+    const [u,v]=wenyuan.local(x,z)
+    if(v>=streetProfile.near-.02&&v<streetLimits[2]+.1&&u>streetLimits[0]&&u<streetLimits[1])return v>streetProfile.far+.03?'文苑路 · 南门对街':'文苑路'
+    if(v>=-21.842&&v<streetProfile.near-.02&&u>streetLimits[0]&&u<streetLimits[1]){
+      if(u>=-18.4&&u<12.91)return '文苑路 · 出租车等候区'
+      return '文苑路 · 南门外'
+    }
+  }
+  const inside=(f,l,r,b,t)=>{
+    const [u,v]=f.local(x,z)
+    return u>=l&&u<=r&&v>=b&&v<=t
+  }
+  const [lan,mei]=site.southRide.arcades
+  if(y<1){
+    if(inside(lan.g,-47,-29.48,-4.71,9.49))return '南二食堂南侧'
+    if(inside(lan.g,-32,-8.57,-5.71,4.337))return '梅兰一条街 · 兰苑街口'
+    if(inside(mei.g,-14.72,-4.37,-29.61,-2.746))return '梅兰一条街 · 梅苑侧巷'
+    if(inside(mei.g,80.064,82.913,-8.341,1.35))return '梅兰一条街 · 图文店小院'
+    if(inside(lan.g,99.94,119.874,-7.341,6.298))return '梅兰一条街 · 林间小道'
+    if(inside(mei.g,99.23,118.67,-6.384,5.171))return '梅兰一条街 · 梅苑公告栏'
+    if(inside(mei.g,117.077,145.31,5.14,14.76))return '南一食堂北侧步道'
+  }
+  for(const a of site.southRide.arcades){
+    if(y>4.66||!inside(a.g,a.left-2.836,a.right+3.471,-2.931,a.r+.66))continue
+    const [u]=a.g.local(x,z)
+    if(Math.abs(u-a.gate)<4.784)return '梅兰一条街 · '+a.name+'门廊'
+    const name=a.shops.find(q=>q.name&&u>=q.a&&u<q.d)?.name
+    return '梅兰一条街 · '+(name==='STARBUCKS COFFEE'?'星巴克':name||a.name)
+  }
+  const west=site.standPass.frame,east=site.eastPass.frame
+  if(y<1.1&&inside(west,-48.6,48.6,-29.6,-16.3))return '西看台下停车道'
+  if(inside(arena,11.9,18.34,-31.81,18.08))return y>4.6?'新体育馆连桥':'新体育馆中庭'
+  if(local)return local.label
+  if(street?.name)return street.name
+  if(inside(west,-48.6,48.6,-47,4))return '北区运动场西看台'
+  if(inside(east,-48.8,48.8,-8,13.8))return y<1.2?'东看台通道':'北区运动场东看台'
+  if(inside(site.northeastRide.lawn.g,-24,24,-18,23))return '北区足球训练场'
+  if(inside(arena,-3,22,-49.3,39.8))return y>4.6?'新体育馆连桥':'新体育馆中庭'
+  if(inside(site.services.frame,53,65,19,45))return '桃苑西侧'
+  if(inside(site.services.frame,-56,55,-27.2,35.6))return '学生事务服务中心'
+  if(inside(site.activity.frame,-24,75,-54,54.9))return '大学生活动中心'
+  if(inside(site.southRide.memorial,-31,31,-37.52,18))return '战邮广场'
+  if(inside(site.archiveDoor,-49,48,-8,15.42))return '图书馆北侧'
+  if(inside(site.librarySouth,-49,48,-8,9.41))return '图书馆南侧'
+  if(inside(site.westSide.k,-26,34,-12,22.88))return 'K 组团入口'
+  const q=site.southRide.juSouth
+  if(inside(q(0),-4,54,-7,7))return '南二食堂北侧'
+  if(inside(site.southGate.flag,-26,26,-61.3,14.47))return '南门外广场'
+  if(z< -94&&z> -162&&x>21&&x<59)return '中博湖西岸'
+  return ''
+}

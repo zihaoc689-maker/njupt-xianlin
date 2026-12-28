@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>南邮仙林漫游 · 实机相册</title>
+<link rel="stylesheet" href="walk.css">
+<script defer src="photos/frames.js"></script>
+<script defer src="walk.js"></script>
+</head>
+<body>
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="m10.3 8.6 5.4 3.4-5.4 3.4Z" fill="currentColor" stroke-width="1.2"/></symbol>
+  <symbol id="open" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol id="split" viewBox="0 0 24 24"><path d="M12 3v18M4 7h4v10H4zm12 0h4v10h-4z"/></symbol>
+</svg>
+<div id="book">
+  <header>
+    <a class="brand" href="../index.html" aria-label="打开南邮仙林漫游">
+      <svg class="gate" viewBox="0 0 59 40" aria-hidden="true">
+        <path d="M2 34h55M6 30V12h8v18m4 0V9h23v21M22 29V14h15v15m8 1V12h8v18M11 8h37M26 4h7"/>
+        <path d="M28 35v-5m0-5v-3m5 13v-5" opacity=".64"/>
+      </svg>
+      <span>南邮仙林漫游<small>NJUPT &nbsp; / &nbsp; XIANLIN</small></span>
+    </a>
+    <nav aria-label="浏览模式">
+      <button id="rides" aria-pressed="true">视频沿线</button><button id="pairs" aria-pressed="false">前后对照</button><button id="extras" aria-pressed="false">实机图集</button>
+    </nav>
+    <div class="actions">
+      <button id="playFilm"><svg><use href="#play"/></svg>实机视频</button>
+      <a id="visit" href="../index.html#visit/evening-start">到这里漫游<svg><use href="#open"/></svg></a>
+    </div>
+  </header>
+  <main>
+    <section class="viewer" aria-label="校园实机画面">
+      <div id="scene" class="single" style="--divider:39%">
+        <img id="current" src="photos/evening-start.jpg" alt="新版从南二向南" fetchpriority="high">
+        <img id="older" alt="" class="comparison">
+        <span class="badge modern">更新后</span>
+        <span class="badge prior comparison">更新前</span>
+        <input id="slider" class="comparison" type="range" min="0" max="100" step="0.1" value="39" aria-label="拖动对照两版实机画面">
+        <div class="rule comparison"><span><svg><use href="#left"/></svg><svg><use href="#right"/></svg></span></div>
+        <button id="expandPhoto" aria-label="全屏查看" title="全屏查看"><svg><use href="#expand"/></svg></button>
+      </div>
+      <div class="legend">
+        <h1 id="title" aria-live="polite">从南二向南</h1>
+        <button class="mode" id="switchView"><svg><use href="#split"/></svg><span>前后对照</span></button>
+        <div class="pager"><button id="prev" aria-label="上一张"><svg><use href="#left"/></svg></button>
+          <span><b id="index">01</b> / <span id="total">46</span></span>
+          <button id="next" aria-label="下一张"><svg><use href="#right"/></svg></button>
+        </div>
+        <p id="caption"></p>
+      </div>
+    </section>
+    <aside aria-label="景点列表">
+      <div id="filterBar">
+        <select id="runFilter" aria-label="按参考视频筛选"></select>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+      <div id="list"></div>
+    </aside>
+  </main>
+  <footer>
+    <span id="helper">拖动画面中的分界线即可对照。两版使用相同的地图坐标和朝向，视点高度随地形变化。</span>
+    <div class="links">
+      <span id="clipName"></span>
+      <a id="reference" target="_blank" rel="noopener noreferrer" title="在新标签页打开校方公开资料，需要联网"><span>校园法桐养护资料</span><svg><use href="#open"/></svg></a>
+      <a id="depart" href="../index.html#walk/meilan"><span>梅兰夜行全程</span> <svg><use href="#open"/></svg></a>
+    </div>
+  </footer>
+</div>
+<dialog id="film" aria-label="南邮仙林漫游实机视频">
+  <div class="filmbar"><strong>冬日校园 · 实机视频</strong>
+    <button id="seekFilm" hidden></button>
+    <button id="hideFilm" aria-label="关闭视频"><svg><use href="#close"/></svg></button>
+  </div>
+  <video controls preload="none" playsinline poster="photos/burger-corner.jpg">浏览器不支持视频。<a href="web/meilan-night.mp4">打开 MP4</a></video>
+</dialog>
+</body>
+</html>

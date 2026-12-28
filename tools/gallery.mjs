@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict'
+import {mkdir,readFile,writeFile} from 'node:fs/promises'
+import {launch} from './browser.mjs'
+import {rideStops,pairs,extras,outdoorPairs} from '../src/visits.js'
+import {all,paired,photoIndex} from './gallery-data.mjs'
+import {pt,DEG} from '../src/math.js'
+
+const args=process.argv.slice(2),partial=args.filter(a=>a[0]!=='-')
+const old=args.includes('--old'),sample=args.includes('--sample')
+const base=sample?'.test/frames':'docs/photos'
+const width=sample?848:1920
+if(args.includes('--sync')){await photoIndex(base);process.exit(0)}
+const items=(args.includes('--ride')?rideStops:old?[...rideStops,...pairs]:all).filter(row=>!old||paired(row))
+const cache='.test/ride-eyes.json'
+const eyes=JSON.parse(await readFile(cache,'utf8').catch(()=>'{}'))
+// Each comparison is rendered from the last build preceding that change.
+// Original road comparisons retain their own pre-grading baseline.
+const skip=args.includes('--outside')?new Set(['reading','class','canteen','theatre']):new Set()
+const filtered=items.filter(([id])=>!skip.has(id)&&(!partial.length||partial.includes(id)))
+const batches=old?[
+  [filtered.filter(item=>item[4]==='37e2371b'),'.test/before-meilan-night/game.html'],
+  [filtered.filter(item=>rideStops.includes(item)&&item[4]!=='37e2371b'),'.test/before-south-video/game.html'],
+  [filtered.filter(item=>outdoorPairs.includes(item)),'.test/before-walkway/game.html'],
+  [filtered.filter(item=>pairs.includes(item)&&!outdoorPairs.includes(item)),'.test/before/game.html']
+]:[[filtered,undefined]]
+for(const [shots,source] of batches){
+  if(!shots.length)continue
+  const {page,browser,errors,requests}=await launch({w:width,h:width*9/16,source})
+  try{
+    await mkdir(base,{recursive:true})
+    await page.evaluate(()=>{
+      const g=testGame;g.manual()
+      g.action('quality2')
+      g.action('hud')
+      document.querySelector('#backHud').style.display='none'
+      document.querySelector('#notice').style.opacity='0'
+      g.step(Math.max(0,.44-g.t),false)
+    })
+    let count=0,quiet=false
+    const clearView=new Set(['e-bikes','lab-path','crest-top','first-approach','gate-shield','westward','wheel-mark','tea-poster','fruit-south','crest-lit','print-shop','print-box','column-bike','lychee-poster','mobile-notices','second-lit','print-flaps','lan-privet','vent-wall','grove-mouth','bulletin-bend','canopy-lane'])
+    for(const [id,label,,pose,clip,cue] of shots){
+      const [u,v,yaw=0,pitch=0,time=0,third=0,bike=0,lift=0,fov=0,under=0,winter=0]=typeof pose==='string'?[]:pose
+      if(clearView.has(id)!==quiet){
+        quiet=!quiet
+        await page.evaluate(()=>testGame.action('crowd'))
+      }
+      const previous=clip&&old?eyes[id]:null
+      if(old&&clip)assert(previous,'Capture the current view of '+id+' before its baseline')
+      const {offset,eye,mounted}=await page.evaluate(([id,poi,x,z,yaw,pitch,mode,third,bike,lift,fov,under,winter,previous,cue])=>{
+        const g=testGame,p=g.player
+        if(poi)g.travel(g.get(poi))
+        else p.spawn(x,z,yaw,pitch,under?0:Infinity)
+        g.world.weather.winter=!!winter
+        g.action('time'+mode);g.action(third?'third':'first')
+        if(bike)p.toggleBike()
+        if(!previous&&bike&&!p.riding)throw Error('Failed to mount at '+id)
+        g.step(1/600,false)
+        const offset=poi||lift?0:Math.hypot(p.pos.x-x,p.pos.z-z)
+        // Old and new surfaces can differ by several metres or even a whole
+        // storey. Hold the eye in space so the wipe still lines up.
+        if(previous)p.pos.fromArray(previous[1])
+        p.pose(g.t,4)
+        g.camera.position.y+=lift
+        if(lift){g.camera.position.x=x;g.camera.position.z=z}
+        if(previous)g.camera.position.fromArray(previous[0])
+        // Match the field of view of the reported bend on both builds. The
+        // playable camera retains the normal field of view when opened.
+        if(fov){g.camera.fov=fov;g.camera.updateProjectionMatrix()}
+        // Timed stops show the same walkers and cyclists on arrival.
+        g.world.life?.startWalk?.(cue==null?0:g.t-cue)
+        g.render(3)
+        return {offset,eye:[g.camera.position.toArray(),p.pos.toArray()],mounted:p.riding}
+      },[id,typeof pose==='string'?pose:null,...pt(u??0,v??0),yaw*DEG,pitch*DEG,time,third,bike,lift,fov,under,winter,previous,cue])
+      if(clip&&!old)eyes[id]=eye
+      if(bike&&!mounted)console.log('Missing bike',id)
+      if(offset>.02)console.log('Adjusted eye',id,offset.toFixed(2))
+      await page.screenshot({path:base+'/'+id+(old?'-old':'')+'.jpg',quality:sample?90:94})
+      count++
+      if(count%5===0)console.log(count,label)
+    }
+    assert.deepEqual(errors,[])
+    assert.deepEqual(requests,[])
+    if(!old)await writeFile(cache,JSON.stringify(eyes,null,2))
+    if(!sample&&!old)await photoIndex(base)
+    console.log(count,old?'baseline':'current','frames exported')
+  }finally{
+    await browser.close()
+  }
+}
