@@ -1,0 +1,13 @@
+.codex-attachments/
+.research/
+.test/
+node_modules/
+*.log
+.env
+.env.*
+*.local
+Thumbs.db
+.DS_Store
+# Full-size local game captures are kept outside Git. docs/web is the shareable edition.
+/docs/*.mp4
+!/docs/meilan-windows.mp4
