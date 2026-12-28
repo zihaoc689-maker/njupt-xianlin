@@ -10,7 +10,7 @@ import {layPavements,pave,markCrossings,utilities,serviceEdge} from './pavement.
 import {M} from './mesh.js'
 import {junctions,carriageway} from './road-joins.js'
 import {pt,pts,X,Z,TAU,S,DEG,lerp,clamp,frame,curve,arc,offset,dist,middle,along,segmentDistance,contains,rng} from './math.js'
-import {faculty,northeast,taoyuan,training,opticsWing,opticsA,activities,serviceCenter,arena,labCourt,athletics,fieldGate,courtPortals,libraryEntry,courtCrossings,courtPlan} from './blocks.js'
+import {faculty,northeast,taoyuan,diningThree,training,opticsWing,opticsA,activities,serviceCenter,arena,labCourt,athletics,fieldGate,courtPortals,libraryEntry,courtCrossings,courtPlan} from './blocks.js'
 
 export const rounds = [[835,2994,10],[1519,2852,10],[1468,1522,10],[1232,1043,9.8],[871,1243,10]]
 
@@ -73,11 +73,14 @@ export function layRoads(site){
   // Hold the tangent until the end of the Lan colonnade, then bend
   // east in the open link between the two shop rows.
   site.meilanWalk=road('梅兰西街',5.5,pts(1405,2191,1405,2379,1405,2388,1446,2595,1479,2687),0,'path',1)
-  const westGui=quarter.westGui=road('桃李路',7.8,[...pts(1664,1304,1556,1108,1473,968),northeast(69,-344)],1.7)
-  westGui.slabs=(x,z)=>athletics.local(x,z)[1]<226
-  westGui.survey=(x,z)=>athletics.local(x,z)[1]<240
-  westGui.apron=(x,z)=>athletics.local(x,z)[1]<224?0:6
-  road('青春路',6,north([-91,-66],[72,-66],[190,-66]),1.8)
+  const westGui=quarter.westGui=road('桃李路',7.8,[...pts(1664,1304,1573.639,1140.011,1556,1108,1473,968),northeast(69,-344)],1.7)
+  // Poured concrete continues past the dining forecourt as far as
+  // Qingchun Road. The bike bays, trees and kerb are individually set out.
+  westGui.slabs=westGui.survey=(x,z)=>diningThree.local(x,z)[1]<56.1
+  westGui.apron=(x,z)=>diningThree.local(x,z)[1]<56.1?0:6
+  const qingchun=quarter.qingchun=road('青春路',6,north([-91,-66],[72,-66],[190,-66]),1.8)
+  qingchun.survey=qingchun.slabs=(x,z)=>diningThree.local(x,z)[0]<56.6
+  qingchun.apron=(x,z)=>diningThree.local(x,z)[0]<56.6?0:6
   road('桂苑路',6,pts(1430,1423,1649,1307,1796,1228),1.4)
   // Plazas and quieter lanes across the teaching courtyards.
   for(const v of [2861,2558,2418,2284]){
@@ -209,7 +212,9 @@ export function layRoads(site){
   // The concrete lane reaches the blue shed. It terminates before the
   // tree belt where the video turns back onto asphalt.
   quarter.westGui.stop=athletics(294.58,74.632)
-  ne([-25,-192],[-25,-66])
+  const serviceDrive=ne([-25,-192],[-25,-66])
+  serviceDrive.flush=serviceDrive.slabs=true
+  serviceDrive.survey=()=>true
   ne([-85,-254],[69,-254])
   road('',3.3,blocks(taoyuan,[-96,.251],[-18,.251],[-7,2.85],[72,2.85]),0,'path')
   // Keep the service lane outside the full run-off of both handball courts.
@@ -420,7 +425,7 @@ export function renderRoads(b,site){
       r.slabs?M.roadSlab:axis?M.avenue:M.asphalt
     if(walk){
       const gate=r===site.northeastRide.gateRoad
-      band(b,path,w+walk*2,-.026+height,gate?0x595d66:0xd5cdc1,poured?mode:gate?M.asphalt:M.tile)
+      band(b,path,w+walk*2,-.026+height,gate?0x595d66:0xd5cdc1,poured||r===site.northeastRide.qingchun?mode:gate?M.asphalt:M.tile)
     }
     carriageway(b,joins.get(r),roadY,axis?0xcfc5b4:r.dark?0x5f6266:r===site.northeastRide.gateRoad?0x595d66:asphalt,mode)
     if(walk)pave(b,r,roadId-1)

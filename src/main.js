@@ -3,6 +3,7 @@ import {shadowProjector} from './projector.js'
 import {Player} from './player.js'
 import {Controls} from './input.js'
 import {marketTrip} from './meilan-walk.js'
+import {thirdTrip} from './third-ride.js'
 import {dingshanTrip} from './dingshan-ride.js'
 import {Navigation} from './navigation.js'
 import {Trail} from './trail.js'
@@ -231,9 +232,10 @@ async function start(){
     if(control.hadLock)control.engage()
     refresh()
   }
-  function recordedTrip(cycling,startup=false){
+  function recordedTrip(trip,startup=false){
+    const third=trip==='thirdRide',cycling=trip!=='nightWalk'
     if(orbit.active)endOrbit()
-    const goal=cycling?dingshanTrip(site,get('square')):marketTrip(site,get('south1'))
+    const goal=third?thirdTrip(get('south3')):cycling?dingshanTrip(site,get('square')):marketTrip(site,get('south1'))
     nav.cancel()
     player.spawn(...goal.route[0],goal.initialYaw,goal.initialPitch)
     player.first=true
@@ -249,9 +251,9 @@ async function start(){
     player.pose(t,1)
     if(!startup)map.mini(t,true)
     refresh()
-    const tour=cycling?'鼎山骑行':'梅兰夜行'
+    const tour=third?'环骑南三':cycling?'鼎山骑行':'梅兰夜行'
     notify(tour+(touch?' · 推动摇杆接管':' · G 暂停或继续，WASD 接管'))
-    return cycling?'南门':'梅兰一条街'
+    return third?'南三食堂':cycling?'南门':'梅兰一条街'
   }
   function startGuide(){
     const p=map.focus
@@ -299,7 +301,7 @@ async function start(){
     if(cmd==='home'){travel(points[0]);return}
     if(cmd==='direct'||(cmd==='enter'&&modal==='atlas')){travel(map.focus);return}
     if(cmd==='route'){startGuide();return}
-    if(cmd==='nightWalk'||cmd==='dayRide'){recordedTrip(cmd==='dayRide');return}
+    if(cmd==='nightWalk'||cmd==='dayRide'||cmd==='thirdRide'){recordedTrip(cmd);return}
     if(cmd==='near'){map.near();return}
     if(cmd==='fit'){map.fitAll();return}
     if(cmd==='plus'||cmd==='minus'){map.scaleBy(cmd==='plus'?1.46:1/1.46);return}
@@ -496,8 +498,9 @@ async function start(){
     control.reset();last=performance.now()
     audio.pause(document.hidden)
   })
-  const visit=location.hash==='#walk/meilan'?recordedTrip(false,true):
-    location.hash==='#ride/dingshan'?recordedTrip(true,true):arrive(location.hash,get,player,weather,world.life)
+  const visit=location.hash==='#walk/meilan'?recordedTrip('nightWalk',true):
+    location.hash==='#ride/dingshan'?recordedTrip('dayRide',true):
+    location.hash==='#ride/third'?recordedTrip('thirdRide',true):arrive(location.hash,get,player,weather,world.life)
   await progress(.89,'准备光照与材质')
   const ready=output(prefs.quality,0,true)
   refresh()

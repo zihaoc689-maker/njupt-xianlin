@@ -1,4 +1,4 @@
-import {arena} from './blocks.js'
+import {arena,diningThree} from './blocks.js'
 import {wenyuan,streetLimits,streetProfile} from './perimeter.js'
 
 // Put the pins on the objects and the arrivals on open, cycle-friendly
@@ -65,6 +65,16 @@ export function exteriorLabel(site,x,y,z,local,street){
   const inside=(f,l,r,b,t)=>{
     const [u,v]=f.local(x,z)
     return u>=l&&u<=r&&v>=b&&v<=t
+  }
+  const [cx,cz]=diningThree.local(x,z)
+  if(cx>-55&&cx<58&&cz>-72&&cz<56&&y<5.8){
+    // Along the north kerb the opposite residence is closer than the
+    // dining room pin. Stay on the street until the bike actually turns.
+    if(cz<=-64.2&&street===site.northeastRide.gateRoad)return cx>=-24&&cx<34.7?'南三食堂 · 鼎山北路':street.name
+    if(cz>=38.6&&cz<51.7&&cx>=-24&&cx<=35)return cx<-.9?'南三食堂 · 超市入口':'南三食堂 · 青春路入口'
+    if(cz<=-47.8&&cz>-64.2&&cx>-24.2&&cx<35)return '南三食堂 · 鼎山北路入口'
+    if(cx>34.35&&cz> -47.8&&cz<38.7)return '南三食堂 · 桃李路'
+    if(cx<=-23.4&&cz>-60.9&&cz<49)return cx>=-31?'南三食堂 · 后勤长廊':'南三食堂 · 西侧停车场'
   }
   const [lan,mei]=site.southRide.arcades
   if(y<1){

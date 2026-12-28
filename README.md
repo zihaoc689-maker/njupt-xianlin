@@ -6,19 +6,19 @@
 
 [![南门骑行实机画面，点击开始游玩](./docs/ride.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/)
 
-[梅兰夜行](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/meilan)　·　[鼎山骑行](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/dingshan)　·　[东侧步道](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/dingxin)　·　[时光长廊](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/wisteria)　·　[鼎山东路](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/east)　·　[60 秒外景实录](https://zihaoc689-maker.github.io/njupt-xianlin/docs/web/dingxin-tour.mp4)　·　[游戏地图](./docs/map.jpg)
+[环骑南三](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/third)　·　[梅兰夜行](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/meilan)　·　[鼎山骑行](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/dingshan)　·　[东侧步道](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/dingxin)　·　[时光长廊](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/wisteria)　·　[鼎山东路](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/east)　·　[60 秒外景实录](https://zihaoc689-maker.github.io/njupt-xianlin/docs/web/dingxin-tour.mp4)　·　[游戏地图](./docs/map.jpg)
 
 使用支持 WebGL 2 的 Chrome 或 Edge，开启图形加速。下载版只需双击 **NJUPT-Xianlin.html**，也可以打开源码包内的 **index.html**。模型、纹理与游戏代码均已内嵌，断网也可以玩。
 
 ## 分享与更新
 
-按 `O` 打开「漫游设置」，点「分享与更新」，选择 **南门出发、梅兰夜行或鼎山骑行** 并复制链接。朋友使用浏览器就能进入相应场景。链接不含本机路径、印章或个人设置。
+按 `O` 打开「漫游设置」，点「分享与更新」，选择 **南门出发、梅兰夜行、鼎山骑行或环骑南三** 并复制链接。朋友使用浏览器就能进入相应场景。链接不含本机路径、印章或个人设置。
 
 也可以点「生成邀请卡」，用眼前的游戏画面制作带二维码的图片。预览中可以保存图片，支持系统分享的设备还可直接发送。二维码对应选定的起点，截图不含地图、菜单和操作按钮。
 
-| [南门出发](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/south.jpg) | [梅兰夜行](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/meilan.jpg) | [鼎山骑行](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/dingshan.jpg) |
-| --- | --- | --- |
-| [![南门邀请卡](./docs/invite/south.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/south.jpg) | [![梅兰夜行邀请卡](./docs/invite/meilan.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/meilan.jpg) | [![鼎山骑行邀请卡](./docs/invite/dingshan.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/dingshan.jpg) |
+| [南门出发](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/south.jpg) | [梅兰夜行](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/meilan.jpg) | [鼎山骑行](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/dingshan.jpg) | [环骑南三](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/third.jpg) |
+| --- | --- | --- | --- |
+| [![南门邀请卡](./docs/invite/south.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/south.jpg) | [![梅兰夜行邀请卡](./docs/invite/meilan.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/meilan.jpg) | [![鼎山骑行邀请卡](./docs/invite/dingshan.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/dingshan.jpg) | [![环骑南三邀请卡](./docs/invite/third.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/third.jpg) |
 
 - **网页版** 会在后台下载新版。看到设置按钮上的提示点后，进入「分享与更新」点「切换至新版」。页面重新载入，同一浏览器下的设置和印章会保留。
 - **离线版** 联网时发现新版会请求浏览器下载新的 HTML。打开下载目录中的新文件即可游玩。浏览器可能询问保存位置或阻止自动下载，这时可手动点「另存新版」。原文件始终保留。浏览器可能按不同的本地文件路径分开存储印章和设置。
@@ -28,16 +28,21 @@
 
 | 在游戏里跟随路线 | 途经 | 无界面实机录像 |
 | --- | --- | --- |
+| [环骑南三](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/third) | 青春路 → 桃李路 → 鼎山北路 → 西侧停车场 → 南三食堂南门 | [冬日，77.1 秒](https://zihaoc689-maker.github.io/njupt-xianlin/docs/web/third-ride.mp4) |
 | [梅兰夜行](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/meilan) | 南二食堂 → 兰苑外廊 → 梅苑 → 南一食堂正门 | [冬夜，74.4 秒](https://zihaoc689-maker.github.io/njupt-xianlin/docs/web/meilan-night.mp4) |
 | [鼎山骑行](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/dingshan) | 南门 → 中博湖 → 鼎山东路 → 南一、南二 → 菊苑 → 战邮广场 | [冬日，3 分钟](https://zihaoc689-maker.github.io/njupt-xianlin/docs/web/dingshan-ride.mp4) |
 
-在游戏内按 `M`，搜索「梅兰一条街」或「南门」，选择对应的「梅兰夜行」或「鼎山骑行」。这两条路线会自动出发。按住 `Alt` 环顾，按 `G` 暂停和继续，按方向键或 `WASD` 接管。离开路线较远后再启动引导，会从当前位置重新寻路。用 `O` 在花季和冬季之间切换，`T` 调整时间。
+在游戏内按 `M`，搜索「南三食堂」「梅兰一条街」或「南门」，点选地点下方的路线按钮即可自动出发。按住 `Alt` 环顾，按 `G` 暂停和继续，按方向键或 `WASD` 接管。离开路线较远后再启动引导，会从当前位置重新寻路。用 `O` 在花季和冬季之间切换，`T` 调整时间。
+
+[环骑南三](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/third)全程约 485 米。从[超市门口](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-market)出发，沿青春路骑到桃李路口，经过[南邮时光餐厅](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-east)，再绕到[北门和麦当劳](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-north)。从[西侧停车场](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-west)出来，停在[南侧蓝色门头](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-south)前。想步行进餐厅，可直接到[桃李路一侧](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/third-east)，面向建筑左边的入口走上台阶。冬季挡风帘会随人靠近折起。
+
+[![南三食堂东侧的金色竖牌、蓝色门头和室外台阶](./docs/photos/third-health.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-health)
 
 夜行从[南二食堂的斑马线](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#evening-start)起步。转入[紫色灯箱旁的外廊](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#magenta)，沿着眼镜店、图文店、快递柜和超市往南走。走出兰苑，穿过树篱间的小路，进入[梅苑外廊](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#vent-wall)。经过咖啡店、穿堂、书店、洗衣店和水果园，到[红色展板](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#red-exhibit)前右转，顺着窄道到[南一食堂的校徽投影](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#crest-lit)。想继续探索，可以过街去看[树篱间的入口](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/grove-mouth)。
 
 ![南一食堂入口的黄色灯箱、门楣和地面校徽投影](./docs/photos/crest-lit.jpg)
 
-[实机相册](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#evening-start)包含 290 个可进入游戏的机位。「视频沿线」按 30 段素材分组，共 222 景，其中梅兰冬夜有 96 景。点「实机视频」可按提示跳到录像对应时间。选「到这里漫游」能从图中位置自由行走。俯视照片会落在附近安全地面，游戏使用正常的游玩视野。详见[按视频查找场景](./docs/video-notes.md)。
+[实机相册](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#evening-start)包含 306 个可进入游戏的机位。「视频沿线」按 31 段素材分组，共 238 景，其中梅兰冬夜有 96 景。点「实机视频」可按提示跳到录像对应时间。选「到这里漫游」能从图中位置自由行走。俯视照片会落在附近安全地面，游戏使用正常的游玩视野。详见[按视频查找场景](./docs/video-notes.md)。
 
 ![鼎新大道东侧，时光长廊的白色弧架与垂落的紫藤](./docs/photos/wisteria.jpg)
 
@@ -109,7 +114,7 @@
 | 西区学科楼群 → 花田 → 北区 | 材料学科楼、向日葵、交通车站、体育馆、运动场和可就座的看台 |
 | [学科楼前](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#lab-entry) → 体育馆 → [北区球场](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#courtway) | 学科楼前的弧形步道、跳远沙坑、看台外的林荫步道和通往球场的三处过街口 |
 | 学鼎路 → [南区球场](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#southcourt) → 鼎山东路 | 沿跑道东侧的小路穿过球场区，近看[网球场](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#net)的练习墙和[篮球场](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#basket)的透明篮板 |
-| 青春剧场 → 南三食堂 → 东门 | 剧场观众席、邮政主题餐厅、宿舍外廊、快递柜和邮筒 |
+| 青春剧场 → 南三食堂 → 东门 | 剧场观众席、南邮时光餐厅、柚子能量餐厅、宿舍外廊和快递柜 |
 
 ![游戏鸟瞰视角，带有可点选的地名](./docs/overview.jpg)
 
@@ -169,7 +174,7 @@ npm.cmd test
 - 在测试版上执行 `node tools/window-stability.mjs`，会以三档画质跟踪梅兰夜行开场的 9 个窗格。`node tools/window-route.mjs` 单独复查整条路线的 2,232 帧，按窗格和距离核对亮灯状态，跳过被树枝、廊柱遮住的采样点。
 - 浏览器测试默认使用 Chrome。要用 Edge 复测，在当前 PowerShell 窗口中设置 `$env:CAMPUS_BROWSER='msedge'` 后执行 `npm.cmd test`。
 - `npm.cmd run screenshots` 生成带操作界面的截图。`npm.cmd run gallery` 按 `src/visits.js` 的机位更新新版实机图，旧版图片随相册保留。只更新室外时可分别用 `npm.cmd run screenshots -- --outside` 和 `npm.cmd run gallery -- --outside`。`npm.cmd run test:gallery` 检查对照、全屏、视频和游戏跳转。
-- `node tools/build.mjs --test` 后，执行 `node tools/south-film.mjs --night` 录制梅兰夜行，执行 `node tools/south-film.mjs` 录制鼎山骑行。两条录像沿用游戏内路线和控制器。导出夜行录像时会先解码前 84 帧，检查窗格亮度是否突变。检查通过后才替换相册里的 MP4，同时导出[开场窗户的半速特写](https://zihaoc689-maker.github.io/njupt-xianlin/docs/meilan-windows.mp4)。
+- `node tools/build.mjs --test` 后，执行 `node tools/south-film.mjs --night` 录制梅兰夜行，执行 `node tools/south-film.mjs` 录制鼎山骑行，执行 `node tools/south-film.mjs --third` 录制环骑南三。三段录像沿用游戏内路线和控制器。导出夜行录像时会先解码前 84 帧，检查窗格亮度是否突变。检查通过后才替换相册里的 MP4，同时导出[开场窗户的半速特写](https://zihaoc689-maker.github.io/njupt-xianlin/docs/meilan-windows.mp4)。
 - `npm.cmd run tour` 可重新录制 1920 × 1080、30 帧/秒、60 秒的无声 MP4，需在 PATH 或环境变量 `FFMPEG` 中提供支持 libx264 的 FFmpeg 可执行文件。
 
 ## 发布后续版本
@@ -189,9 +194,9 @@ git push --atomic origin main $tag
 
 构建会把版本号嵌入 `index.html`，并生成匹配的 `version.json`。请在全部检查通过后将两者一起推送。主分支发布到 GitHub Pages 后，早期版本的玩家就能检测到更新。已发布的版本号和标签请勿重复使用。
 
-在同一提交上运行 `pwsh -NoProfile -File tools/portable.ps1`。脚本会核对校验值，在 `dist` 中生成单文件游戏 `NJUPT-Xianlin.html` 和带三张邀请卡及玩法说明的 `NJUPT-Xianlin.zip`。在 [GitHub Releases](https://github.com/zihaoc689-maker/njupt-xianlin/releases) 选择刚推送的标签，新建正式版，上传这两个文件及根目录的 `version.json` 并设为最新版本。下载链接依赖这些固定文件名。
+在同一提交上运行 `pwsh -NoProfile -File tools/portable.ps1`。脚本会核对校验值，在 `dist` 中生成单文件游戏 `NJUPT-Xianlin.html` 和带四张邀请卡及玩法说明的 `NJUPT-Xianlin.zip`。在 [GitHub Releases](https://github.com/zihaoc689-maker/njupt-xianlin/releases) 选择刚推送的标签，新建正式版，上传这两个文件及根目录的 `version.json` 并设为最新版本。下载链接依赖这些固定文件名。
 
 - `npm.cmd run test:updates` 使用本地网页和模拟版本检查分享地址、开关、断网切换、损坏文件、备用下载和版本比较。
-- `npm.cmd run test:cards` 在断网环境中拍摄三张卡片，检查手机排版、导出和二维码在不同尺寸下的可读性。`npm.cmd run cards` 会用实际游戏重新生成上述三张图片。
+- `npm.cmd run test:cards` 在断网环境中拍摄四张卡片，检查手机排版、导出和二维码在不同尺寸下的可读性。`npm.cmd run cards` 会用实际游戏重新生成上述四张图片。
 - 发布后运行 `npm.cmd run test:live` 验证公开游玩入口、离线更新和 GitHub Release 下载。这个测试会访问已部署的网站，需保持联网。
-- `node tools/web-films.mjs` 会把三段本地高清实机录像转码到 `docs/web/`。相册默认使用这些副本。在有原版录像的电脑上，用 `docs/walk.html?hd` 可以播放本地高清版。仓库不含用户提供的原始照片与视频合集。
+- `node tools/web-films.mjs` 会把四段本地高清实机录像转码到 `docs/web/`。相册默认使用这些副本。在有原版录像的电脑上，用 `docs/walk.html?hd` 可以播放本地高清版。仓库不含用户提供的原始照片与视频合集。

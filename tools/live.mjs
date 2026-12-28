@@ -62,7 +62,7 @@ try{
     await shot('share')
     assert.equal(requests.filter(u=>u.includes('version.json?')).length,1)
     assert.equal(downloads.length,0)
-    for(const [key,label] of [['walk/meilan','冬夜'],['ride/dingshan','冬日']]){
+    for(const [key,label] of [['walk/meilan','冬夜'],['ride/dingshan','冬日'],['ride/third','冬日']]){
       if(!await page.locator('#sharing').isVisible()){
         await page.keyboard.press('o')
         await page.locator('#openSharing').click()

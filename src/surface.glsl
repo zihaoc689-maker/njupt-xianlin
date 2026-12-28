@@ -474,6 +474,19 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
     c*=(.973+.042*hash(floor(tile)))*(1.-.37*slot-.276*hole);
     break;
   }
+  case 125: {
+    // Folded aluminium storefront. Filter both the rib and its narrow
+    // highlight using the screen footprint as the bicycle turns.
+    float a=6.2831853*uv.x;
+    float spread=fwidth(uv.x);
+    float rib=1.-smoothstep(.19,.57,spread);
+    float edge=1.-smoothstep(.056,.24,spread);
+    float sheet=sin(a)+.33*cos(2.*a)*edge;
+    float sheen=pow(max(0.,cos(a-.842)),6.)*edge;
+    c*=.964+sheet*.279*rib+.027*grainNoise(uv*vec2(.43,6.1));
+    spec+=vec3(.029,.053,.092)*(.12+.66*sheen+.114*sheet*rib)*(1.-.89*uNight);
+    break;
+  }
   case 51: {
     float x=uv.x;
     float w=fwidth(x)+.001;

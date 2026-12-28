@@ -19,7 +19,8 @@ const skip=args.includes('--outside')?new Set(['reading','class','canteen','thea
 const filtered=items.filter(([id])=>!skip.has(id)&&(!partial.length||partial.includes(id)))
 const batches=old?[
   [filtered.filter(item=>item[4]==='37e2371b'),'.test/before-meilan-night/game.html'],
-  [filtered.filter(item=>rideStops.includes(item)&&item[4]!=='37e2371b'),'.test/before-south-video/game.html'],
+  [filtered.filter(([id])=>id.startsWith('third-')),process.env.THIRD_BASELINE||'.test/before-third-ride/game.html'],
+  [filtered.filter(item=>rideStops.includes(item)&&!item[0].startsWith('third-')&&item[4]!=='37e2371b'),'.test/before-south-video/game.html'],
   [filtered.filter(item=>outdoorPairs.includes(item)),'.test/before-walkway/game.html'],
   [filtered.filter(item=>pairs.includes(item)&&!outdoorPairs.includes(item)),'.test/before/game.html']
 ]:[[filtered,undefined]]

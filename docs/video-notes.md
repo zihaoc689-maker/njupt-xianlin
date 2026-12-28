@@ -1,10 +1,27 @@
 # 仙林校区视频沿线
 
-[游戏](https://zihaoc689-maker.github.io/njupt-xianlin/)　·　[实机相册](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#evening-start)　·　[梅兰夜行](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/meilan)　·　[鼎山骑行](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/dingshan)　·　[道路检查](./roads.md)
+[游戏](https://zihaoc689-maker.github.io/njupt-xianlin/)　·　[实机相册](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#evening-start)　·　[梅兰夜行](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/meilan)　·　[鼎山骑行](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/dingshan)　·　[环骑南三](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/third)　·　[道路检查](./roads.md)
 
-相册的「视频沿线」按 30 段实拍素材分组。表内地点链接打开游戏，其他机位链接打开相册。编号采用拍摄时间的六位数字或原文件名的前八位，方便核对本地素材。
+相册的「视频沿线」按 31 段实拍素材分组。表内地点链接打开游戏，其他机位链接打开相册。编号采用拍摄时间的六位数字或原文件名的前八位，方便核对本地素材。
 
 相册展示游戏实机画面。可拖动的分界线两侧是对应改动前后的游戏版本。旧版同一位置若被建筑或货架遮挡，保留更新后的单张画面。人物、普通车流、停车顺序与实拍有差异。
+
+## 88a6d926 · 环骑南三食堂
+
+[自动环骑](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/third)　·　[直接到桃李路一侧](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/third-east)　·　[77.1 秒实机录像](https://zihaoc689-maker.github.io/njupt-xianlin/docs/web/third-ride.mp4)
+
+以环骑录像确定各面入口、外挂楼梯和转弯顺序。用 145158 核对桃苑路口的蓝色墙面、树列和围栏，用 145340 核对西侧停车区、白栅栏和路口对面的宿舍楼。下列 16 个机位都可对照 v1.1.0 与新版的冬日画面。
+
+| 实机录像位置 | 路段 | 同机位对照 |
+| --- | --- | --- |
+| 00:00 至 00:16 | 青春路 | [青春路超市](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-market)　·　[南三食堂南门](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-south) |
+| 00:16 至 00:37 | 桃李路 | [桃李路转角](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-taoli)　·　[沿街外廊](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-health)　·　[南邮时光餐厅](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-east)　·　[东侧双入口](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-stairs) |
+| 00:37 至 00:50 | 鼎山北路 | [鼎山北路西行](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-side)　·　[南三食堂北门](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-north)　·　[麦当劳街角](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-terrace) |
+| 00:50 至 01:17 | 西侧停车场回南门 | [云餐厅服务点](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-pickup)　·　[西侧后勤长廊](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-west)　·　[车场南出口](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-lane) |
+| 145158 补充视角 | 东南角 | [南三食堂东南角](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-corner)　·　[桃苑路口水箱](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-tank) |
+| 145340 补充视角 | 西南角 | [西南角停车区](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-parking)　·　[车位后的服务房](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-kiosk) |
+
+实机路线在入口前减速，视角会朝向沿街立面。相册里的时间对应游戏录像。门头尺度、遮挡处的外墙和看不清的小字按可见比例补绘。室内沿用原有场景，只有东侧一处入口可进入一楼。
 
 ## 37e2371b · 梅兰一条街夜行
 
@@ -32,7 +49,7 @@
 | 01:11 | [第一食堂金字](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/first-sign) | [门头上的盾徽](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#fascia-seal)　·　[取餐入口](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#hot-counter)　·　[亮窗与挑空阳台](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#lit-terrace) |
 | 01:13 | [第一食堂正门](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/first-lit) | [回望雨棚](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#back-to-porch)　·　[树篱间的入口](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#grove-mouth)　·　[回望对街](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#evening-end) |
 
-南一门前的红横幅后方，树篱之间露出一条带灯的小路。视频能看到入口。深入树林后接到环湖步道的线位和长度依据地形补全。两条游览路线在游戏中经过的距离、速度与镜头转向经过调整。
+南一门前的红横幅后方，树篱之间露出一条带灯的小路。视频能看到入口。深入树林后接到环湖步道的线位和长度依据地形补全。游览路线在游戏中经过的距离、速度与镜头转向经过调整。
 
 ## 鼎山东路骑行
 
@@ -71,6 +88,7 @@
 
 | 素材 | 游戏入口 | 实机相册 |
 | --- | --- | --- |
+| 88a6d926 | [环骑南三食堂](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/third) | [南门](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-south)　·　[东门](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-east)　·　[北门](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-north)　·　[后勤长廊](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#third-west) |
 | 145158 | [桃苑内街](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/tao-east) | [桃苑东侧车棚](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#tao-east)　·　[桃苑门廊](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#tao-entrance) |
 | 145340 | [桃苑宿舍](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/tao-bays) | [宿舍外廊](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#tao-bays)　·　[路边停车场](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#tao-parking) |
 | 145536 | [桃苑西侧草地](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/lawn-stones) | [草地汀步](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#lawn-stones)　·　[林间小道](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#hedge-walk) |

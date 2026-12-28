@@ -6,7 +6,8 @@ import {walkingLine} from './pavement.js'
 import {cyclingRoutes,cyclePose,canteenCircuit,forecourtTime} from './commute.js'
 
 export function schedule(ctx){
-  const {site}=ctx,actors=[],r=rng(11901)
+  const {site}=ctx,actors=[]
+  let r=rng(11901)
   const person=(extra={})=>{
     const runner=!!extra.runner
     const actor={
@@ -140,6 +141,10 @@ export function schedule(ctx){
   }
   // Oncoming and departing students share the same ramps as the player
   // and pass one another on opposite sides of the two covered walks.
+  // Keep the recorded Meilan walk independent of how many ordinary
+  // pedestrians fit on distant sidewalks. This is the original sequence
+  // at the first arcade, including its clothing palette.
+  r=rng(1728958551)
   const first=actors.length
   let returnEnd
   for(const side of [-1,1]){
@@ -176,7 +181,7 @@ export function schedule(ctx){
   for(let i=first;i<actors.length;i++){
     const a=actors[i]
     a.supper=true
-    a.colors=[0,3,6,7,9,10,12,13,9,12,0,9][i%12]
+    a.colors=[0,3,6,7,9,10,12,13,9,12,0,9][(i-first+1)%12]
     if(!a.path&&dist([a.x,a.z],lan(78.827,1.852))<.3)Object.assign(a,{colors:15,parka:true,book:false,pack:false,pony:true})
     if(!a.path&&dist([a.x,a.z],mei(19.547,1.548))<.3)Object.assign(a,{colors:14,book:true,pack:false,hood:true,parka:true})
     if(!a.path&&dist([a.x,a.z],mei(60.718,3.534))<.3)Object.assign(a,{colors:16,parka:true,book:true,pack:false,pony:false})

@@ -18,6 +18,7 @@ $files = [ordered]@{
     'NJUPT-Xianlin.html' = $game
     'cards/South.jpg' = Join-Path $root 'docs/invite/south.jpg'
     'cards/Meilan.jpg' = Join-Path $root 'docs/invite/meilan.jpg'
+    'cards/Third.jpg' = Join-Path $root 'docs/invite/third.jpg'
     'cards/Dingshan.jpg' = Join-Path $root 'docs/invite/dingshan.jpg'
 }
 $instructions = @"
@@ -30,10 +31,11 @@ $instructions = @"
 单击画面锁定鼠标，移动鼠标转向，按住 Alt 自由观察，Esc 释放鼠标。
 WASD 移动，Shift 加速，B 骑车或下车，骑行时空格刹车。
 M 打开地图，G 暂停或继续引导，T 切换时段，P 保存照片，O 打开设置。
+在地图里搜索「南三食堂」，选中后点「环骑南三」，可用约 77 秒绕食堂一周。
 
 分享游戏
 https://zihaoc689-maker.github.io/njupt-xianlin/
-可将 cards 里的南门出发、梅兰夜行或鼎山骑行邀请卡发给朋友。
+可将 cards 里的南门出发、梅兰夜行、鼎山骑行或环骑南三邀请卡发给朋友。
 游戏内进入「漫游设置」的「分享与更新」，可复制链接或用眼前的画面生成新卡片。
 
 更新游戏

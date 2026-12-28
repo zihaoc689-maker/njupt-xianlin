@@ -30,7 +30,13 @@ export const oldHall=frame(...pt(1116,1008),tilt)
 // east entrance form perpendicular frontages around the same inner court.
 export const stageEntry=activities.sub(30.281,-35.226,Math.PI)
 export const clubEntry=activities.sub(66.529,10.227,Math.PI/2)
-export const diningThree=frame(...pt(1456,1106),-.5*Math.PI+tilt)
+// Third canteen. The south frontage follows the north edge of the Taoyuan
+// courtyard. The loading arcade and the public forecourt are on opposite sides.
+export const diningThree=frame(...pt(1456,1106),tilt)
+export const thirdEast=diningThree.sub(34.7,-3,Math.PI/2)
+export const thirdEntry=thirdEast.sub(-8.4,0)
+export const thirdSouth=diningThree.sub(9.5,38.8)
+export const thirdNorth=diningThree.sub(9.5,-48,Math.PI)
 export const diningTwo=frame(...pt(1463,2099),-.5*Math.PI)
 export const postOffice=frame(...pt(1790,1389),tilt)
 export const depot=frame(...pt(1761,1312),tilt)

@@ -22,6 +22,8 @@ import {gatewayRoute} from './gateway-route.mjs'
 import {westRoute} from './west-route.mjs'
 import {libraryRoute} from './library-route.mjs'
 import {activityRoute} from './activity-route.mjs'
+import {films} from './gallery-data.mjs'
+import {thirdCanteen} from './third-canteen.mjs'
 import {northRoute} from './north-route.mjs'
 
 const script=(name,...args)=>{
@@ -99,7 +101,7 @@ console.log(labels,'walkway and sports ground labels checked.')
 // high viewpoints whose camera cannot double as a pedestrian landing.
 const get=id=>points.find(p=>p.id===id)
 const stops=[...rideStops,...pairs,...extras]
-assert.equal(new Set(rideStops.map(x=>x[4])).size,30,'Video coverage')
+assert.deepEqual(new Set(rideStops.map(x=>x[4])),new Set(films.map(x=>x[0])),'Video coverage')
 assert.equal(new Set(stops.map(x=>x[0])).size,stops.length)
 assert.equal(arrive('#visit/unknown',get),undefined)
 for(const [id,title,,pose] of stops){
@@ -139,6 +141,7 @@ for(const p of points){
 for(const step of [1/12,1/30,1/120])assert.equal(walkAll(ctx,[],step).length,0)
 console.log('\n• Exterior route tests')
 for(let test of [meilan,southGate,traffic,southRide,gatewayRoute,westRoute,libraryRoute,activityRoute,northRoute])test(ctx)
+thirdCanteen(ctx,points)
 script('road-audit')
 script('junctions')
 script('road-access')
@@ -150,6 +153,6 @@ script('auto')
 if(!process.argv.includes('--cpu')){
   script('build')
   script('build','--test')
-  for(const task of ['lock','controls','ride','quality','season','rooms','scenery','paving-stability','avenue-play','window-stability','night-walk','day-ride','touch','release','updates','invitations'])script(task)
+  for(const task of ['lock','controls','ride','quality','season','rooms','scenery','paving-stability','avenue-play','window-stability','night-walk','day-ride','third-ride','touch','release','updates','invitations'])script(task)
 }
 console.log('\nAll checks passed.')

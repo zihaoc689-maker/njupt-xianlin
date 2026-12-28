@@ -406,6 +406,7 @@ export class Navigation{
         if(off<.93)input.bearing=view.bearing
         if(follow&&!player.freeLook){
           input.routeYaw=view.routeYaw
+          input.closeUp=view.closeUp||0
           input.tiltTo=view.tiltTo
         }
       }else if(goal.pace&&!player.riding){

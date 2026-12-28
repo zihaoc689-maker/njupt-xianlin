@@ -80,10 +80,11 @@ export function taoGrove(ctx){
   for(let z=-70;z>-164;z-=17.981)dishLamp(ctx,court.sub(-33.896,z))
   for(let x of [-74.268,-50.443,-27.813])dishLamp(ctx,court.sub(x,-68.228))
   for(let k=0;k<12;k++){
-    const z=-75.936-7.269*k
-    crown(-15.316,z,rand(.854,1.072))
+    const z=-75.936-7.269*k,h=rand(.854,1.072)
+    // Open apron in front of the four central service bays.
+    if(k<4||k>7)crown(-15.316,z,h)
   }
-  for(let x of [-8.946,-3.141,2.361,6.824,30.423,37.879,44.523,51.876,57.728,81.413,87.611,95.58,101.98]){
+  for(let x of [-8.946,-3.141,.306,6.824,32.723,37.879,44.523,51.876,57.728,81.413,87.611,95.58,101.98]){
     crown(x,-71.496+rand(-.473,.102),rand(.853,1.071))
     if(x>28&&x<55)deciduous(x+1.967,-71.474,rand(.495,.708),true)
   }
@@ -104,8 +105,8 @@ export function taoGrove(ctx){
     shrub(x,z,r)
   }
   hedge(44.587,53.872,-75.112,.893,.541)
-  hedge(26.993,36.576,-72.272,.723,.503)
-  hedge(-12.083,-6.697,-71.371,.689,.567)
+  hedge(32.893,36.576,-72.272,.723,.503)
+  hedge(-12.083,-6.697,-70.939,.689,.567)
   hedge(-64.292,-72.481,-38.03,1.067,.663)
   // Scattered ochre leaves and bare patches under the deciduous stand.
   b.near(47,()=>{

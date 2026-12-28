@@ -5,6 +5,7 @@ import {Batch,M} from './mesh.js'
 
 import {renderRoads,terrain} from './roads.js'
 import {plant,vegetation} from './green.js'
+import {canteenScreens} from './third-signs.js'
 import {winterScreens} from './library-curtain.js'
 import {makeLake} from './lake.js'
 import {Weather,textures} from './weather.js'
@@ -86,6 +87,7 @@ export async function makeWorld(renderer,progress){
     if(mesh.castShadow)mesh.customDepthMaterial=/-(trim|broad|ball)$/.test(mesh.geometry.name)?leaves.depth:signDepth
   }
   const screens=winterScreens(scene,material,b.atlas)
+  const restaurant=canteenScreens(scene,material,b.atlas)
   const traffic=streetCars(scene,material,signDepth,b.atlas)
   // Coloured laundry and stadium seats can share that same shader, too.
   // Neutral colours are read from a single static GPU buffer for the rest.
@@ -109,6 +111,7 @@ export async function makeWorld(renderer,progress){
     traffic.draw(t,x,z,player)
     weather.tick(x,y,z,t,dt)
     screens(x,y,z,aerial||!weather.winter)
+    restaurant(x,y,z,aerial||!weather.winter)
     // The hilltop and raised cameras have a longer atmospheric range. Do not
     // cut the city or its trees off halfway to the visible horizon.
     const reach=aerial?2840:Math.min(1190,537/Math.max(weather.boost,.45))

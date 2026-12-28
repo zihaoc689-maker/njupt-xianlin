@@ -8,6 +8,17 @@ const rides=walkFrames.filter(x=>x.clip)
 const groups=[true,false].map(c=>walkFrames.filter(x=>!x.clip&&x.compare===c))
 const titles=['梅兰一条街夜行','南门内外','校园风景视频合集','校园风景照片合集','鼎山东路骑行']
 const clips=new Map(walkFilms.map(([id,title,series])=>[id,{title,series}]))
+const tours={
+  third:{key:'ride/third',label:'环骑南三全程',file:'third-ride.mp4',poster:'third-south',title:'环骑南三食堂 · 77.1 秒'},
+  night:{key:'walk/meilan',label:'梅兰夜行全程',file:'meilan-night.mp4',poster:'burger-corner',title:'从南二经梅兰一条街到南一 · 74.4 秒'},
+  ride:{key:'ride/dingshan',label:'鼎山骑行全程',file:'dingshan-ride.mp4',poster:'bridge-cross',title:'从南门经鼎山东路到战邮广场 · 3 分钟'},
+  campus:{file:'dingxin-tour.mp4',poster:'dx-ride',title:'鼎新大道与校园外景'}
+}
+function tourFor(item){
+  if(item.id.startsWith('third-'))return tours.third
+  if(item.night)return tours.night
+  return item.clip?tours.ride:tours.campus
+}
 const filter=el('runFilter')
 let gallery,number=0
 const selected=[0,0,0],full=[false,true,true]
@@ -75,7 +86,7 @@ function mode(){
   el('switchView').hidden=!item.compare
   scene.classList.toggle('single',single)
   el('switchView').querySelector('span').textContent=single?'前后对照':'看新版全图'
-  const sameSeason=item.clip&&clips.get(item.clip).series===0
+  const sameSeason=item.clip&&(clips.get(item.clip).series===0||tourFor(item)===tours.third)
   const compare=sameSeason?'拖动分界线对照同一机位。左侧为本段更新前，右侧为更新后，两侧的季节和时段相同。':'拖动分界线对照同一机位。左侧为更新前的花季，右侧为按视频还原的冬季。'
   el('helper').textContent=item.clip
     ?single?item.night?'点「到这里漫游」从当前机位出发，或选「梅兰夜行全程」自动走到南一。':'用左右方向键切换机位。点「到这里漫游」可从画面中的位置出发。':compare
@@ -94,10 +105,11 @@ function select(n){
     el('older').alt='旧版'+item.title
   }
   el('clipName').hidden=!item.clip
-  const ride=clips.get(item.clip)?.series===4
-  el('depart').href='../index.html'+(item.night?'#walk/meilan':ride?'#ride/dingshan':'')
-  el('depart').querySelector('span').textContent=item.night?'梅兰夜行全程':ride?'鼎山骑行全程':'从南门出发'
-  el('playFilm').title=item.night?'播放从南二经梅兰一条街到南一的实机夜行':item.clip?'播放冬日骑行实机视频':'播放鼎新大道与校园外景实机视频'
+  const tour=tourFor(item)
+  const guide=tour.key&&(tour!==tours.ride||clips.get(item.clip)?.series===4)
+  el('depart').href='../index.html'+(guide?'#'+tour.key:'')
+  el('depart').querySelector('span').textContent=guide?tour.label:'从南门出发'
+  el('playFilm').title='播放实机视频 · '+tour.title
   if(item.clip){
     const time=item.night?'冬夜':item.dusk?'冬暮':'冬日'
     el('clipName').textContent=time+' · '+(item.cycling?'骑行':'步行')+'　参考视频 '+item.clip
@@ -180,7 +192,8 @@ el('extras').onclick=()=>show(1)
 el('prev').onclick=()=>select(number-1)
 el('next').onclick=()=>select(number+1)
 el('playFilm').onclick=()=>{
-  const winter=gallery===2,{night,cue,title}=groups[gallery][number]
+  const item=groups[gallery][number],{night,cue,title}=item
+  const tour=tourFor(item)
   const cueButton=el('seekFilm')
   cueButton.hidden=cue===undefined
   if(cue!==undefined){
@@ -192,11 +205,11 @@ el('playFilm').onclick=()=>{
       video.play().catch(()=>{})
     }
   }
-  const file=night?'meilan-night.mp4':winter?'dingshan-ride.mp4':'dingxin-tour.mp4'
+  const file=tour.file
   const high=location.protocol==='file:'&&new URLSearchParams(location.search).has('hd')
   const url=high?file:'web/'+file
   if(video.getAttribute('src')!==url){
-    video.poster='photos/'+(night?'burger-corner':winter?'bridge-cross':'dx-ride')+'.jpg'
+    video.poster='photos/'+tour.poster+'.jpg'
     video.onerror=high?()=>{
       video.onerror=null
       video.src='web/'+file
@@ -205,7 +218,7 @@ el('playFilm').onclick=()=>{
     }:null
     video.src=url
     video.querySelector('a').href=url
-    film.querySelector('strong').textContent=(night?'从南二经梅兰一条街到南一 · 74.4 秒':winter?'从南门经鼎山东路到战邮广场 · 3 分钟':'鼎新大道与校园外景')+' · 实机视频'
+    film.querySelector('strong').textContent=tour.title+' · 实机视频'
   }
   film.showModal()
   video.play().catch(()=>{})

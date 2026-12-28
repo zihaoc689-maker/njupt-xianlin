@@ -162,6 +162,10 @@ for(const [index,road] of site.streets.entries()){
         if(road===R.dingSouth&&u>=4.22&&site.libraryStops.includes(b))fitted=true
         if(road===R.main&&u>=3.8&&R.kerbParking.has(b))fitted=true
         if(u<=.51&&R.dividers.includes(b))fitted=true
+        // The stone balls across Qingchun Road deliberately close the
+        // sides to cars. Never exempt the central lane or the pavement.
+        if(road===site.northeastRide.qingchun&&road.bollards.has(b)&&
+          Math.abs(f.local(b.x,b.z)[0])<.46&&u>1&&u<2.73)fitted=true
         if(road.cycleRail?.has(b)&&u>=3.036&&u<3.543)fitted=true
       }
       if(b&&!marked&&!fitted&&b.kind!=='edge'&&b.kind!=='island'&&

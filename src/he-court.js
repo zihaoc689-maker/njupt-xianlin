@@ -149,18 +149,36 @@ function serviceBays(ctx){
   for(let s of [-1,1]){
     line(b,at,79.181,151.102,2.591*s,.113,yellow)
     line(b,at,79.181,151.102,3.941*s,.083,white)
-    for(let [d,l] of [[99.112,13.22],[114.111,13.874],[130.961,15.927],[144.077,8.315]]){
+    // The south kerb breaks at the Third Canteen steps and terrace.
+    const runs=s>0?[[83.256,10.75],[96.337,12.814],[130.961,15.927],[144.077,8.315]]:
+      [[99.112,13.22],[114.111,13.874],[130.961,15.927],[144.077,8.315]]
+    for(let [d,l] of runs){
       cycleStrip(ctx,at(d,7.647*s),l,26071+Math.floor(d)*s,false,true)
+    }
+    if(s>0){
+      const p=(u,v)=>at(u,v)()
+      // Yellow keep-clear box along the mouth of the pedestrian court.
+      for(let d of [103.656,122.556])stripe(b,p(d,2.591),p(d,3.938),.103,yellow,.022)
+      for(let j=0;j<14;j++){
+        const t=103.656+j*1.35
+        for(let a of [1,-1])stripe(b,p(t,3.266-.65*a),p(t+1.35,3.266+.65*a),.082,yellow,.024)
+      }
     }
     for(let t of [86.713,136.649])stripe(b,at(t,2.591*s)(),at(t,3.914*s)(),.117,yellow)
     for(let x=126.991;x<131.419;x+=1.391)stripe(b,at(x,2.591*s)(),at(x+1.107,3.93*s)(),.112,yellow)
   }
-  for(let t of [118.6,145.967])firePaint(b,at(t).sub(0,0,west),3.068,4.466)
+  for(let t of [94.766,145.967])firePaint(b,at(t).sub(0,0,west),3.068,4.466)
   for(let [z,w,seed] of [[210.66,13.45,425],[192.109,13.69,1747],[176.873,14.406,698],[153.414,16.78,491]]){
     row(301.419,z,w,seed,true)
   }
   for(let [z,w,seed] of [[211.135,15.69,159],[184.14,15.761,2672],[171.138,6.351,554],[154.121,11.24,943]]){
     row(286.981,z,w,seed,true)
+  }
+  // Continue the dense east-side row opposite the canteen, with a clear
+  // opening where the paved path crosses Taoli Road.
+  for(let [z,w] of [[247.74,13.671],[265.62,15.524],[282.87,11.811],[307.46,12.684],[322.785,13.498],[337.042,10.536]]){
+    const d=front.project(...f(296.44,z))
+    cycleStrip(ctx,front(d,7.293),w,Math.round(z*1000),true)
   }
   for(let z of [116.465,143.19]){
     const t=front.project(...f(294.53,z))
@@ -214,7 +232,7 @@ export function heTrees(ctx){
     shadeTree(ctx,f.sub(x,z,r(0,TAU)),h,'cedar')
   }
   for(let [x,z] of [[317.915,216.97],[327.876,220.984],[337.57,219.05],[272.58,240.394],[263.72,240.975],
-    [251.613,240.348],[242.114,241.119],[230.522,241.783],[285.114,240.314],[299.86,241.474]]){
+    [259.478,241.194],[216.817,241.539],[207.824,242.681],[285.114,240.314],[299.86,241.474]]){
     shadeTree(ctx,f.sub(x,z),r(.96,1.221),x>300?'ginkgo':'camphor',x>300)
   }
   for(let i=0;i<9;i++){

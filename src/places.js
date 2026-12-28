@@ -1,4 +1,4 @@
-import {serviceCenter as service,stageEntry,clubEntry,arena,oldHall,diningOne,diningThree,depot,postOffice,courtBlock,southCourts,courtPlan} from './blocks.js'
+import {serviceCenter as service,stageEntry,clubEntry,arena,oldHall,diningOne,diningThree,thirdEntry,depot,postOffice,courtBlock,southCourts,courtPlan} from './blocks.js'
 import {pt,X,Z,frame,DEG,dist} from './math.js'
 import {yiban} from './library-east.js'
 import {exteriorPlaces} from './exterior-places.js'
@@ -102,7 +102,8 @@ export function places(ctx){
   area('handball','手球场','运动',1565,1400,rot+Math.PI/2,22.96,'学鼎路北侧，两块场地上立着红白相间的球门柱。',{alias:'南区手球场 学鼎路手球场'})
   area('south1','南一食堂','生活',1524,2674,west+.286,42,'红色雨棚下是第一食堂。夜里，门前的铺砖上会亮起盾形校徽投影。',{alias:'仙林湾 一食堂 校徽投影 梅兰夜行',pitch:.068})
   add('south2','南二食堂','生活',pt(1463,2099),[127.3,Z(2099)],west,'穿过树荫下的铺石广场，从银色玻璃幕墙下走进餐厅，能看到五个餐饮窗口。',{alias:'二食堂 餐厅',pitch:.052})
-  area('south3','南三食堂','生活',1456,1106,west+rot,45,'从门口一直走进第三食堂，可以在绿色邮局主题的餐区内就座。',{alias:'三食堂',pitch:.072})
+  add('south3','南三食堂','生活',diningThree(5,-3),thirdEntry(0,20.98),thirdEntry.a,
+    '从桃李路望向南邮时光餐厅的六块竖牌，沿台阶走到蓝色门头下。左侧入口可进入一楼餐厅。',{alias:'第三食堂 三食堂 柚子能量餐厅 南邮时光餐厅 桃李路 青春路 环骑南三',pitch:.158,radius:33})
   const west4=site.westSide.food
   add('fourth','第四食堂','生活',west4(0,-12.21),west4(-6.281,9.23),west4.a,'在鼎山西路弯道边，红白色格栅沿着外侧台阶展开，往北走可到 K 组团。',{pitch:.064,alias:'四食堂 西区'})
   const [{g:lan},{g:mei}]=site.southRide.arcades
@@ -122,7 +123,7 @@ export function places(ctx){
   ])add(id,label,'教学',[x,z],[x,z],a,desc,{kind:id==='dining'?'生活':'教学',radius:10,indoor:true,short:label.split(' · ')[1],alias:id==='class'?'教室 阶梯教室 教3':''})
   add('dining1','南一食堂 · 餐厅','生活',diningOne(0,12.48),diningOne(0,13.55),diningOne.a,
     '环形灯下是一排排浅色木桌，前方是取餐区。',{indoor:true,radius:10,short:'第一食堂',alias:'第一食堂 木色餐厅'})
-  add('dining3','南三食堂 · 餐厅','生活',diningThree(0,14.7),diningThree(0,15.73),diningThree.a,
+  add('dining3','南三食堂 · 餐厅','生活',thirdEntry(0,-9.32),thirdEntry(0,-8.29),thirdEntry.a,
     '回头看看邮政主题格栅和取件牌，在餐桌旁按 E 坐下。',{indoor:true,radius:10,short:'第三食堂',alias:'第三食堂 邮局主题餐厅'})
   add('audience','安恒青春剧场 · 观众席','生活',stageEntry(0,-19.8),stageEntry(0,-11.4),stageEntry.a,
     '沿中央过道走到舞台前，找一张空椅坐下。身后是通往广场的门厅。',{indoor:true,radius:12,short:'观众席',alias:'剧场 礼堂 舞台'})

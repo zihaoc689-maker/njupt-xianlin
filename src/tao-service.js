@@ -171,7 +171,7 @@ export function serviceYard(ctx){
 function kiosk(ctx,g){
   const {site,b}=ctx,w=6.21,d=18.54
   b.cub(g,0,1.357,0,w,2.931,d,0xb9babc,M.standingSeam)
-  b.cub(g,0,2.996,0,w+.18,.784,d+.119,0x284580,M.panel)
+  b.cub(g,0,2.996,0,w+.18,.784,d+.119,0x375282,M.panel)
   b.cub(g,0,3.424,0,w+.235,.099,d+.171,0x536480,M.metal)
   b.cub(g,0,.053,0,w+.211,.236,d+.219,0xb6b8ba,M.concrete)
   site.block(...g(),w,d,g.a,'prop',3.448)
@@ -182,12 +182,27 @@ function kiosk(ctx,g){
     for(let x of [-1,1])b.cub(end,x*3.057,1.411,.027,.147,2.56,.154,0xecece9,M.panel)
     for(let i=0;i<=5;i++)b.cub(end,0,.152+i*.49,.017,w,.019,.052,0xb1b5ba,M.metal)
   }
-  let right=g.sub(w/2,0,Math.PI/2)
-  for(let k=0;k<6;k++){
-    let x=(k-2.5)*3.045
-    b.cub(right,x,1.311,.072,2.967,2.498,.135,frost,M.metal)
-    curtain(b,right,x,.513,.147,2.672,1.964,2,[1.371],0x718090,0xa3aeb7,.043)
-    b.cub(right,x,.227,.423,2.791,.209,.934,0xbabcbc,M.metal)
+  const right=g.sub(w/2,0,Math.PI/2)
+  b.cub(right,0,1.356,.034,d,2.652,.239,0x858a8e,M.standingSeam)
+  b.cub(right,0,2.635,.129,d+.164,.127,.247,0xe1e3de,M.metal)
+  b.label(right,4.082,3.001,.146,9.761,.435,'共创文明校园  共享美好生活',0xf8f5e7,{size:27,space:.214})
+  b.cub(right,-5.348,3.006,.094,7.697,.553,.132,0xeee9df,M.panel)
+  b.label(right,-5.378,3.01,.171,5.022,.403,'南京邮电大学',0x294372,{size:28,space:.194})
+  for(let k=0;k<=8;k++){
+    const x=(k-4)*2.299
+    b.cub(right,x,1.357,.194,.109,2.614,.141,0xe0e2e2,M.metal)
+    if(k===8)break
+    const f=right.sub(x+1.15,0)
+    if(k===7||k===3){
+      b.cub(f,0,1.27,.182,1.173,2.257,.116,frost,M.panel)
+      b.cub(f,.417,1.228,.284,.096,.162,.093,metal,M.metal)
+      b.cub(f,.356,1.267,.33,.164,.034,.028,silver,M.metal)
+    }else{
+      b.cub(f,0,1.281,.185,1.648,2.034,.145,frost,M.metal)
+      curtain(b,f,0,.398,.275,1.452,1.789,2,[1.341],0x62717b,0xc3c6c7,.046)
+      b.cub(f,0,.292,.414,1.743,.152,.636,0xacacac,M.metal)
+      b.cub(f,0,2.336,.313,1.689,.091,.356,0xdfe1e2,M.metal)
+    }
   }
   const box=g.sub(4.62,d/2+2.767)
   b.cub(box,0,.783,0,1.475,1.705,.61,0xb2b4ad,M.metal)
@@ -206,11 +221,12 @@ function courtyardParking(ctx){
   for(let i=0;i<29;i++){
     const u=-71.151-i*3.069
     const f=court.sub(-30.065,u,i%3===0?-Math.PI*.5:Math.PI*.5)
-    if(i!==3&&i!==14&&i!==20&&i!==11&&i!==17&&i!==24){
+    if(![3,11,14,17,20,22,23,24].includes(i)){
       const id=[0,5,2,3,4,6,0,1,5,6,0,7][i%12]
       const body=parkedCar(ctx,f,-.058,id)
       R.canteenCars.push({car:f,body})
     }
+    if(i===22||i===23)continue
     const p=f(1.522,0)
     b.floor(p[0],-.052,p[1],.075,5.368,0xf9f6e8,f.a,M.stripe)
   }

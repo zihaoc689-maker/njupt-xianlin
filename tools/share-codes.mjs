@@ -1,7 +1,7 @@
 import qr from 'qrcode-generator'
 import {routes,publicLink} from '../src/invitation.js'
 
-// Generate only the three public QR patterns at build time. The game does
+// Generate only the public QR patterns at build time. The game does
 // not ship an encoder, contact an image server or include personal data.
 export const codes=Object.fromEntries(Object.keys(routes).map(route=>{
   const code=qr(0,'Q')

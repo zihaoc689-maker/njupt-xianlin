@@ -1,6 +1,7 @@
-// Record both playable guides from the offline build. Keep physics,
+// Record the playable guides from the offline build. Keep physics,
 // bicycle steering, traffic and the walkers running at 30 Hz throughout.
 import {launch} from './browser.mjs'
+import {thirdSouth} from '../src/blocks.js'
 import {checkFilmWindows,windowDetail} from './window-samples.mjs'
 import {mkdir,writeFile,copyFile,stat} from 'node:fs/promises'
 import {existsSync} from 'node:fs'
@@ -9,17 +10,19 @@ import {once} from 'node:events'
 import assert from 'node:assert/strict'
 
 const sample=process.argv.includes('--samples'),night=process.argv.includes('--night')
-const id=night?'meilan-night':'dingshan-ride'
+const third=process.argv.includes('--third')
+if(night&&third)throw Error('Choose one tour')
+const id=night?'meilan-night':third?'third-ride':'dingshan-ride'
 const w=sample?960:1920,h=w*9/16,fps=30,folder='.test/'+id
 const executable='.test/encoder/node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe'
 const ffmpeg=process.env.FFMPEG||(existsSync(executable)?executable:'ffmpeg')
 const file='.test/'+id+'.mp4'
 await mkdir(folder,{recursive:true})
-process.env.BENCH=night?'walk/meilan':'ride/dingshan'
+process.env.BENCH=night?'walk/meilan':third?'ride/third':'ride/dingshan'
 const {page,browser,errors,requests}=await launch({w,h})
 let enc
 try{
-  const frames=await page.evaluate(({w,h,fps,night})=>{
+  const frames=await page.evaluate(({w,h,fps,night,third})=>{
     const g=testGame,q=g.player,{weather,life}=g.world,screen=g.renderer.domElement
     g.manual()
     if(!g.nav.auto||!q.first||!weather.winter||q.riding===night||weather.mode!==(night?2:0))throw Error('Broken guide link')
@@ -28,14 +31,21 @@ try{
     g.control.reset()
     for(const a of life.actors){a.side=0;a.rotation=null}
     g.rewind()
-    g.action(night?'nightWalk':'dayRide')
+    g.action(night?'nightWalk':third?'thirdRide':'dayRide')
     const canvas=document.createElement('canvas')
     canvas.width=w;canvas.height=h
     const c=canvas.getContext('2d',{alpha:false})
     c.imageSmoothingQuality='high'
     let last=-1
-    const count=Math.round((night?74.4:180)*fps)
-    const captions=[
+    const count=Math.round((night?74.4:third?77.1:180)*fps)
+    const captions=third?[
+      [0,4.8,'南三食堂','南京邮电大学  ·  仙林校区'],
+      [7,11.6,'青春路','超市与南侧入口'],
+      [20,26,'桃李路','南邮时光餐厅'],
+      [38,43.6,'鼎山北路','北入口与临街餐厅'],
+      [54.5,60.5,'西侧停车场','后勤长廊与服务亭'],
+      [72,77.1,'柚子能量餐厅','环骑南三  ·  全程 485 米']
+    ]:[
       [0,6,'南门','南京邮电大学  ·  仙林校区'],
       [16,22,'文鼎路桥','中博湖'],
       [51,56,'鼎山东路','文鼎路东转盘'],
@@ -90,7 +100,7 @@ try{
       ]
     }
     return count
-  },{w,h,fps,night})
+  },{w,h,fps,night,third})
   console.log(id,w,h,frames,'frames')
   let exit
   if(!sample){
@@ -127,6 +137,10 @@ try{
     testGame.step(.16,false)
     if(testGame.nav.goal||!testGame.here.includes('南一'))throw Error('Missed first canteen')
   })
+  else if(third)await page.evaluate(([x,z])=>{
+    const {nav,player}=testGame
+    if(nav.goal||!player.riding||Math.hypot(player.pos.x-x,player.pos.z-z)>1)throw Error('Missed canteen porch')
+  },thirdSouth(0,8.52))
   else await page.evaluate(()=>{
     const {nav,player,world}=testGame
     const v=world.site.southRide.memorial.local(player.pos.x,player.pos.z)

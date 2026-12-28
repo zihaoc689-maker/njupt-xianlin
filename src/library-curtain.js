@@ -68,30 +68,36 @@ export function screenFold(u,v,y){
   return smooth((4.984-Math.max(Math.abs(v-.531),Math.abs(u)-1.023,Math.abs(y-4.58)*1.811))/2.743)
 }
 
-export function winterScreens(scene,material,atlas){
+// Three folding leaves on either side. Keep the exact same instance
+// transforms for colour and shadow passes, including at a doorway.
+export function foldingScreens(scene,material,atlas,build,frame,name,base,v,size,travel,fold){
   const b=new Batch(atlas,true)
-  screen(b)
+  build(b)
   const mesh=new T.InstancedMesh(b.bake(),material,6)
-  mesh.geometry.name='library-winter-screens'
+  mesh.name=mesh.geometry.name=name
   mesh.castShadow=mesh.receiveShadow=true
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
-  mesh.boundingSphere=new T.Sphere(new T.Vector3(f.x,6,f.z),5.188)
+  mesh.boundingSphere=new T.Sphere(new T.Vector3(frame.x,base+1.4,frame.z),5.188)
   scene.add(mesh)
   const matrix=new T.Matrix4()
   let old=-1
   return (x,y,z,hidden)=>{
-    mesh.visible=!hidden&&(x-f.x)**2+(z-f.z)**2<350*350
+    mesh.visible=!hidden&&(x-frame.x)**2+(z-frame.z)**2<350*350
     if(!mesh.visible)return
-    const [u,v]=f.local(x,z),t=screenFold(u,v,y)
+    const [u,w]=frame.local(x,z),t=fold(u,w,y)
     if(t===old)return
     old=t
-    const angle=.013+1.414*t,du=Math.cos(angle)*1.008,dv=Math.sin(angle)*1.008
+    const angle=.013+1.414*t,du=Math.cos(angle)*size,dv=Math.sin(angle)*size
     for(let s of [-1,1])for(let i=0;i<3;i++){
-      const edge=3.024+.568*t
-      const [a,c]=f(s*(edge-du*(i+.5)),.541+dv*.5)
-      matrix.makeRotationY(f.a+s*angle*(i===1?-1:1)).setPosition(a,4.609,c)
+      const edge=3*size+travel*t
+      const [a,c]=frame(s*(edge-du*(i+.5)),v+dv*.5)
+      matrix.makeRotationY(frame.a+s*angle*(i===1?-1:1)).setPosition(a,base,c)
       mesh.setMatrixAt((s>0?3:0)+i,matrix)
     }
     mesh.instanceMatrix.needsUpdate=true
   }
+}
+
+export function winterScreens(scene,material,atlas){
+  return foldingScreens(scene,material,atlas,screen,f,'library-winter-screens',4.609,.541,1.008,.568,screenFold)
 }

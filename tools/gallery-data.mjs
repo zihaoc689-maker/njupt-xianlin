@@ -19,6 +19,7 @@ export const films=[
   ['164251','新体育馆',2],
   ['164204','事务中心与门诊部',2],
   ['164219','青春剧场与活动中心',2],
+  ['88a6d926','环骑南三食堂',3],
   ['145158','桃苑内街',3],
   ['145340','桃苑宿舍',3],
   ['145536','桃苑西侧草地',3],
@@ -46,6 +47,10 @@ export const all=[...rideStops,...pairs,...extras]
 // Video seeking belongs to the album only. Daytime view stops must
 // not advance the evening crowd clock when a player visits them.
 const rideCue={
+  'third-market':5,'third-south':9.5,'third-taoli':18.5,'third-health':22,
+  'third-east':25.4,'third-stairs':27.3,'third-side':38.3,'third-north':42,
+  'third-terrace':44.1,'third-pickup':54.2,'third-west':58.5,'third-lane':63.6,
+  'third-corner':15,'third-tank':16.1,'third-parking':0.6,'third-kiosk':62.4,
   'south-departure':15,'bridge-cross':23,'east-junction':38,'east-start':53,
   'dining-lane':61,'red-canopy':65.6,'east-parking':73.3,shops:82,market:99.8,
   pedestrians:105,'south-bikes':111.5,'second-front':115.5,'east-library':125,

@@ -16,8 +16,10 @@ try{
   for(const [key,visit,name]of [
     ['', '', 'south'],
     ['walk/meilan','evening-start','meilan'],
-    ['ride/dingshan','bridge-cross','dingshan']
+    ['ride/dingshan','bridge-cross','dingshan'],
+    ['ride/third','third-south','third']
   ]){
+    if(exportCards&&process.argv.length>3&&!process.argv.slice(3).includes(name))continue
     if(visit){
       await page.goto('about:blank')
       await page.goto(pathToFileURL('index.html').href+'#visit/'+visit)
