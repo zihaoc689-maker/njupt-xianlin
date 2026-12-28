@@ -150,6 +150,6 @@ script('auto')
 if(!process.argv.includes('--cpu')){
   script('build')
   script('build','--test')
-  for(const task of ['lock','controls','ride','quality','season','rooms','scenery','paving-stability','avenue-play','window-stability','night-walk','day-ride','touch','release','updates'])script(task)
+  for(const task of ['lock','controls','ride','quality','season','rooms','scenery','paving-stability','avenue-play','window-stability','night-walk','day-ride','touch','release','updates','invitations'])script(task)
 }
 console.log('\nAll checks passed.')

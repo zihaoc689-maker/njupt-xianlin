@@ -1,6 +1,6 @@
 {
   "name": "xianlin-campus",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "南邮仙林漫游 · 离线 3D 校园步行和骑行",
@@ -8,6 +8,9 @@
     "build": "node tools/build.mjs",
     "test": "node tools/check.mjs",
     "test:updates": "node tools/updates.mjs",
+    "test:cards": "node tools/invitations.mjs",
+    "test:live": "node tools/live.mjs",
+    "cards": "node tools/invitations.mjs --export",
     "preview": "node tools/build.mjs --test && node tools/gameplay.mjs south map library",
     "gallery": "node tools/build.mjs --test && node tools/gallery.mjs",
     "test:gallery": "node tools/album-test.mjs",
@@ -19,7 +22,9 @@
   },
   "devDependencies": {
     "esbuild": "0.28.2",
+    "jsqr": "1.4.0",
     "playwright-core": "1.66.1",
+    "qrcode-generator": "1.4.4",
     "sharp": "^0.34.5"
   }
 }

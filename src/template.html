@@ -190,7 +190,9 @@
         <div class="mark">NJUPT  /  XIANLIN</div>
         <h2 id="sharingTitle">分享与更新</h2>
         <div class="shareIntro">
-          <div class="shareTitle"><i data-icon="share" data-size="19"></i>邀请朋友逛校园</div>
+          <div class="shareTitle"><i data-icon="share" data-size="19"></i>邀请朋友逛校园
+            <button id="makeInvite" aria-haspopup="dialog" title="用当前游戏画面制作邀请卡"><i data-icon="qr" data-size="16"></i>生成邀请卡</button>
+          </div>
           <div class="starts" role="group" aria-label="选择分享起点">
             <button data-start="" aria-pressed="true">南门出发</button>
             <button data-start="walk/meilan" aria-pressed="false">梅兰夜行</button>
@@ -240,6 +242,19 @@
       </div>
     </section>
   </div>
+  <dialog id="invitePreview" aria-label="邀请卡预览">
+    <div class="inviteContents">
+      <button class="x" id="closeInvite" data-icon="close" aria-label="返回分享与更新"></button>
+      <img id="inviteImage" alt="邀请卡">
+      <div>
+        <div class="inviteActions">
+          <button id="saveInvite" class="primary"><i data-icon="download" data-size="17"></i>保存图片</button>
+          <button id="sendInvite" class="secondary" hidden><i data-icon="share" data-size="17"></i>分享图片</button>
+        </div>
+        <p id="inviteTip" role="status"></p>
+      </div>
+    </div>
+  </dialog>
   <section id="boot">
     <div class="bootInner">
       <img id="universityCrest" class="emblem" width="110" height="110" alt="南京邮电大学校徽" src="data:image/png;base64,/*CREST*/">

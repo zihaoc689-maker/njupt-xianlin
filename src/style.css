@@ -442,3 +442,23 @@ body.looking .altHelp {color:var(--sun)}
   .address button i {display:none}
   .updateButtons button {font-size:12px}
 }
+
+#makeInvite {margin-left:auto;letter-spacing:0;gap:5px;font-size:13px;font-weight:600;color:var(--sun);min-height:32px;border-bottom:1px solid #ffd88b66}
+#makeInvite:hover {border-color:var(--sun)}
+.address input:not(:focus) {text-overflow:ellipsis}
+#invitePreview {width:min(428px,calc(100% - 26px),calc((100dvh - 124px)*.855));max-width:none;max-height:calc(100dvh - 24px);padding:0;background:var(--paper);border:0;border-radius:17px;color:var(--ink);box-shadow:0 24px 104px #00111f99}
+#invitePreview::backdrop {background:#011523a8;backdrop-filter:blur(5px)}
+#inviteImage {display:block;width:100%;aspect-ratio:6 / 7;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+#closeInvite {top:10px;right:10px}
+.inviteActions {display:flex;justify-content:center;gap:9px;padding:15px 16px 10px}
+.inviteActions button {flex:1}
+#inviteTip {text-align:center;color:#49646c;padding:0 12px 14px;font-size:12px}
+@media(max-width:376px){
+  .shareTitle {font-size:13px;gap:5px}
+  #makeInvite {font-size:12px}
+}
+@media(max-height:495px) and (orientation:landscape){
+  #invitePreview {width:min(96vw,calc(78dvh + 200px))}
+  #invitePreview[open] .inviteContents {display:grid;grid-template-columns:minmax(0,1fr) 200px;align-items:center}
+  .inviteActions {flex-direction:column;padding-top:45px}
+}

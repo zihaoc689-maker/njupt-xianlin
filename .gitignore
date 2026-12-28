@@ -2,6 +2,7 @@
 .research/
 .test/
 node_modules/
+/dist/
 *.log
 .env
 .env.*

@@ -18,7 +18,7 @@ export class Controls {
     this.stick=document.querySelector('#stick')
     this.knob=this.stick.querySelector('i')
     window.addEventListener('keydown',e=>{
-      if(e.ctrlKey||e.metaKey)return
+      if(e.ctrlKey||e.metaKey||this.paused&&document.getElementById('invitePreview')?.open)return
       if((e.target.matches?.('input,textarea,select')&&e.code!=='Escape')||e.target.isContentEditable)return
       if(e.code==='AltLeft'||e.code==='AltRight'||e.key==='Alt'){
         if(!this.paused&&!this.orbit?.active){

@@ -1,5 +1,6 @@
 // Only the published project may supply updates. A manifest cannot select a URL.
-export const site='https://zihaoc689-maker.github.io/njupt-xianlin/'
+import {setupInvitation,publicLink,site} from './invitation.js'
+export {site}
 export const repo='https://github.com/zihaoc689-maker/njupt-xianlin'
 const raw='https://raw.githubusercontent.com/zihaoc689-maker/njupt-xianlin/'
 const cacheName='njupt-xianlin-verified-v1'
@@ -84,17 +85,22 @@ function save(blob,version){
   link.remove()
   setTimeout(()=>URL.revokeObjectURL(link.href),60000)
 }
-function sharePanel(){
+function sharePanel(getPhoto){
+  let selected=''
+  setupInvitation(getPhoto,()=>selected)
   const url=el('shareURL'),info=el('shareInfo'),tip=info.textContent,copy=el('copyURL')
   const buttons=document.querySelectorAll('#sharing [data-start]')
+  const route=location.hash.slice(1)
   url.value=site
   url.onclick=()=>url.select()
   for(const b of buttons)b.onclick=()=>{
     for(const item of buttons)item.setAttribute('aria-pressed',item===b)
-    url.value=site+(b.dataset.start?'#'+b.dataset.start:'')
+    selected=b.dataset.start
+    url.value=publicLink(selected)
     url.scrollLeft=0
     info.textContent=tip
   }
+  for(const b of buttons)if(route&&b.dataset.start===route)b.click()
   copy.onclick=async()=>{
     const value=url.value
     let ok=false
@@ -113,19 +119,32 @@ function onSite(){
   return [site,site+'index.html'].includes(location.origin+location.pathname)
 }
 async function stage(m,blob){
-  if(!onSite()||!navigator.serviceWorker||!window.caches)return false
   try{
+    if(!onSite()||!navigator.serviceWorker||!window.caches)return false
     const cache=await caches.open(cacheName)
     await cache.put(site+'index.html',new Response(blob,{headers:{
       'Content-Type':blob.type,'X-NJUPT-Version':m.version,'X-Content-Type-Options':'nosniff'
     }}))
-    await navigator.serviceWorker.register(site+'sw.js',{scope:site})
-    return true
+    const workers=navigator.serviceWorker
+    await workers.register(site+'sw.js',{scope:site})
+    // Registration resolves before an installing worker can intercept the
+    // next navigation. Don't advertise offline switching during that gap.
+    if(!workers.controller)await new Promise(resolve=>{
+      function done(){
+        clearTimeout(timer)
+        workers.removeEventListener('controllerchange',done)
+        resolve()
+      }
+      const timer=setTimeout(done,3500)
+      workers.addEventListener('controllerchange',done)
+      if(workers.controller)done()
+    })
+    return workers.controller?.scriptURL===site+'sw.js'
   }catch{return false}
 }
 
-export function installUpdates({notify,autostart}){
-  sharePanel()
+export function installUpdates({notify,autostart,getPhoto}){
+  sharePanel(getPhoto)
   const current=document.querySelector('meta[name=njupt-version]').content
   const web=onSite(),toggle=el('autoUpdates'),check=el('checkUpdate'),action=el('saveGame')
   const status=el('updateMessage'),progress=el('updateProgress'),policy=el('updatePolicy')
@@ -144,6 +163,12 @@ export function installUpdates({notify,autostart}){
     check.querySelector('span').textContent=request?'检查中…':'检查更新'
     action.querySelector('span').textContent=ready?(web?'切换至新版':'另存新版'):available?'下载新版':'下载离线版'
     for(const id of ['openSettings','openSharing'])el(id).classList.toggle('hasUpdate',!!available)
+    if(available){
+      const text=ready?'新版已就绪':'有新版本'
+      el('openSettings').setAttribute('aria-label','漫游设置，'+text)
+      el('openSettings').title='漫游设置  O · '+text
+      el('openSharing').setAttribute('aria-label','分享与更新，'+text)
+    }
   }
   function message(text,kind=''){
     status.textContent=text
@@ -236,7 +261,9 @@ export function installUpdates({notify,autostart}){
       link.href=repo+'/releases/latest/download/NJUPT-Xianlin.html'
       link.rel='noreferrer noopener'
       link.target='_blank'
+      document.body.append(link)
       link.click()
+      link.remove()
     }else if(!ready)run('save')
     else if(web)location.replace(site+'?v='+available.version+location.hash)
     else saveReady()

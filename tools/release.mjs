@@ -27,7 +27,10 @@ try{
  await assertText('#here','南门')
  await shot('release-open')
  await p.mouse.click(640,360)
- await p.waitForFunction(()=>document.pointerLockElement===document.getElementById('scene'))
+ // Pointer lock can be granted a frame before the pointerlockchange event
+ // updates the HUD. Both the actual lock and its visible state are required.
+ await p.waitForFunction(()=>document.pointerLockElement===document.getElementById('scene')&&
+   document.getElementById('mouseLock').getAttribute('aria-pressed')==='true')
  await assertText('#mouseLock span','转向 · Esc 释放')
  await key('b')
  await visible('#speed')

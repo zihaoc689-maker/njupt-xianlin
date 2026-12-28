@@ -431,9 +431,13 @@ async function start(){
     output(prefs.quality,orbit.active?orbit.distance:0)
     if(orbit.active&&showHud)orbit.showLabels()
   }
-  function capture(){
+  function cleanFrame(){
     trail.mesh.visible=false
     output(prefs.quality,orbit.active?orbit.distance:0)
+    return canvas
+  }
+  function capture(){
+    cleanFrame()
     const where=orbit.active?'鸟瞰':label
     const name='南邮仙林·'+where+'·'+(weather.winter?'冬季·':'')+clocks[weather.mode]+'-'+Date.now()+'.png'
     canvas.toBlob(blob=>{
@@ -512,7 +516,7 @@ async function start(){
       rewind(){if(manual){t=0;tickHud=-1}},
       get t(){return t},get here(){return label},get indoor(){return indoor},get panel(){return modal}}
   }
-  installUpdates({notify,autostart:!__TEST__})
+  installUpdates({notify,autostart:!__TEST__,getPhoto:cleanFrame})
   document.documentElement.dataset.ready='true'
   last=performance.now()
   requestAnimationFrame(animate)

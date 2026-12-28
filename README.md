@@ -1,6 +1,6 @@
 # 南邮仙林漫游
 
-**[在线游玩](https://zihaoc689-maker.github.io/njupt-xianlin/)　·　[下载单文件离线版](https://github.com/zihaoc689-maker/njupt-xianlin/releases/latest/download/NJUPT-Xianlin.html)　·　[实机相册](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html)　·　[版本记录](https://github.com/zihaoc689-maker/njupt-xianlin/releases)**
+**[在线游玩](https://zihaoc689-maker.github.io/njupt-xianlin/)　·　[下载单文件离线版](https://github.com/zihaoc689-maker/njupt-xianlin/releases/latest/download/NJUPT-Xianlin.html)　·　[下载游戏和邀请卡 ZIP](https://github.com/zihaoc689-maker/njupt-xianlin/releases/latest/download/NJUPT-Xianlin.zip)　·　[实机相册](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html)　·　[版本记录](https://github.com/zihaoc689-maker/njupt-xianlin/releases)**
 
 从南京邮电大学仙林校区南门出发，扮演一名学生，自由步行、骑车、拍照和收集印章。这是非官方 3D 校园漫游游戏，地图仅供游戏内探索。
 
@@ -13,6 +13,12 @@
 ## 分享与更新
 
 按 `O` 打开「漫游设置」，点「分享与更新」，选择 **南门出发、梅兰夜行或鼎山骑行** 并复制链接。朋友使用浏览器就能进入相应场景。链接不含本机路径、印章或个人设置。
+
+也可以点「生成邀请卡」，用眼前的游戏画面制作带二维码的图片。预览中可以保存图片，支持系统分享的设备还可直接发送。二维码对应选定的起点，截图不含地图、菜单和操作按钮。
+
+| [南门出发](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/south.jpg) | [梅兰夜行](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/meilan.jpg) | [鼎山骑行](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/dingshan.jpg) |
+| --- | --- | --- |
+| [![南门邀请卡](./docs/invite/south.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/south.jpg) | [![梅兰夜行邀请卡](./docs/invite/meilan.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/meilan.jpg) | [![鼎山骑行邀请卡](./docs/invite/dingshan.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/dingshan.jpg) |
 
 - **网页版** 会在后台下载新版。看到设置按钮上的提示点后，进入「分享与更新」点「切换至新版」。页面重新载入，同一浏览器下的设置和印章会保留。
 - **离线版** 联网时发现新版会请求浏览器下载新的 HTML。打开下载目录中的新文件即可游玩。浏览器可能询问保存位置或阻止自动下载，这时可手动点「另存新版」。原文件始终保留。浏览器可能按不同的本地文件路径分开存储印章和设置。
@@ -183,7 +189,9 @@ git push --atomic origin main $tag
 
 构建会把版本号嵌入 `index.html`，并生成匹配的 `version.json`。请在全部检查通过后将两者一起推送。主分支发布到 GitHub Pages 后，早期版本的玩家就能检测到更新。已发布的版本号和标签请勿重复使用。
 
-在 [GitHub Releases](https://github.com/zihaoc689-maker/njupt-xianlin/releases) 选择刚推送的标签，新建正式版。将该标签下的 `index.html` 原样复制成 `NJUPT-Xianlin.html` 后上传为附件，设为最新版本。「下载离线版」始终指向这个文件名。用 `Get-FileHash .\NJUPT-Xianlin.html -Algorithm SHA256` 核对它与 `version.json` 的校验值一致。
+在同一提交上运行 `pwsh -NoProfile -File tools/portable.ps1`。脚本会核对校验值，在 `dist` 中生成单文件游戏 `NJUPT-Xianlin.html` 和带三张邀请卡及玩法说明的 `NJUPT-Xianlin.zip`。在 [GitHub Releases](https://github.com/zihaoc689-maker/njupt-xianlin/releases) 选择刚推送的标签，新建正式版，上传这两个文件及根目录的 `version.json` 并设为最新版本。下载链接依赖这些固定文件名。
 
 - `npm.cmd run test:updates` 使用本地网页和模拟版本检查分享地址、开关、断网切换、损坏文件、备用下载和版本比较。
+- `npm.cmd run test:cards` 在断网环境中拍摄三张卡片，检查手机排版、导出和二维码在不同尺寸下的可读性。`npm.cmd run cards` 会用实际游戏重新生成上述三张图片。
+- 发布后运行 `npm.cmd run test:live` 验证公开游玩入口、离线更新和 GitHub Release 下载。这个测试会访问已部署的网站，需保持联网。
 - `node tools/web-films.mjs` 会把三段本地高清实机录像转码到 `docs/web/`。相册默认使用这些副本。在有原版录像的电脑上，用 `docs/walk.html?hd` 可以播放本地高清版。仓库不含用户提供的原始照片与视频合集。

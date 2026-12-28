@@ -1,6 +1,7 @@
 import {build,transform} from 'esbuild'
 import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
+import {codes} from './share-codes.mjs'
 import {validVersion} from '../src/updates.js'
 const {version}=JSON.parse(await readFile('package.json','utf8'))
 if(!validVersion(version))throw Error('Expected a stable major.minor.patch version')
@@ -10,7 +11,7 @@ const target=testing?'.test/game.html':'index.html'
 const code=await build({
   entryPoints:['src/main.js'],bundle:true,write:false,minify:!testing,
   target:'es2022',loader:{'.webp':'dataurl','.glsl':'text'},
-  define:{__TEST__:JSON.stringify(testing)},legalComments:'none',charset:'utf8'
+  define:{__TEST__:JSON.stringify(testing),__SHARE_CODES__:JSON.stringify(codes)},legalComments:'none',charset:'utf8'
 })
 const css=await transform(await readFile('src/style.css','utf8'),{loader:'css',minify:!testing,charset:'utf8'})
 const crest=(await readFile('assets/njupt.png')).toString('base64')

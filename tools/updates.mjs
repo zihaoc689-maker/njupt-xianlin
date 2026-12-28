@@ -5,6 +5,7 @@ import {createServer} from 'node:http'
 import {createHash} from 'node:crypto'
 import {build} from 'esbuild'
 import {chromium} from 'playwright-core'
+import {codes} from './share-codes.mjs'
 import {site,repo,newer,validVersion,parseManifest} from '../src/updates.js'
 
 const hash=data=>createHash('sha256').update(data).digest('hex')
@@ -28,10 +29,10 @@ const [template,css,crest,worker]=await Promise.all(['src/template.html','src/st
 const script=(await build({stdin:{contents:[
   "import {installUpdates} from './src/updates.js'",
   "import {decorate} from './src/icons.js'",
-  "decorate();installUpdates({notify:()=>{},autostart:true})",
+  "decorate();installUpdates({notify:()=>{},autostart:true,getPhoto:()=>document.querySelector('#scene')})",
   "for(const s of ['#cover','#sharing'])document.querySelector(s).hidden=false",
   "document.querySelector('#boot').hidden=true"
-].join('\n'),resolveDir:process.cwd()},bundle:true,write:false,charset:'utf8'})).outputFiles[0].text
+].join('\n'),resolveDir:process.cwd()},bundle:true,write:false,charset:'utf8',define:{__SHARE_CODES__:JSON.stringify(codes)}})).outputFiles[0].text
 const make=(v,base=site)=>template.replace('/*STYLE*/',()=>css).replace('/*GAME*/',()=>script)
   .replace('/*VERSION*/',v).replace('/*CREST*/',crest).replaceAll(site,base)
 const old='.test/update-v0.html'
@@ -131,8 +132,7 @@ try{
     assert.equal(downloads.length,1)
   }
   await reset('pending')
-  await click('autoUpdates')
-  await page.waitForRequest('**/version.json?*',{timeout:300}).catch(()=>{})
+  await Promise.all([page.waitForRequest('**/version.json?*'),click('autoUpdates')])
   assert.equal(await page.locator('#checkUpdate').isDisabled(),true)
   await click('autoUpdates')
   await status('已停止')
