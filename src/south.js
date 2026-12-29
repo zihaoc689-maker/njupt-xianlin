@@ -1,3 +1,4 @@
+import {qiushiInside} from './teaching-qiushi.js'
 import {collegeFront,historyFront} from './gateway-facades.js'
 import {gatewayDing} from './gateway-ding.js'
 import {gatePlanting,qiushi} from './gatecourt.js'
@@ -49,12 +50,8 @@ export function buildSouth(ctx){
   }
   // 求是楼 and the steel/concrete colonnade extending across Dingxin Avenue.
   const west=frame(-53.85,-54.4)
-  hall(ctx,west,53.6,47.8,5,'teach',{bay:4.74,skip:[0,1],floor:4.54,color:0xe2e3e1,material:M.smallTile})
+  qiushiInside(ctx,west)
   const south=west.sub(0,23.9)
-  b.cub(west,0,23.48,0,59,1.03,53.8,0xe3e5e3,M.panel)
-  b.cub(west,0,24.04,0,59.5,.14,54.25,grey)
-  b.cub(west,-4,24.84,0,28,2.3,19,0xcccac3,M.clad)
-  b.cub(west,-4,26.2,0,28.8,.42,20,trim)
   entry(ctx,south.sub(-2.58,.083),7.387,'求是楼',3.82)
   for(const s of [-1,1]){
     b.cub(south,s*25.19,11.63,.35,2.54,23.32,1.14,0xe7e8e5,M.smallTile)
@@ -71,7 +68,9 @@ export function buildSouth(ctx){
   for(let x of [-19,-9,0,9,19]){
     b.cub(span,x,15.94,0,1.42,.135,1.42,iron)
     b.cub(span,x,15.86,0,1.24,.06,1.24,0xffecc5,M.light)
-    site.lights.push({x:x+.25,z:-52.5,y:15.79,r:17})
+    // At 15.8 m above the portico these lamps cast wide, overlapping
+    // pools. Keep the steel columns outside the bright vestibule wash.
+    site.lights.push({x:x+.25,z:-52.5,y:15.79,r:17,strength:Math.abs(x)>10?.187:.246})
   }
   for(let x of [-22.93,-13.877,13.377,22.678])b.cub(span,x,15.806,0,1.577,.43,15.814,0xbfc1c0,M.panel)
   lettering(ctx,span.sub(0,6.74))

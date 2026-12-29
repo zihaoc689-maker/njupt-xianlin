@@ -1,3 +1,4 @@
+import {lectureDoors,studies} from '../src/teaching-plan.js'
 import {sportTour} from './stands.mjs'
 import {launch} from './browser.mjs'
 import assert from 'node:assert/strict'
@@ -5,10 +6,15 @@ import assert from 'node:assert/strict'
 const {page:p,browser,shot,errors,requests}=await launch({w:1184,h:666})
 try{
  await p.evaluate(()=>{testGame.manual();document.getElementById('notice').style.opacity=0})
- for(const [start,end,time] of [['teach3','class',6.2],['library','reading',13.6],['south1','dining1',5.09],['south2','dining',7.16],['south3','dining3',5.17],['theatre','audience',8.06]]){
-   const result=await p.evaluate(([start,end,time])=>{
+ for(const [start,end,time] of [['gym3','class',.774],['lobby2','study2',.817],['lobby3','study3',.817],['lobby4','study4',.817],['library','reading',13.6],['south1','dining1',5.09],['south2','dining',7.16],['south3','dining3',5.17],['theatre','audience',8.06]]){
+   const result=await p.evaluate(([start,end,time,entry])=>{
      const g=testGame,q=g.player,s=g.world.site
      g.travel(g.get(start))
+     const classroom=end==='class'||end.startsWith('study')
+     if(classroom){
+       q.spawn(...entry,g.get(end).yaw)
+       if(s.roomAt(q.pos.x,q.pos.z)?.place?.id===end)throw Error('Approach already inside '+end)
+     }
      const keys=(...codes)=>g.control.active=new Set(codes)
      const run=sec=>{for(let i=0;i<sec*60;i++)g.step(1/60,false)}
      keys('KeyW','ShiftLeft')
@@ -40,10 +46,12 @@ try{
        }
      }
      g.travel(g.get(end))
+     if(end==='class')q.spawn(entry[0],entry[1]-3.251,0)
      q.yaw+=Math.PI
-     keys('KeyW','ShiftLeft');run(time+1);keys();run(.26)
-     return {arrive,seated:reachable,outside:!g.indoor,exit:q.pos.toArray()}
-   },[start,end,time])
+     keys('KeyW','ShiftLeft');run(classroom?time:time+1);keys();run(.26)
+     const leaving=classroom?g.indoor&&s.roomAt(q.pos.x,q.pos.z)?.place.id!==end:!g.indoor
+     return {arrive,seated:reachable,outside:leaving,exit:q.pos.toArray()}
+   },[start,end,time,end==='class'?lectureDoors.g(lectureDoors.doors[1],1.654):studies.find(p=>p.id===end)?.entry])
    console.log(start,JSON.stringify(result))
    assert.ok(result.arrive.inside&&result.arrive.name===result.arrive.target)
    assert.ok(result.seated)

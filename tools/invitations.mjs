@@ -20,7 +20,12 @@ try{
     ['ride/third','third-south','third'],
     ['walk/east','east-gate','east'],
     ['walk/grove','cs-span','grove'],
-    ['walk/track','track-shelter','track']
+    ['walk/track','track-shelter','track'],
+    ['walk/teach1','t1-crest','teach1'],
+    ['walk/teach2','t2-tower','teach2'],
+    ['walk/teach3','t3-awards','teach3'],
+    ['walk/teach4','t4-ai','teach4'],
+    ['walk/link','link-pillars','link']
   ]){
     if(exportCards&&process.argv.length>3&&!process.argv.slice(3).includes(name))continue
     if(visit){

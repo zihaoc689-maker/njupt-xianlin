@@ -3,6 +3,7 @@ import {M} from './mesh.js'
 import {castLetter} from './lettering.js'
 import {kai} from './architecture.js'
 import {point,alloy,curtain,whiteTile,stoneSteps} from './route-facade.js'
+import {glassBank,passageGlass} from './teaching-kit.js'
 import {rails} from './teaching-wing.js'
 
 const tint=0xe4e5e2,stainless=0xb6bfc2,slate=0x636970,ink=0x20334b,cap=5.381
@@ -23,7 +24,7 @@ function entranceLabel(b,g){
 
 export function collegeFront(ctx,f){
   const {b,site}=ctx
-  b.cub(f,0,11.417,.149,47.683,22.913,.346,tint,M.smallTile)
+  b.cub(f,0,13.252,.149,47.683,19.243,.346,tint,M.smallTile)
   for(let s of [-1,1]){
     const g=f.sub(s*18.497,1.214)
     b.cub(g,0,11.426,-.296,10.628,23.215,2.417,tint,M.smallTile)
@@ -39,16 +40,16 @@ export function collegeFront(ctx,f){
   b.cub(f,0,3.63,1.402,26.623,.056,2.169,0xb3b2ac,M.soffit)
   for(let j=-1;j<=1;j++){
     const g=f.sub(j*6.474,.426)
-    curtain(b,g,0,.234,0,5.877,3.346,4,[.298,2.641],0x555e60,stainless,.081)
-    b.cub(g,0,1.215,.097,5.901,.112,.033,0xb5c863,M.paint)
+    if(j)glassBank(ctx,g,6.391,.235,3.609,0xb8d450,0,false)
+    else passageGlass(ctx,g,6.391,.235,3.609,0xb8d450,2.817,'Qiushi entrance',-1)
     for(let s of [-1,1]){
-      b.cub(g,s*.221,1.291,.165,.043,.801,.066,stainless,M.metal)
       if(j<1&&s>0)continue
       b.cub(g,s*3.227,1.934,.843,.694,3.59,.934,tint,M.smallTile)
       b.cub(g,s*3.227,.314,.85,.739,.161,.978,slate,M.granite)
       site.block(...g(s*3.227,.843),.715,.966,g.a,'column',3.702)
     }
   }
+  for(const s of [-1,1])glassBank(ctx,f.sub(s*11.365,.426),3.195,.235,3.609,0xb8d450,0,false)
   const landing=f.sub(0,1.47)
   b.cub(landing,0,.062,0,25.777,.345,2.377,0xb7b8b1,M.granite)
   site.platform(...landing(),25.777,2.377,f.a,.235)

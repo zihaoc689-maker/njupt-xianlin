@@ -6,13 +6,15 @@
 
 [![南门骑行实机画面，点击开始游玩](./docs/ride.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/)
 
+[教一夜游](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach1)　·　[教二夜游](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach2)　·　[教三夜游](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach3)　·　[教四夜游](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach4)　·　[连廊夜行](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/link)　·　[教学区实机相册](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#teaching)
+
 [南操漫步](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/track)　·　[林间漫步](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/grove)　·　[东门漫步](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/east)　·　[环骑南三](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/third)　·　[梅兰夜行](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/meilan)　·　[鼎山骑行](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/dingshan)　·　[东侧步道](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/dingxin)　·　[时光长廊](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/wisteria)　·　[鼎山东路](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/east)　·　[60 秒外景实录](https://zihaoc689-maker.github.io/njupt-xianlin/docs/web/dingxin-tour.mp4)　·　[游戏地图](./docs/map.jpg)
 
 使用支持 WebGL 2 的 Chrome 或 Edge，开启图形加速。下载版只需双击 **NJUPT-Xianlin.html**，也可以打开源码包内的 **index.html**。模型、纹理与游戏代码均已内嵌，断网也可以玩。
 
 ## 分享与更新
 
-按 `O` 打开「漫游设置」，点「分享与更新」，选择 **南门出发、梅兰夜行、鼎山骑行、环骑南三、东门漫步、林间漫步或南操漫步** 并复制链接。朋友使用浏览器就能进入相应场景。链接不含本机路径、印章或个人设置。
+按 `O` 打开「漫游设置」，点「分享与更新」，从 12 个出发选项中选择路线并复制链接。朋友使用浏览器就能进入相应场景。链接不含本机路径、印章或个人设置。
 
 也可以点「生成邀请卡」，用眼前的游戏画面制作带二维码的图片。预览中可以保存图片，支持系统分享的设备还可直接发送。二维码对应选定的起点，截图不含地图、菜单和操作按钮。
 
@@ -20,9 +22,31 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | [![南门邀请卡](./docs/invite/south.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/south.jpg) | [![梅兰夜行邀请卡](./docs/invite/meilan.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/meilan.jpg) | [![鼎山骑行邀请卡](./docs/invite/dingshan.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/dingshan.jpg) | [![环骑南三邀请卡](./docs/invite/third.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/third.jpg) | [![东门漫步邀请卡](./docs/invite/east.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/east.jpg) | [![林间漫步邀请卡](./docs/invite/grove.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/grove.jpg) | [![南操漫步邀请卡](./docs/invite/track.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/docs/invite/track.jpg) |
 
+教学区邀请卡包括[教一](./docs/invite/teach1.jpg)、[教二](./docs/invite/teach2.jpg)、[教三](./docs/invite/teach3.jpg)、[教四](./docs/invite/teach4.jpg)、[教二教三连廊](./docs/invite/link.jpg)。扫码后自动从对应路线起点出发。
+
 - **网页版** 会在后台下载新版。看到设置按钮上的提示点后，进入「分享与更新」点「切换至新版」。页面重新载入，同一浏览器下的设置和印章会保留。
 - **离线版** 联网时发现新版会请求浏览器下载新的 HTML。打开下载目录中的新文件即可游玩。浏览器可能询问保存位置或阻止自动下载，这时可手动点「另存新版」。原文件始终保留。浏览器可能按不同的本地文件路径分开存储印章和设置。
 - 默认在启动后、恢复网络时和游玩期间每隔约 6 小时检查。关闭「自动检查并下载更新」后，仍可点「检查更新」并自行选择是否下载。游戏不会上传存档或实拍素材。版本检查仅访问本项目的 GitHub Pages 和备用 GitHub 原始文件地址，下载后核对版本、文件大小和 SHA-256。
+
+## 教学楼夜游 · v1.2.7
+
+按 `M` 搜「教一」「教二」「教三」「教四」或「教二教三连廊」，选中地点后点夜游按钮。四栋楼都从正门进，向右转，沿北廊走到西厅，从南廊返回正门。想自己探索时，按 `WASD` 接管，进自习室后靠近座位按 `E` 坐下。按 `G` 暂停或继续自动走，按住 `Alt` 可以回头看。放大教学区地图能看到一层平面和路线方向。
+
+| 自动步行 | 沿途 | 游戏时长 |
+| --- | --- | --- |
+| [教一 · 求是楼](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach1) | 旗厅右转，沿竹林北廊走到西厅，经过南廊的红框地图回到校徽前 | 约 72 秒 |
+| [教二 · 知行楼](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach2) | 方钟与黑屏、棕榈、2-111、电梯、西厅展板、露台和自习室 | 约 174 秒 |
+| [教三 · 博雅楼](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach3) | 东院红带、北侧露台、西院、南廊奖牌墙、健身厅和阶梯教室 | 约 167 秒 |
+| [教四](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach4) | 学院墙标、亮灯的健身厅、黄色转角、西院景石、南侧露台和自习室 | 约 169 秒 |
+| [教二教三连廊](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/link) | 从车棚沿车道向西，依次经过东连廊的 2-100、教三南侧台阶和西连廊 | 约 129 秒 |
+
+**[走到 2-100 门口](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/link-100)**　从东连廊朝教二走，左手边有两组带蓝色腰线的玻璃门，靠近任一组就能进入大型自习教室。按 `M` 搜「2-100」也可以直接前往。座位逐排升高，沿过道走到空位旁按 `E` 坐下，再按一次起身。
+
+[教一南廊的面试通知](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/t1-hatch)　·　[教二西厅的画架](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/t2-easel)　·　[教三南廊的蓝帘教室](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/t3-class)　·　[教四水池对面的蓝门](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/t4-wash)
+
+[![教一旗厅里的校徽和旗帜，点击从旗厅出发](./docs/photos/t1-crest.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/t1-crest)
+
+[实机夜游选段 · 8 分 35 秒](https://zihaoc689-maker.github.io/njupt-xianlin/docs/web/teaching-night.mp4)　·　[193 个实机机位](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#teaching)　·　[按参考片段找位置](./docs/video-notes.md#教学楼一层与连廊)
 
 ## 沿着实拍路线出发
 
@@ -63,7 +87,7 @@
 
 ![南一食堂入口的黄色灯箱、门楣和地面校徽投影](./docs/photos/crest-lit.jpg)
 
-[实机相册](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#evening-start)包含 405 个可进入游戏的机位。「视频沿线」按 49 段素材分组，共 337 景，其中梅兰冬夜有 96 景。点「实机视频」可按提示跳到录像对应时间。选「到这里漫游」能从图中位置自由行走。俯视照片会落在附近安全地面，游戏使用正常的游玩视野。详见[按视频查找场景](./docs/video-notes.md)。
+[实机相册](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#evening-start)包含 598 个可进入游戏的机位。「视频沿线」按 54 段素材分组，共 530 景，其中梅兰冬夜有 96 景。点「实机视频」可按提示跳到录像对应时间。选「到这里漫游」能从图中位置自由行走。俯视照片会落在附近安全地面，游戏使用正常的游玩视野。详见[按视频查找场景](./docs/video-notes.md)。
 
 ![鼎新大道东侧，时光长廊的白色弧架与垂落的紫藤](./docs/photos/wisteria.jpg)
 
@@ -84,7 +108,7 @@
 
 按 `M` 搜索「鼎山东路」，点「直接前往」。按 `B` 骑车，沿路向北，左手是栗子山，右手是梅兰西街。回头往南可以去中博湖。按 `V` 切到第一人称，能近看路牌、路缘石、盲道和雨水箅。
 
-「前后对照」另有 46 个机位，可拖动分界线查看地形修复、步道、花架和其他区域的变化。「实机图集」收录 22 个机位。合计 366 个机位能对照各自更新前的旧版游戏画面。带有资料链接的机位可从页脚查看对应学校照片、地图和资料，访问外部网页时需要联网。保留 `docs` 目录可在本地离线浏览图集、对照和视频。
+「前后对照」另有 46 个机位，可拖动分界线查看地形修复、步道、花架和其他区域的变化。「实机图集」收录 22 个机位。合计 379 个机位能对照各自更新前的旧版游戏画面。带有资料链接的机位可从页脚查看对应学校照片、地图和资料，访问外部网页时需要联网。保留 `docs` 目录可在本地离线浏览图集、对照和视频。
 
 旧版有 15 段道路和 6 处铺装被地形覆盖，其中鼎山东路的山坡最高穿出约 3.125 米。新版按含人行道的完整宽度修整路基，登山步道则沿坡面铺设。复查校内道路、外围道路、校门连接和广场铺装共 706 项，未发现地形穿出。详见[道路排查记录](./docs/roads.md)。
 
@@ -117,7 +141,7 @@
 | `C` / `P` / `H` | 拍照取景 / 导出照片 / 隐藏或显示界面 |
 | `O` / `?` | 设置学生形象、转向灵敏度、画质、季节、行人和提示 / 查看操作说明 |
 
-- **地图**有 177 个命名地点，其中 171 个在室外。搜「教3」「梅苑」「55」「K2」「交通车站」「南区网球场」「手球场」或「观众席」都能找到对应地点。点地图上的空地也可以自选目的地。选「直接前往」会在附近可通行的位置步行落地。
+- **地图**有 191 个命名地点，其中 172 个在室外，19 个在室内。搜「教3」「梅苑」「55」「K2」「交通车站」「南区网球场」「手球场」或「观众席」都能找到对应地点。点地图上的空地也可以自选目的地。选「直接前往」会在附近可通行的位置步行落地。
 - **鼠标转向**在捕获指针后优先使用原始位移，不支持时自动改用普通指针锁定。游戏会过滤突然出现的大幅异常位移，保留连续转动。若手感与系统光标不同，可按 `O` 调整转向灵敏度。
 - **鸟瞰**用 `WASD` 平移、滚轮缩放、拖动画面转动，点击地名可定位到入口。点右上方指北针使北方朝上。按 `X` 返回原位置，按 `Enter` 在新地点落地。使用鼠标时，只有独立鸟瞰模式需要拖动旋转。
 - **触屏**用左侧摇杆移动，在右侧滑动转向。自行车按钮上下车，跑步按钮切换加速，骑车时按住「刹车」。点击小地图查找地点，双指缩放。触屏操作已在 Chrome 模拟设备上测试。
@@ -132,7 +156,7 @@
 | --- | --- |
 | 南门 → 求是楼与圆楼 → 中博湖 | 鼎新石、旗杆、门廊、甘霖榭、环湖步道、三好亭和喷泉 |
 | 鼎新大道东侧步道 → 时光长廊 → 鼎山南路 | 湖岸、法桐、山脚石阶、紫藤下的座椅、彩色球墩和教学楼立面 |
-| 教一至教五 → 大草坪 → 图书馆 | 教学楼庭院、教三教室、许愿树、WE LOVE NJUPT、I ♥ NJUPT、七彩台阶、阅览室 |
+| 教一至教五 → 大草坪 → 图书馆 | 教学楼一层、教二教三连廊、2-100 大型自习教室、教三阶梯教室、许愿树、WE LOVE NJUPT、I ♥ NJUPT、七彩台阶、阅览室 |
 | 南一食堂 → 鼎山东路 → 梅兰西街 → 南二食堂 | 林荫骑行、樱花坡、店铺橱窗、食堂窗口、停车架和宿舍楼号 |
 | 青春广场 → 鼎山 → 战邮广场 | 青铜鼎、山顶亭的斗拱、纪念柱、露天看台和战邮广场花架 |
 | 西区学科楼群 → 花田 → 北区 | 材料学科楼、向日葵、交通车站、体育馆、运动场和可就座的看台 |
@@ -148,7 +172,7 @@
 
 游戏中南区由北向南依次布置了 5 片网球场、5 片排球场和 14 片篮球场，北区两座看台按通行空间布置了 2,688 把座椅。场地数量、看台背面的格栅门、跳远区和绿化的具体位置均为近似还原。
 
-原有六处室内场景维持原样，包括图书馆阅览室、教三教室、南一食堂、南二食堂、南三食堂和安恒青春剧场。室内布局和陈设为示意，其他建筑以外观、连廊、庭院和周边通道为主。
+教一到教四开放一层，楼梯和电梯为布景。四栋楼的路线和夜间照明参考录像。尺寸、部分门牌、旗序以及 2-100 的座位数量和内部布局为估算。教二北廊和教三南廊教室的黑板位置根据座位朝向推测。教三和教四自习室深处的陈设参考教二。教三阶梯教室可从健身厅旁进入。另可进入图书馆阅览室、南一至南三食堂和安恒青春剧场。
 
 本游戏为非官方作品。路网参考校方地图，外景综合了所提供的视频、照片与不同时间的公开资料。建筑和地形没有经过测绘。K1 至 K6 为游戏内楼号。第四食堂等部分外立面依据公开方案和可见轮廓推断。保留南门大巴、梅苑蓝色货运三轮车等识别度高的车辆。普通车辆、人流和行进时机按游戏需要布置。文苑路、东门外的市政道路有行驶车辆，校内停放的车辆为静态陈设。请勿将游戏用于现实导航或判断实际运营情况。
 
@@ -197,6 +221,7 @@ npm.cmd test
 - `src/input.js`、`src/mouse.js`、`src/player.js`、`src/student.js` 和 `src/bicycle.js` 负责输入、移动、人物及骑行姿态。`src/navigation.js` 基于通行检测生成路线，`src/map.js` 在同一坐标系里绘制地图。
 - `src/prepare-draws.js` 分批预载模型并复用游戏内的显卡缓冲。`src/instance-draw.js` 与 `src/tile-ranges.js` 分别筛选主视野和太阳阴影中的模型与三角形。`src/mirror-region.js` 计算中博湖和南门水池在屏幕上的范围，控制倒影绘制。`node tools/draw-culling.mjs` 可独立检查阴影范围切换、近岸视角和水面边缘。
 - `node tools/check.mjs --cpu` 可单独复查地标、步行、骑行和落点。完整测试还会打开测试版及最终 HTML，验证首次单击捕获指针、连续多圈转向、Alt 自由观察、骑行、触屏、室内交互、导出照片、保存印章和断网运行，并单独验证版本更新。
+- `src/teaching-plan.js` 定义各楼局部坐标，`src/teaching-walk.js` 和 `src/teaching-views.js` 记录五条路线和机位。运行 `node tools/build.mjs --test` 后，用 `node tools/teaching-walk.mjs` 检查地图、镜面、室内座位、手动接管和触屏。用 `node tools/teaching-clearance.mjs` 检查沿途门框、座椅和固定摆件是否挡住身体两侧或相机。用 `node tools/teaching-lighting.mjs` 逐一检查三档画质下的夜间定点亮度。用 `node tools/teaching-film.mjs` 从游戏录制夜游选段，再用 `node tools/web-films.mjs teaching-night` 压制相册视频。
 - `node tools/track-walk.mjs` 验证南操漫步入口、暂停、环顾和接管。`npm.cmd test` 还会在四种更新频率下检查东门、各片球场和微型消防站等 9 个地点间的步行和骑行路线。
 - `node tools/grove-walk.mjs` 验证林间漫步的桌面及手机入口、暂停、环顾和中途接管。`npm.cmd test` 还会双向走、骑林间小路及花架的两条通道，验证文科楼室外楼梯和夜间窗灯。
 - `node tools/east-walk.mjs` 在测试版中验证东门路线、暂停、环顾、接管和手机端启动。全量测试还会双向通过四条闸道，检查取餐柜两侧、邮局和快递区的通行空间。
@@ -227,9 +252,9 @@ git push --atomic origin main $tag
 
 构建会把版本号嵌入 `index.html`，并生成匹配的 `version.json`。请在全部检查通过后将两者一起推送。主分支发布到 GitHub Pages 后，早期版本的玩家就能检测到更新。已发布的版本号和标签请勿重复使用。
 
-在同一提交上运行 `pwsh -NoProfile -File tools/portable.ps1`。脚本会核对校验值，在 `dist` 中生成单文件游戏 `NJUPT-Xianlin.html` 和带七张邀请卡及玩法说明的 `NJUPT-Xianlin.zip`。在 [GitHub Releases](https://github.com/zihaoc689-maker/njupt-xianlin/releases) 选择刚推送的标签，新建正式版，上传这两个文件及根目录的 `version.json` 并设为最新版本。下载链接依赖这些固定文件名。
+在同一提交上运行 `pwsh -NoProfile -File tools/portable.ps1`。脚本会核对校验值，在 `dist` 中生成单文件游戏 `NJUPT-Xianlin.html` 和带十二张邀请卡及玩法说明的 `NJUPT-Xianlin.zip`。在 [GitHub Releases](https://github.com/zihaoc689-maker/njupt-xianlin/releases) 选择刚推送的标签，新建正式版，上传这两个文件及根目录的 `version.json` 并设为最新版本。下载链接依赖这些固定文件名。
 
 - `npm.cmd run test:updates` 使用本地网页和模拟版本检查分享地址、开关、断网切换、损坏文件、备用下载和版本比较。
-- `npm.cmd run test:cards` 在断网环境中拍摄七张卡片，检查手机排版、导出和二维码在不同尺寸下的可读性。`npm.cmd run cards` 会用实际游戏重新生成上述七张图片。
+- `npm.cmd run test:cards` 在断网环境中拍摄十二张卡片，检查手机排版、导出和二维码在不同尺寸下的可读性。`npm.cmd run cards` 会用实际游戏重新生成上述十二张图片。
 - 发布后运行 `npm.cmd run test:live` 验证公开游玩入口、离线更新和 GitHub Release 下载。这个测试会访问已部署的网站，需保持联网。
 - `node tools/web-films.mjs` 会把七段本地高清实机录像转码到 `docs/web/`。相册默认使用这些副本。在有原版录像的电脑上，用 `docs/walk.html?hd` 可以播放本地高清版。仓库不含用户提供的原始照片与视频合集。

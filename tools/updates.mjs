@@ -73,7 +73,7 @@ try{
   })
   await page.goto(pathToFileURL(old).href)
   assert.equal(await page.locator('#githubLink').getAttribute('href'),repo)
-  for(const hash of ['walk/meilan','ride/dingshan','ride/third','walk/east','walk/grove','walk/track','']){
+  for(const hash of ['walk/meilan','ride/dingshan','ride/third','walk/east','walk/grove','walk/track','walk/teach1','walk/teach2','walk/teach3','walk/teach4','walk/link','']){
     await page.locator('[data-start="'+hash+'"]').click()
     assert.equal(await page.locator('#shareURL').inputValue(),site+(hash?'#'+hash:''))
     assert.equal(await page.locator('[data-start][aria-pressed=true]').count(),1)
@@ -99,7 +99,7 @@ try{
       }
       return [...lines.values()]
     })
-    assert.deepEqual(rows,[4,3],'Sharing choices at '+width)
+    assert.deepEqual(rows,[4,4,4],'Sharing choices at '+width)
     await page.locator('[data-start="walk/track"]').click()
     assert.equal(await page.locator('#shareURL').inputValue(),site+'#walk/track')
     await page.screenshot({path:'.test/sharing-'+width+'.png'})

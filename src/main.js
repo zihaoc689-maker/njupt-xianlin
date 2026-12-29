@@ -3,6 +3,7 @@ import {shadowProjector} from './projector.js'
 import {Player} from './player.js'
 import {Controls} from './input.js'
 import {marketTrip} from './meilan-walk.js'
+import {schoolTrip} from './teaching-walk.js'
 import {trackTrip} from './track-walk.js'
 import {groveTrip} from './grove-walk.js'
 import {eastTrip} from './east-walk.js'
@@ -249,12 +250,13 @@ async function start(){
   function recordedTrip(trip,startup=false){
     const track=trip==='trackWalk',grove=trip==='groveWalk',third=trip==='thirdRide',east=trip==='eastWalk',cycling=third||trip==='dayRide'
     if(orbit.active)endOrbit()
-    const goal=track?trackTrip(get('fire-station')):grove?groveTrip(get('computer-south')):east?eastTrip(get('post')):third?thirdTrip(get('south3')):cycling?dingshanTrip(site,get('square')):marketTrip(site,get('south1'))
+    const school=/^school-(teach[1-4]|link)$/.exec(trip)?.[1]
+    const goal=school?schoolTrip(school,get):track?trackTrip(get('fire-station')):grove?groveTrip(get('computer-south')):east?eastTrip(get('post')):third?thirdTrip(get('south3')):cycling?dingshanTrip(site,get('square')):marketTrip(site,get('south1'))
     nav.cancel()
     player.spawn(...goal.route[0],goal.initialYaw,goal.initialPitch)
     player.first=true
     if(cycling)player.toggleBike()
-    weather.mode=trip==='nightWalk'?2:0
+    weather.mode=school||trip==='nightWalk'?2:0
     weather.winter=true
     if(trip==='nightWalk')world.life.startWalk(t)
     control.lastLook=-1e6
@@ -265,9 +267,9 @@ async function start(){
     player.pose(t,1)
     if(!startup)map.mini(t,true)
     refresh()
-    const tour=track?'南操漫步':grove?'林间漫步':east?'东门漫步':third?'环骑南三':cycling?'鼎山骑行':'梅兰夜行'
+    const tour=school?goal.label:track?'南操漫步':grove?'林间漫步':east?'东门漫步':third?'环骑南三':cycling?'鼎山骑行':'梅兰夜行'
     notify(tour+(touch?' · 推动摇杆接管':' · G 暂停或继续，WASD 接管'))
-    return track?'东门':grove?'学生事务服务中心':east?'东门':third?'南三食堂':cycling?'南门':'梅兰一条街'
+    return school?goal.label:track?'东门':grove?'学生事务服务中心':east?'东门':third?'南三食堂':cycling?'南门':'梅兰一条街'
   }
   function startGuide(){
     const p=map.focus
@@ -315,7 +317,7 @@ async function start(){
     if(cmd==='home'){travel(points[0]);return}
     if(cmd==='direct'||(cmd==='enter'&&modal==='atlas')){travel(map.focus);return}
     if(cmd==='route'){startGuide();return}
-    if(cmd==='nightWalk'||cmd==='dayRide'||cmd==='thirdRide'||cmd==='eastWalk'||cmd==='groveWalk'||cmd==='trackWalk'){recordedTrip(cmd);return}
+    if(/^school-(teach[1-4]|link)$/.test(cmd)||cmd==='nightWalk'||cmd==='dayRide'||cmd==='thirdRide'||cmd==='eastWalk'||cmd==='groveWalk'||cmd==='trackWalk'){recordedTrip(cmd);return}
     if(cmd==='near'){map.near();return}
     if(cmd==='fit'){map.fitAll();return}
     if(cmd==='plus'||cmd==='minus'){map.scaleBy(cmd==='plus'?1.46:1/1.46);return}
@@ -392,9 +394,9 @@ async function start(){
     const here=nearest(outdoor,p.x,p.z)
     const room=site.roomAt(p.x,p.z)?.place
     indoor=!!room
-    local=room||here||null
+    local=room?(get(room.id)||room):here||null
     const street=site.roadAt(p.x,p.z,1.46)
-    label=exteriorLabel(site,p.x,p.y,p.z,local,street)||(p.y>10?'鼎山':p.z< -1115?'北区':p.x< -170&&p.z< -650?'学科楼群':p.x>136?'生活区':'仙林校区')
+    label=exteriorLabel(site,p.x,p.y,p.z,room||local,street)||(p.y>10?'鼎山':p.z< -1115?'北区':p.x< -170&&p.z< -650?'学科楼群':p.x>136?'生活区':'仙林校区')
     if(label!==$('#here').textContent)$('#here').textContent=label
     $('#inside').hidden=!indoor
     for(let landmark of stamps){
@@ -453,6 +455,9 @@ async function start(){
       !!(nav.auto&&nav.goal?.glance&&!player.riding&&!orbit.active&&!modal))
     world.checkpoint(orbit.active?orbit.x:player.pos.x,orbit.active?orbit.z:player.pos.z,player,world.life.nearby)
     weather.walkerShadows(world.life.nearby)
+    const polish=!orbit.active&&prefs.quality!==0
+    world.floor.update(camera,polish)
+    world.mirror(camera,player,polish)
     castShadows(orbit.active)
     output(prefs.quality,orbit.active?orbit.distance:0,movingFor>0?'motion':'still')
     if(orbit.active&&showHud)orbit.showLabels()
@@ -525,7 +530,8 @@ async function start(){
     control.reset();last=performance.now()
     audio.pause(document.hidden)
   })
-  const visit=location.hash==='#walk/track'?recordedTrip('trackWalk',true):
+  const route=/^#walk\/(teach[1-4]|link)$/.exec(location.hash)
+  const visit=route?recordedTrip('school-'+route[1],true):location.hash==='#walk/track'?recordedTrip('trackWalk',true):
     location.hash==='#walk/grove'?recordedTrip('groveWalk',true):
     location.hash==='#walk/east'?recordedTrip('eastWalk',true):
     location.hash==='#walk/meilan'?recordedTrip('nightWalk',true):

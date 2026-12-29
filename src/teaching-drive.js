@@ -1,6 +1,7 @@
 import {M} from './mesh.js'
 import {rng,TAU} from './math.js'
 import {place} from './details.js'
+import {cycleRow} from './quad-cycles.js'
 import {stripe,arrow} from './road-marks.js'
 import {curbing} from './service-garden.js'
 import {parkedCar} from './vehicles.js'
@@ -9,6 +10,69 @@ import {bareTree} from './route-grove.js'
 import {windblown} from './roadside.js'
 
 const ivory=0xe4e3dd
+
+// 70.9 s in 87293d1a, looking out from the east doorway. These
+// markings are at grade, below the broad steps. Leave the central walk
+// and the entrance beside the tower clear in both directions.
+function eastApron(ctx,h){
+  const {b}=ctx,f=h.f,ochre=0xc5a547
+  const line=(a,c,v,z,y=-.026)=>stripe(b,f(a,v),f(c,z),.107,ochre,y)
+  const lo=-98.66,hi=-87.82,top=25.656,base=27.924
+  for(const x of [lo,hi])line(x,x,top,base)
+  for(const z of [top,base])line(lo,hi,z,z)
+  for(let i=0;i<5;i++){
+    const a=lo+(hi-lo)*i/5,z=lo+(hi-lo)*(i+1)/5
+    line(a,z,top,base,-.03)
+    line(a,z,base,top,-.034)
+  }
+  const hatch=f.sub(hi-.625,base-.462)
+  b.floor(hatch.x,-.02,hatch.z,.598,.598,0x4c4d4e,0,M.hatch,[0,0,1,0,1,1,0,1])
+  // White bicycle bays continue across the former empty end stall.
+  const start=-92.902,end=-87.715,mid=(start+end)/2
+  for(let i=0;i<7;i++){
+    const x=start+i*(end-start)/6
+    stripe(b,f(x,29.29),f(x,31.889),.063,ivory,-.032)
+  }
+  cycleRow(ctx,f.sub(mid,30.531),6,(end-start)/6,627,true,.043)
+  cycleRow(ctx,f.sub(-96.927,26.79),4,.887,334,false,.06)
+  cycleRow(ctx,f.sub(-92.113,26.79),3,1.071,951,true,.03)
+}
+
+// On the two south-facing decks the camera looks straight along the
+// pedestrian crossing. The parked cars on either side face the walk.
+// End the bays before the east-west drive and keep both footways clear.
+export function terraceParking(ctx,h){
+  const {site,b}=ctx,f=h.f.sub(h.id===2?-109.44:-106.88,0)
+  const second=h.id===2,rows=second?4:3,pitch=2.684
+  const lo=29.253,hi=lo+rows*pitch
+  const stalls=second?[[0,1,-1,5],[-1,3,2,6],[0,2,5,-1],[1,-1,3,0]]:
+    [[-1,0,3],[3,2,-1],[2,0,5],[-1,1,3]]
+  for(let side of [-1,1]){
+    const mid=f.sub(side*13.767,(lo+hi)/2)
+    const pad=site.plaza(...mid(),17.364,hi-lo+1.073,mid.a,'parking')
+    pad.draw=mesh=>mesh.floor(mid.x,-.048,mid.z,17.364,hi-lo+1.073,0x76787b,mid.a,M.asphalt)
+    for(let j=0;j<2;j++){
+      const shift=side*(j?19.132:9.361),a=shift-2.593,z=shift+2.593
+      for(let i=0;i<=rows;i++){
+        const v=lo+pitch*i
+        stripe(b,f(a,v),f(z,v),.087,ivory,-.039)
+        if(i===rows)continue
+        const id=stalls[(side<0?2:0)+j][i]
+        if(id<0)continue
+        const yaw=side*Math.PI/2+(j?Math.PI:0)+.019*Math.sin(shift+i)
+        parkedCar(ctx,f.sub(shift+.059*Math.sin(v),v+pitch/2,yaw),-.047,id)
+      }
+      const back=shift+(j?-side:side)*2.583
+      stripe(b,f(back,lo),f(back,hi),.086,ivory,-.038)
+    }
+    const lamp=f.sub(12.84*side,hi-.647)
+    place(ctx,'teaching:garden-lamp',lamp,-.078,gardenLamp,148)
+    site.pole(...lamp(),.143,'light',4.061)
+    site.lights.push({x:lamp.x,z:lamp.z,y:3.821,r:7.833})
+  }
+  if(second)eastApron(ctx,h)
+}
+
 function gardenLamp(b){
   const metal=0x96aaac
   b.post(0,0,0,.127,.164,0x989998,10,.159,M.concrete)

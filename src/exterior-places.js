@@ -1,3 +1,4 @@
+import {halls,westEnd} from './teaching-plan.js'
 import {E,lockerWall} from './east-plan.js'
 import {track,foot,landing,west as courtWest,east as courtEast,juFoot,juEdge,coverRuns} from './track-plan.js'
 import {cornerU} from './grove-plan.js'
@@ -57,6 +58,28 @@ export function exteriorPlaces(site,add){
 // actual local frames, especially where a ride can pass underneath a stand.
 export function exteriorLabel(site,x,y,z,local,street){
   if(local?.indoor)return local.label
+  if(y<4&&x> -204&&x< -18&&z< -40&&z> -340){
+    for(let j=1;j<halls.length;j++){
+      const h=halls[j]
+      if(Math.abs(z-h.z)>11.9)continue
+      if(x>=h.front-.3&&x<=h.front+12.8)return h.name+' · 正门'
+      const gate=j===1?-80.65:westEnd
+      if(x>=gate-7.4&&x<=gate+.1)return h.name+' · 西门'
+    }
+  }
+  if(x> -136&&x< -85&&z< -107&&z> -351){
+    for(const {g,w,d,label} of site.terraces){
+      const [u,v]=g.local(x,z)
+      if(Math.abs(u)<w/2&&Math.abs(v)<=d/2+.2)return label
+    }
+  }
+  if(x> -202&&x< -19&&z< -157&&z> -212){
+    if(x> -48&&z> -181)return '教二教三 · 车棚'
+    if(Math.abs(x+130.514)<3.17)return '教二教三 · 西连廊'
+    if(Math.abs(x+83.07)<3.398&&Math.abs(z+184)<19.5)return '教二教三 · 东连廊'
+    if(Math.abs(z+193.6)<3.52)return '教二教三 · 自行车道'
+    if(x< -86.52&&x> -127.47&&Math.abs(z+184)<21.7)return '教二教三 · 庭院'
+  }
   if(z>74&&x> -98&&x<86){
     const [u,v]=wenyuan.local(x,z)
     if(v>=streetProfile.near-.02&&v<streetLimits[2]+.1&&u>streetLimits[0]&&u<streetLimits[1])return v>streetProfile.far+.03?'文苑路 · 南门对街':'文苑路'

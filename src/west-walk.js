@@ -167,7 +167,7 @@ function copse(ctx){
   }
   for(let i=0;i<492;i++){
     const q=frame(i%4===0?r(-24.919,-17.864):r(-44.561,-27.098),r(-455.31,-296.973),r(0,TAU))
-    if(!site.valid(...q(),.42))continue
+    if(!site.valid(...q(),.42)||site.roomAt(...q(),1.18))continue
     const id=i%4
     place(ctx,'windfall-'+id,q,site.floor(...q())+.011,b=>leaves(b,id),24,1.117,1,1.1,false)
   }

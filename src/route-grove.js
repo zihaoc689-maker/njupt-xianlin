@@ -186,7 +186,7 @@ export function bareTree(ctx,f,height,small=false,lean=false,planting=null){
   place(ctx,id,f,y,b=>avenueTree(b,r,'wood',small,lean,sleeve,plane),small?122:173,height,height,height)
   place(ctx,id+'-twig',f,y,b=>avenueTree(b,r,'twigs',small,lean),small?46:63,height,height,height,false)
   place(ctx,'spring-leaf-'+id,f,y,b=>avenueTree(b,r,'leaves',small,lean),small?122:173,height,height,height)
-  ctx.site.pole(...f(),(small?.121:.171)*height,'tree',y+(small?5:12)*height)
+  if(!planting?.enclosed)ctx.site.pole(...f(),(small?.121:.171)*height,'tree',y+(small?5:12)*height)
   if(sleeve){
     const {h,point}=treeStem(rng(r*366+224),r,small,lean)
     const [u,v,w]=point(1.039/h)

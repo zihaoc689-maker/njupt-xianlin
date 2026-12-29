@@ -1,8 +1,8 @@
 import {M} from './mesh.js'
 import {TAU} from './math.js'
-import {place} from './details.js'
+import {place,distant} from './details.js'
 import {sweep} from './spline.js'
-import {parked} from './cycle-parking.js'
+import {parked,distantCycle} from './cycle-parking.js'
 
 const tyre=0x262828,iron=0x41494c,hub=0xb3b9b7,alloy=0xdce3e2
 const paint=[0x73dacf,0xf7a532,0x75cce8,0x374e5e,0xbac1bb,0x94ac46]
@@ -133,8 +133,11 @@ function frameParts(b,f,id,near){
 }
 export function sharedCycle(ctx,g,y,size,id){
   if(id>=6)return parked(ctx,g.x,y,g.z,g.a,size,id-6)
-  for(let near of [false,true])place(ctx,'dockless-'+id+(near?'-parts':''),g,y,
-    (b,f)=>frameParts(b,f,id,near),near?24:92,size,size,size,!near)
+  for(const near of [false,true]){
+    const model=place(ctx,'dockless-'+id+(near?'-parts':''),g,y,
+      (b,f)=>frameParts(b,f,id,near),near?24:92,size,size,size,!near)
+    if(!near&&!model.lod)distant(model,42,(b,f)=>distantCycle(b,f,paint[id],id<3,paint[id],true))
+  }
 }
 
 // The dark bicycle beside the striped hatchback has tipped onto the

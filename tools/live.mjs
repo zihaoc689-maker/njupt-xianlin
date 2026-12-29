@@ -62,7 +62,8 @@ try{
     await shot('share')
     assert.equal(requests.filter(u=>u.includes('version.json?')).length,1)
     assert.equal(downloads.length,0)
-    for(const [key,label] of [['walk/meilan','冬夜'],['ride/dingshan','冬日'],['ride/third','冬日'],['walk/east','冬日'],['walk/grove','冬日'],['walk/track','冬日']]){
+    for(const [key,label] of [['walk/meilan','冬夜'],['ride/dingshan','冬日'],['ride/third','冬日'],['walk/east','冬日'],['walk/grove','冬日'],['walk/track','冬日'],
+      ...['teach1','teach2','teach3','teach4','link'].map(id=>['walk/'+id,'冬夜'])]){
       if(!await page.locator('#sharing').isVisible()){
         await page.keyboard.press('o')
         await page.locator('#openSharing').click()
@@ -77,6 +78,8 @@ try{
       if(key==='walk/east')assert.equal(await text('#routeName'),'东门漫步 · 快递服务中心')
       if(key==='walk/grove')assert.equal(await text('#routeName'),'林间漫步 · 计算机学科楼南侧')
       if(key==='walk/track')assert.equal(await text('#routeName'),'南操漫步 · 微型消防站')
+      if(key.startsWith('walk/teach'))assert.equal(await text('#routeName'),'教'+' 一二三四'[key.at(-1)]+'夜游 · 正门')
+      if(key==='walk/link')assert.equal(await text('#routeName'),'夜行 · 教二教三连廊')
       console.log('Joined',key,'at',await text('#here'))
       await shot(key.split('/')[1])
     }

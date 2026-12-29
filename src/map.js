@@ -1,3 +1,6 @@
+import {firstFloor,previewTrip} from './teaching-map.js'
+import {schoolTourId} from './teaching-walk.js'
+import {halls,linkFrame} from './teaching-plan.js'
 import {E,checkpoint,readerLine} from './east-plan.js'
 import {track,coverRuns,axis} from './track-plan.js'
 import {wenyuan,streetProfile} from './perimeter.js'
@@ -137,6 +140,11 @@ function makePaper(ctx){
     if(radius)circle(c,x+2-j*2,z+3-j*3,radius,fill,border)
     else rect(c,x+2-j*2,z+3-j*3,w,d,angle,fill,border,.83)
   }
+  // Keep the two passages and the routes around the open courts visible
+  // when the player zooms in on the teaching quarter.
+  for(const r of site.hallFloors)rect(c,r.x,r.z,r.w,r.d,r.angle,'#e5edf4','#d1dfe7',.24)
+  for(const r of site.terraces)rect(c,r.g.x,r.g.z,r.w/2,r.d/2,r.g.a,'#eee4d6','#eae1cb',.41)
+  for(const [x,d] of [[-83.07,18.72],[-130.514,25.1]])rect(c,...linkFrame(x,0),2.96,d,0,'#ebf1f6','#a3b7c7',.42)
   for(const p of site.pads){
     const f=site.blocked(...p.pos)
     if(f&&f.kind==='building')rect(c,...p.pos,f.w-.75,f.d-.75,p.a,'#b4b7cb')
@@ -219,6 +227,7 @@ export class CampusMap{
   constructor(ctx,places,player,nav,visited,action){
     this.site=ctx.site;this.places=places;this.player=player;this.nav=nav;this.visited=visited;this.action=action
     this.paper=makePaper(ctx)
+    this.firstFloor=firstFloor(this.site)
     this.small=get('#radar');this.canvas=get('#chart')
     this.search=get('#find');this.list=get('#list');this.tabs=get('#categories')
     this.tabs.innerHTML=categories.map(t=>'<button data-cat="'+t+'">'+t+'</button>').join('')
@@ -248,6 +257,11 @@ export class CampusMap{
   distance(p){return dist([this.player.pos.x,this.player.pos.z],p.target)}
   populate(){
     let what=normalize(this.search.value)
+    const school=/^(?:第?([1-4一二三四])教学|教学([1-4一二三四])|([一二三四1-4])教)(.*)$/.exec(what)
+    if(school){
+      const n=school[1]||school[2]||school[3]
+      what='教'+(' 一二三四'[Number(n)]||n)+school[4]
+    }
     const raw=this.search.value.trim()
     if(raw&&!what)what=raw
     this.tabs.querySelectorAll('button').forEach(e=>e.classList.toggle('active',!what&&e.dataset.cat===this.cat))
@@ -280,6 +294,15 @@ export class CampusMap{
     get('#groveWalk').hidden=!['clinic','security','outpatient','grove','arts','police','cs-vines','computer','computer-south','training'].includes(p.id)
     get('#eastWalk').hidden=!['east','post','mail','east-lockers','east-boxes'].includes(p.id)
     get('#trackWalk').hidden=!['east','track1','fitness','court1','volley1','basket1','trackside','dorm21','fire-station'].includes(p.id)
+    const walk=get('#schoolWalk'),id=schoolTourId(p.id)
+    walk.hidden=!id
+    if(!id)this.preview=null
+    else if(this.preview?.key!==id)this.preview=previewTrip(id,key=>this.byId(key))
+    if(id){
+      walk.dataset.do='school-'+id
+      walk.querySelector('span').textContent=id==='link'?'连廊夜行':halls[id.at(-1)].name+'夜游'
+      walk.querySelector('b').textContent=id==='link'?'鼎新大道 → 两处连廊':'正门 → 右廊 → 西厅 → 左廊返回'
+    }
     get('#nightWalk').hidden=!['meilan','mei-coffee','street','south1','south2'].includes(p.id)
     get('#placeKind').textContent=p.indoor?'室内':p.kind
     get('#placeKind').style.color=c
@@ -287,11 +310,20 @@ export class CampusMap{
     get('#direct').disabled=false
     get('#route').disabled=this.distance(p)<1.35
     for(let el of this.list.children)el.classList.toggle('active',el.dataset.place===p.id)
-    if(center){
+    get('#atlas').classList.remove('listing')
+    if(this.preview&&(center||this.zoom<1.16)){
+      const w=this.canvas.clientWidth
+      if(center&&p.indoor){
+        this.center=p.pos.slice()
+        this.zoom=clamp(w/146,3.38,5.16)
+      }else{
+        this.center=this.preview.center.slice()
+        this.zoom=this.preview.fit(w)
+      }
+    }else if(center){
       this.center=p.pos.slice()
       this.zoom=Math.max(this.zoom,p.flat?1.67:1.11)
     }
-    get('#atlas').classList.remove('listing')
     this.draw()
   }
   open(focus){
@@ -299,6 +331,9 @@ export class CampusMap{
     this.search.value=''
     this.cat='精选';this.center=[-105,-741];this.zoom=1
     this.focus=focus||this.nav.goal||this.places[0]
+    // A guide goal contains the *end* of a tour. The selected marker
+    // should retain the real entrance as its direct travel destination.
+    if(this.focus.route&&schoolTourId(this.focus.id))this.focus=this.byId(this.focus.id)
     this.populate()
     this.fitAll()
     this.select(this.focus,false)
@@ -405,6 +440,8 @@ export class CampusMap{
     if(!set)return
     const [c,w,h]=set,k=this.zoom,selected=this.focus
     const project=drawGround(c,w,h,this.paper,...this.center,k,true)
+    this.firstFloor(c,project,k)
+    if(this.preview&&!this.nav.goal)this.preview.draw(c,project,k)
     drawNavigation(c,this.nav,this.player,project,3)
     const points=this.points=[]
     const p=this.player.pos,yaw=this.player.viewYaw
@@ -420,7 +457,8 @@ export class CampusMap{
     }
     for(const p of byOrder){
       const chosen=selected===p
-      if(!chosen&&((p.flat&&k<1.09)||(p.indoor&&k<2.5)||(!p.stamp&&p.kind!=='校门'&&k<.318)))continue
+      const sameFloor=p.indoor&&this.preview&&schoolTourId(p.id)===this.preview.key
+      if(!chosen&&((p.flat&&k<1.09)||(p.indoor&&k<(sameFloor?1.57:2.5))||(!p.stamp&&p.kind!=='校门'&&k<.318)))continue
       const [u,v]=project(p.pos)
       if(u<-10||u>w+10||v<-10||v>h+10)continue
       const tone=markerColor[p.kind],txt=p.short

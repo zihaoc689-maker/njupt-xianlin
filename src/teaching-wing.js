@@ -1,8 +1,9 @@
 import {M} from './mesh.js'
+import {annex,annexWidth,annexDepth,halls,southRoom} from './teaching-plan.js'
 import {solid} from './architecture.js'
 import {acUnit,roofline} from './facade.js'
 import {place} from './details.js'
-import {curtain,alloy,point,whiteTile,pinboard,stoneSteps} from './route-facade.js'
+import {curtain,alloy,point,whiteTile} from './route-facade.js'
 
 const chalk=0xe6e6df,shadow=0x939799,silver=0xc4c9ce,glass=0x9eafbf
 const windowSeal=0x414951,wall=M.smallTile
@@ -45,16 +46,19 @@ export function stairLights(b,g){
   }
 }
 
-function outerRooms(ctx,face,side,withAC){
+function outerRooms(ctx,face,side,withAC,pass,study,stairGlass){
   const {b}=ctx
   // The first five bays project by half a metre, above a recessed arcade
   // of glazing. The return adjoining the stairwell has no rear windows.
-  const f=face.sub(-side*2.868,0)
+  // The stair bay is at the west end of the two wings facing the
+  // passage. Align the decorative windows with the opening in longWing.
+  const end=pass?-side:side
+  const f=face.sub(-end*2.868,0)
   b.cub(f,0,7.998,.309,47.47,7.834,.723,0xd4d4d0,wall)
   b.cub(f,0,11.916,.413,47.722,.149,.791,0x9ba0a5,M.metal)
   b.cub(f,0,4.114,.434,47.57,.24,.833,whiteTile,wall)
-  const g=face.sub(side*23.865,.058)
-  b.cub(g,0,10.563,.076,5.519,21.44,.293,chalk,wall)
+  const g=face.sub(end*23.865,.058)
+  b.cub(g,0,pass?13.131:10.563,.076,5.519,pass?16.304:21.44,.293,chalk,wall)
   for(let j=0;j<4;j++){
     place(ctx,'teaching-nine',g.sub(0,.228),j*pitch+6.239,stairLights,263)
   }
@@ -62,11 +66,20 @@ function outerRooms(ctx,face,side,withAC){
     b.cub(g,s*2.724,10.374,.313,.269,21.003,.371,whiteTile,wall)
     b.cub(g,s*2.509,10.19,.225,.07,20.291,.113,0x999fa3,M.metal)
   }
-  b.cub(f,0,.411,.112,47.4,.927,.266,0x969796,M.granite)
+  if(study){
+    // Remove the solid sill and two blind bays behind the glazed screens
+    // of the side lobby. The same cut is visible from the exterior.
+    const u=f.local(-62.8,f.z)[0]
+    for(const s of [-1,1]){
+      const width=23.7-annexWidth/2-u*s
+      b.cub(f,u+s*(annexWidth+width)/2,.411,.112,width,.927,.266,0x969796,M.granite)
+    }
+  }else b.cub(f,0,.411,.112,47.4,.927,.266,0x969796,M.granite)
   for(let i=0;i<10;i++){
     const x=(i-4.5)*4.704
     for(let j=0;j<5;j++){
       const v=j===1||j===2?.685:.041,y=j*pitch+1.083
+      if(!j&&(study&&(i===4||i===5)||stairGlass&&i===0))continue
       place(ctx,'th-ribbon',f.sub(x,v),y,ribbon,261)
       if(j>2&&withAC&&j===4){
         place(ctx,'ac',f.sub(x-1.327,v+.282),y+.718,acUnit,124)
@@ -101,21 +114,54 @@ function roof(ctx,f,w,d,h){
   roofline(ctx,f,w,d,h-.141,false,true,'teach')
 }
 
-export function longWing(ctx,core,side,withAC=false){
+function longWing(ctx,core,side,no){
+  const withAC=no===3&&side<0,pass=no===3&&side>0||no===2&&side<0
+  const study=side===(no===3?-1:1),stairGlass=no===4&&side>0
   const {b}=ctx
   const f=core.sub(0,side*20.18),h=height+(side<0?0:-.434)
-  solid(ctx,f,53.38,13.72,h,chalk,wall)
+  const cap=4.48
+  // A stair bay in each opposing wing opens to the cross-campus arcade.
+  // The opposite wing has a lit classroom facing the courtyard.
+  // Both end walls of the main lobby have a recessed stair near the
+  // avenue. Preserve the outer rooms and clear only the bottom landing.
+  solid(ctx,f,53.38,13.72,h-cap,chalk,wall,cap,'ceiling')
+  const fill=(a,z)=>solid(ctx,f.sub((a+z)*.5,0),z-a,13.72,cap,chalk,wall)
+  if(study){
+    const group=annex(halls[no]),half=annexWidth/2
+    const west=group.x-half-core.x,east=group.x+half-core.x
+    const limit=west-annexDepth
+    if(no===3||no===4){
+      // The flight immediately to the right of the north terrace door
+      // occupies the gap between the tower and the classrooms.
+      const run=stairGlass?6.511:4.45
+      if(stairGlass){
+        // Sight line from the two folding chairs to the actual outside.
+        const slot=-82.844-core.x
+        for(const [a,z] of [[-26.69,slot-1.127],[slot+1.127,limit]])
+          solid(ctx,f.sub((a+z)/2,run/2),z-a,13.72-run,cap,chalk,wall)
+      }else solid(ctx,f.sub((limit-26.69)/2,side*run/2),limit+26.69,13.72-run,cap,chalk,wall)
+    }else fill(-26.69,limit)
+    fill(east+annexDepth,22.81)
+  }else if(pass&&no===3){
+    const x=southRoom.g.x-core.x
+    fill(-20.41,x-5.7)
+    fill(x+5.7,22.81)
+    solid(ctx,f.sub(x,3.89),11.4,5.94,cap,chalk,wall)
+  }else if(no===4){
+    fill(-21.78,22.81)
+    solid(ctx,f.sub(-24.235,-2.479),4.91,8.762,cap,chalk,wall)
+  }else fill(pass?-20.41:-26.69,22.81)
+  solid(ctx,f.sub(24.75,side*2.555),3.88,8.61,cap,chalk,wall)
   roof(ctx,f,53.38,13.72,h)
-  outerRooms(ctx,f.sub(0,side*6.86,side>0?0:Math.PI),side,withAC)
-  for(let j=0;j<5;j++){
+  outerRooms(ctx,f.sub(0,side*6.86,side>0?0:Math.PI),side,withAC,pass,study,stairGlass)
+  for(let j=1;j<5;j++){
     const g=f.sub(-7.618,-side*6.86,side>0?Math.PI:0)
     b.face(g,0,2.317+j*pitch,.041,36.475,2.316,0x809499,M.window,10)
     b.cub(g,0,1.083+j*pitch,.136,36.713,.19,.363,chalk,wall)
     const q=f.sub(-26.69,0,-Math.PI/2)
     for(let k of [-1,0,1])place(ctx,'th-ribbon',q.sub(k*4.206,.027),j*pitch+1.124,ribbon,227)
   }
-  for(let i=0;i<=10;i++)b.cub(f,(i-5)*3.641-7.61,h*.5,-side*6.893,.431,h-.024,.273,whiteTile,wall)
-  b.cub(f,-7.618,.398,-side*6.911,37.104,.882,.203,0x92958f,M.granite)
+  for(let i=0;i<=10;i++)b.cub(f,(i-5)*3.641-7.61,(h+4.19)*.5,-side*6.893,.431,h-4.21,.273,whiteTile,wall)
 }
 
 function arcadeWindow(b,f,x,y,v,w,h,rails,n=2){
@@ -129,7 +175,12 @@ function arcadeWindow(b,f,x,y,v,w,h,rails,n=2){
 function above(ctx,f,band=false){
   const {b}=ctx
   const g=f.sub(0,-7.99)
-  solid(ctx,g,19.228,15.98,17.295,chalk,wall,4.55,'ceiling')
+  solid(ctx,g,19.228,15.98,13.245,chalk,wall,8.6,'ceiling')
+  b.cub(f,0,6.445,-.119,19.221,4.112,.238,chalk,wall)
+  // The second-floor balcony above the dark display overlooks the palms.
+  for(const s of [-1,1])b.cub(f,s*8.047,6.445,-15.861,3.127,4.112,.238,chalk,wall)
+  b.cub(f,0,8.197,-15.863,13.075,.571,.344,chalk,wall)
+  rails(b,f.sub(0,-15.827),4.605,13.148,10)
   roof(ctx,g,19.228,15.98,21.844)
   b.cub(f,0,4.826,.111,19.434,.91,.342,0xc8caca,wall)
   b.cub(f,0,4.325,.099,19.548,.113,.341,whiteTile,M.metal)
@@ -170,7 +221,7 @@ function above(ctx,f,band=false){
   }
   const back=g.sub(0,-7.99,Math.PI)
   for(let i=0;i<4;i++){
-    b.face(back,0,6.91+i*pitch,.04,18.599,2.653,glass,M.window,5)
+    if(i)b.face(back,0,6.91+i*pitch,.04,18.599,2.653,glass,M.window,5)
     b.cub(back,0,5.526+i*pitch,.149,18.737,.139,.431,whiteTile,wall)
   }
   for(let i=-2;i<=2;i++)b.cub(back,3.719*i,13.189,.147,.401,16.923,.326,whiteTile,wall)
@@ -179,7 +230,7 @@ function above(ctx,f,band=false){
 function corner(ctx,f,s,no){
   const {b}=ctx
   const bay=f.sub(11.454*s,0),h=height-.269
-  solid(ctx,bay.sub(0,-8.491),3.699,15.205,h,0xdfdfdd,wall)
+  solid(ctx,bay.sub(0,-8.491),3.699,15.205,h-4.48,0xdfdfdd,wall,4.48,'ceiling')
   const g=bay.sub(0,-.888)
   for(let j=0;j<5;j++){
     const y=j*pitch+.559
@@ -243,104 +294,14 @@ export function notice(b,f,x,y,v,id){
   b.face(f,x,y,v+(id?.006:.176),id?.398:.341,id?.563:.461,0xffffff,M.sign,1,1,uv)
 }
 
-function passage(ctx,f,no){
-  const {b,site}=ctx,Y=.528
-  const p=f.sub(0,-7.548)
-  b.cub(p,0,.182,0,25.893,.685,17.063,0xb4b4ad,M.granite)
-  b.floor(p.x,Y,p.z,25.882,17.059,0xb2b7b9,p.a,M.portico)
-  site.platform(...p(),25.89,17.063,p.a,Y)
-  stoneSteps(ctx,f.sub(0,1.791),18.598,1.616,.585,4,-.057)
-  stoneSteps(ctx,f.sub(0,-16.887,Math.PI),18.598,1.616,.585,4,-.057)
-  for(const side of [-1,1]){
-    const q=f.sub(side*11.119,.977)
-    rails(b,q,Y,3.583,3)
-    site.block(...q(),3.586,.126,f.a,'rail',Y+1.12)
-    const r=q.sub(1.778*side,-.871,Math.PI/2)
-    rails(b,r,Y,1.744,2)
-    site.block(...r(),1.75,.134,r.a,'rail',Y+1.12)
-    const back=f.sub(side*11.119,-16.03)
-    rails(b,back,Y,3.583,3)
-    site.block(...back(),3.583,.119,back.a,'rail',Y+1.1)
-  }
-  // Give the clear span a second line of supports and a smaller opening
-  // onto the court. It has an uninterrupted path at the centre.
-  for(let j=0;j<3;j++){
-    const z=[-.376,-6.293,-15.239][j]
-    b.cub(f,0,4.312,z,19.24,.426,1.014,0xc7c9c6,M.panel)
-    for(const i of [-1.5,-.5,.5,1.5]){
-      const u=i*(j===2?5.129:5.827),d=j===0?.88:.911,w=j===0?.68:.774
-      const post=f.sub(u,z)
-      b.cub(post,0,2.421,0,w,3.818,d,j===0?whiteTile:0xcececa,j===0?wall:M.clad)
-      b.cub(post,0,.579,0,w+.027,.107,d+.025,0x626669,M.granite)
-      site.block(...post(),w,d,post.a,'column',4.474)
-      if(j<2)b.near(68,()=>{
-        if(i===-.5)notice(b,post,0,2.077,d/2,j===0?0:2)
-        if(i===.5)notice(b,post,0,2.137,d/2,j===0?1:3)
-        if(i===1.5&&j===0)b.label(post,0,2.663,d/2+.004,.517,.217,no===4?'教四':'教二',0xffffff,{bg:'#315672',size:36})
-      })
-      if(j===0)b.cub(f,u,4.284,-7.931,w,.36,15.306,0xcccac7,M.panel)
-    }
-  }
-  b.cub(f,0,3.979,-15.251,19.22,.883,.718,0xb9beb9,M.clad)
-  b.cub(f,0,4.379,-8.047,19.239,.097,15.42,0x929596,M.soffit)
-  for(let s of [-1,1]){
-    const face=f.sub(s*9.101,0,-s*Math.PI/2)
-    const g=face.sub(-s*7.932,-.246)
-    solid(ctx,g,15.916,.5,4.43,whiteTile,wall)
-    b.cub(g,0,.592,.279,15.91,.144,.082,0x45484a,M.granite)
-    b.cub(g,s*4.898,2.328,.261,3.253,3.591,.132,0x9aacb7,M.glassBrick)
-    b.cub(g,s*4.916,.64,.349,3.312,.149,.185,0xb3b8b9,M.concrete)
-    curtain(b,g,-s*.673,2.437,.284,4.72,.571,4,[],0x607382,windowSeal)
-    pinboard(b,g,-s*5.083,2.051,.291,3.423,1.279,6,2)
-    for(let v of [-3.244,-11.229]){
-      b.cub(f,s*4.592,4.217,v,1.271,.09,.317,0x81848b,M.metal)
-      b.cub(f,s*4.592,4.164,v,1.136,.029,.196,0xfdf3e4,M.light)
-    }
-  }
-  const link={f,Y,entrance:f.sub(0,3.572),exit:f.sub(0,-18.951)}
-  if(no===4)site.teachingArcade=link
-  ;(site.teachingArcades??=[]).push(link)
-}
-
-function classroomPorch(ctx,f){
-  // Retain the existing lecture room, door and floor at their original
-  // coordinates. Only the open shelter and the upper facade change.
-  const {site,b}=ctx
-  const slab=f.sub(0,-.611)
-  site.platform(...slab(),19.311,4.371,f.a,.024)
-  b.cub(slab,0,-.077,0,19.311,.198,4.371,0xb9b8b3,M.granite)
-  b.floor(slab.x,.024,slab.z,19.267,4.368,0xb2b4b2,f.a,M.portico)
-  b.cub(f,0,4.334,-.314,19.219,.212,1.097,0xf3f2ef,M.panel)
-  for(let s of [-1,1]){
-    for(const x of [2.934,8.812]){
-      const q=f.sub(s*x,-.468)
-      b.cub(q,0,2.224,0,.664,4.429,.882,whiteTile,wall)
-      b.cub(q,0,.092,0,.705,.173,.931,shadow,M.granite)
-      site.block(...q(),.68,.89,q.a,'column',4.514)
-      notice(b,q,0,1.849,.441,s<0?1:3)
-    }
-    const q=f.sub(9.201*s,-10.759)
-    solid(ctx,q,.623,15.977,4.519,whiteTile,wall)
-    b.cub(f,9.11*s,2.139,-1.771,.158,4.219,1.861,0x9bb4be,M.glassBrick)
-    site.block(...f(9.11*s,-1.771),.158,1.86,f.a,'wall',4.279)
-    const q2=f.sub(11.39*s,-.131)
-    rails(b,q2,.032,3.498,3)
-    site.block(...q2(),3.504,.13,f.a,'rail',1.143)
-  }
-  b.cub(f,0,4.255,-1.838,4.143,.092,.553,0xf6f2e9,M.light)
-  b.label(f,0,4.766,.285,2.205,.453,'博雅楼',0x19527a,{size:47})
-  b.cub(f,0,4.436,-17.312,19.041,.294,2.939,0xd1d0c7,M.concrete)
-}
-
 export function teachingBlock(ctx,core,no){
   const f=core.sub(28.08,0,Math.PI/2)
   for(const s of [-1,1]){
-    longWing(ctx,core,s,no===3&&s<0)
+    longWing(ctx,core,s,no)
     corner(ctx,f,s,no)
   }
   above(ctx,f,no===2)
-  if(no===3)classroomPorch(ctx,f)
-  else passage(ctx,f,no)
+  if(no===4)ctx.site.teachingArcade={f,Y:.528}
   return f
 }
 

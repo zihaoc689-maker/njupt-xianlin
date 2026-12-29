@@ -9,6 +9,22 @@ class Sector extends Object3D {
   updateMatrixWorld(){}
 }
 
+// Choose detail by proximity to the student, independent of view direction.
+// Use the nearest member of the batch, even one currently behind the eye.
+// A short dead band prevents swaps when stopping near the transition.
+function quality(p,x,z,aerial){
+  const {full,coarse,range}=p.lod
+  const r=range+(p.mesh.geometry===full?3:-2)
+  let near=false
+  if(!aerial&&(x-p.x)**2+(z-p.z)**2<(r+p.radius)**2){
+    const data=p.instances?.src??p.mesh.instanceMatrix.array
+    for(let i=12;i<data.length;i+=16){
+      if((data[i]-x)**2+(data[i+2]-z)**2<r*r){near=true;break}
+    }
+  }
+  p.mesh.geometry=near?full:coarse
+}
+
 export function scenerySectors(scene,parts){
   const tiles=new Map(),side=96
   for(const p of parts){
@@ -43,7 +59,10 @@ export function scenerySectors(scene,parts){
         const max=p.radius+(p.range||reach)
         const inRange=active&&!(winter?p.flowering:p.winter)&&
           !(aerial&&p.range&&p.range<165)&&(x-p.x)**2+(z-p.z)**2<max*max
-        if(inRange)nearby.parts.push(p)
+        if(inRange){
+          if(p.lod)quality(p,x,z,aerial)
+          nearby.parts.push(p)
+        }
         if(p.inRange===inRange)continue
         p.mesh.visible=p.inRange=inRange
         if(inRange)nearby.revision++

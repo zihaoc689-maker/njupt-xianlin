@@ -1,6 +1,6 @@
 import {Batch,M} from './mesh.js'
 import {frame,TAU} from './math.js'
-import {place} from './details.js'
+import {place,distant} from './details.js'
 import {sweep} from './spline.js'
 
 const tire=0x292f36,rim=0xbac4c5,metal=0x617277,steel=0x415159,ink=0x2a393e
@@ -199,6 +199,50 @@ export function parking(ctx,f,n,bays,shade){
     place(ctx,'bike-hoop',g,h,stand,48,1,1,1,false)
   }
 }
+// Keep wheel contact, handlebar span, rack, basket and paint schemes
+// at a distance. Omit the fine wire work, spokes, chain and tread profile.
+export function distantCycle(b,f,c,low,basket,shared=false){
+  const r=shared?.318:.326,n=16,front=shared?-.514:-.528,back=shared?.518:.522
+  const tube=(a,z,d,t=c)=>b.rod(a,z,d,t,4,d,M.metal,false)
+  for(const z of [front,back]){
+    const p=(i,h,x=0)=>[x,r+Math.sin(TAU*i/n)*h,z+Math.cos(TAU*i/n)*h]
+    for(let i=0;i<n;i++){
+      b.quad(p(i,r,-.021),p(i,r,.021),p(i+1,r,.021),p(i+1,r,-.021),tire)
+      for(const s of [-1,1]){
+        const t=s*.02
+        const a=p(i,r,t),d=p(i+1,r,t),v=p(i,r-.047,t),w=p(i+1,r-.047,t)
+        if(s>0)b.quad(a,v,w,d,tire)
+        else b.quad(v,a,d,w,tire)
+      }
+      if(i>0&&i<7)b.quad(p(i,.345,-.034),p(i,.345,.034),p(i+1,.345,.034),p(i+1,.345,-.034),low?c:ink,M.metal)
+    }
+  }
+  tube([0,r,back],[0,.317,.013],.022)
+  tube([0,r,back],[0,.69,.168],.019)
+  tube([0,.302,.018],[0,.884,.235],.032)
+  if(low){
+    tube([0,.363,.069],[0,.394,-.199],.036)
+    tube([0,.394,-.199],[0,.767,-.378],.039)
+  }else{
+    tube([0,.312,.014],[0,.709,-.394],.036)
+    tube([0,.648,.13],[0,.799,-.368],.025)
+  }
+  tube([0,r,front],[0,.657,-.391],.026)
+  tube([0,.657,-.391],[0,1.037,-.335],.03,rim)
+  tube([-.263,1.044,-.287],[.263,1.044,-.287],.021,steel)
+  b.cub(f,0,.886,.192,.161,.064,.219,tire)
+  if(basket){
+    const z=shared?-.622:-.566
+    for(let j=0;j<4;j++){
+      const side=f.sub(0,z,j*Math.PI/2)
+      b.face(side,0,.865,j%2?.175:.146,j%2?.292:.35,.202,basket,M.wire,10,6)
+    }
+    b.cub(f,0,.764,z,.309,.027,.266,basket,M.metal)
+  }
+}
+
 export function parked(ctx,x,y,z,a,size,variant){
-  place(ctx,'parked-bike:'+variant,frame(x,z,a),y,(b,f)=>cycle(b,f,variant),74,size,size,size,true)
+  const model=place(ctx,'parked-bike:'+variant,frame(x,z,a),y,(b,f)=>cycle(b,f,variant),74,size,size,size,true)
+  if(!model.lod)distant(model,37,(b,f)=>distantCycle(b,f,paint[variant],variant%2===0,
+    variant===2||variant===4?0:variant===1?0xe69521:steel))
 }

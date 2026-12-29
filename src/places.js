@@ -1,3 +1,4 @@
+import {hall100,halls,linkFrame,linkName,lectureTarget,studies,names,westNames} from './teaching-plan.js'
 import {serviceCenter as service,stageEntry,clubEntry,arena,oldHall,diningOne,diningThree,thirdEntry,courtBlock,southCourts,courtPlan} from './blocks.js'
 import {track} from './track-plan.js'
 import {E,checkpoint} from './east-plan.js'
@@ -36,17 +37,35 @@ export function places(ctx){
   area('pavilion','三好亭','风景',1458,2824,-.5,12,'中博湖畔的六角亭，沿岸边向南是镌刻南邮校风的四面碑墙。',{radius:14,alias:'校风 勤奋 求实 进取 创新'})
   add('bridge','文鼎路湖桥','风景',pt(1340,2958),pt(1340,2958),.39,'横跨两片水面的弧形桥，顺着栏杆往东北走可以回到湖东岸。',{short:'湖桥',radius:13})
   add('round','圆楼 · 校史馆','教学',[55,-55],[6,-55.1],west,'临湖的弧形窗带与列柱是这座楼的标志。换到对岸可以看清圆楼的全貌。',{short:'圆楼',alias:'通信展览馆 邮政文化馆',pitch:.1})
-  add('teach1','教一 · 求是楼','教学',[-54,-54],[-15,-55.2],east,'求是楼位于南门西侧。向北走，依次经过其余教学楼。',{short:'教一',alias:'教1 三维通信楼',pitch:.065,radius:19})
+  add('teach1','教一 · 求是楼','教学',[-54,-54],[-15,-55.2],east,'从鼎新大道一侧的正门进入旗厅，门上有黄绿色防撞条。沿右侧竹林旁的走廊到西厅，绕过中庭从南廊返回。',{short:'教一',alias:'教1 三维通信楼',pitch:.065,radius:19})
+  const inside=(id,label,p,yaw,text,alias='')=>add(id,label,'教学',p,p,yaw,text,{indoor:true,radius:6,short:label,alias,pitch:.013})
+  for(const h of halls.slice(1)){
+    const i=h.id
+    inside('lobby'+i,names[i],h.f(h.front-1.684,0),east,i===1?
+      '校徽下方是校训，两侧是波特兰学院和海外教育学院的旗阵。右转可沿竹林走到西厅。':
+      '从大屏右侧进北廊，走到底后左转，沿另一侧回到这座门厅。',h.name+'一楼 正门 门厅 '+(i===4?'人工智能学院':i===1?'旗阵 校徽':''))
+    if(i===1)continue
+    inside('rear'+i,westNames[i],h.f(-188.212,h.id===4?-2.142:-2.675),Math.PI,'两侧走廊在这里连通。靠近长椅按 E 坐下，也可以穿过玻璃门到西侧步道。',h.name+'西门 一层')
+    if(i!==2)inside('gym'+i,h.name+' · 健身厅',h.f(-106.773,h.side*11.115),i===4?1.451:1.701,'玻璃窗旁有健身车、划船机和移动金属架。'+(i===3?'两侧玻璃外是露台和连廊。沿南廊往西走，蓝色双门通往阶梯教室。':'沿北廊向西是电梯和西院。南侧三组玻璃门通往露台。'),'健身房 健身器材')
+  }
+  for(const {h,id,label,target,g,sign} of studies){
+    const side=sign>0?'南':'北'
+    inside(id,label,target,g.a,'沿木色排椅间的过道往前走，按 E 就座。回到'+side+'廊向东走，能回到正门。','教'+h.id+' 自习室 课桌 教室 '+side+'廊')
+  }
+  inside(hall100.id,hall100.label,hall100.target,-Math.PI/2,
+    '从教二教三东连廊的两扇玻璃门进入。座椅向后逐排升高，沿过道找到空位，按 E 就座。','2-100 2100 教二100 教2-100 教二大自习室 教二教三东连廊 阶梯教室')
+  add('between23',linkName,'教学',linkFrame(-130.514,0),linkFrame(-130.514,-9.596),Math.PI,
+    '沿两栋楼之间的小路向西，经过两处连廊。下车沿东连廊走向教二，左边的玻璃门通往 2-100 自习教室。',{short:'教二教三连廊',radius:25,alias:'教2教3 过道 连廊 自行车道'})
   area('admin','行政楼','教学',910,3054,0,33,'由南楼与北楼围成的小院，走出连廊就是西南角的林荫道。',{short:'行政楼',alias:'行政北楼 行政南楼'})
   area('motto','校训石','风景',747,3109,1.23,10,'“厚德弘毅，求是笃行”。石碑位于行政楼西侧的林地中。',{radius:13})
   area('limitless','无涯亭','风景',881,2911,0,12,'从教学区穿过小径，在红柱与飞檐下稍作休息。',{radius:13})
   for(const [i,v,title,blurb] of [
-    [2,2784,'教二 · 理学学科楼','从鼎新大道西侧穿过教二的连廊，向西可看见理学学科楼的题字。'],
-    [3,2641,'教三 · 博雅楼','面朝楼门向前走，沿中央过道进入教室，讲台上正展示着通信原理。'],
-    [4,2492,'教四','东侧是鼎新大道，西侧的教学楼围出一方有花池和长椅的小院。']
+    [2,2784,'教二 · 知行楼','从大屏右侧沿北廊前往西厅。越过南侧露台后，能看到一间亮灯的自习教室。'],
+    [3,2641,'教三 · 博雅楼','从门厅右转，经露台到西厅。南廊的荣誉墙和玻璃展柜后是健身厅，旁边能进入阶梯教室。'],
+    [4,2492,'教四','从人工智能学院的蓝色墙标向西，经健身厅到西厅，再沿南廊与露台回到门厅。']
   ]){
     const short='教'+' 一二三四'[i]
-    add('teach'+i,title,'教学',pt(1054,v),[-4,Z(v)],east,blurb,{short,alias:'教'+i+(i===2?' 知行楼':i===3?' 阶梯教室 通信原理':''),pitch:.066,radius:22})
+    add('teach'+i,title,'教学',pt(1054,v),[-4,Z(v)],east,blurb,{short,alias:'教'+i+(i===2?' 理学学科楼':i===3?' 阶梯教室 通信原理':''),pitch:.066,radius:22})
   }
   add('teach5','教五 · 化生学科楼','教学',pt(987,2351),[-53.8,Z(2351)+10.4],east,'教学组团北端的教五，往东北方向可找到天道酬勤石。',{short:'教五',alias:'教5 教五楼',pitch:.045})
   area('diligence','天道酬勤石','风景',1114,2321,1.22,14,'教学楼前一方题字石。向北越过鼎山南路，就是大草坪。',{radius:15})
@@ -134,7 +153,7 @@ export function places(ctx){
   add('east','东门','校门',E(checkpoint,0),E(10.08,2.51),E.a-Math.PI/2,'沿战邮路向东，岗亭左边是人行和自行车通道。出校后右转可绕到取餐柜外侧。',{alias:'战邮路 学鼎路 东大门 门岗',radius:22,pitch:-.036})
   for(const [id,label,x,z,a,desc] of [
     ['reading','图书馆 · 阅览室',40.4,-590.08,west,'沿两侧书架慢慢走，尽头是借阅服务台。'],
-    ['class','教三 · 教室',-38.7,Z(2641),east,'沿着过道向前走，看看讲台和黑板上的内容。'],
+    ['class','教三 · 教室',...lectureTarget,0,'沿着过道向前走，看看讲台和黑板上的内容。'],
     ['dining','南二食堂 · 餐厅',167,Z(2099),west,'看看五个窗口的招牌，在靠窗的一排餐桌旁坐坐。']
   ])add(id,label,'教学',[x,z],[x,z],a,desc,{kind:id==='dining'?'生活':'教学',radius:10,indoor:true,short:label.split(' · ')[1],alias:id==='class'?'教室 阶梯教室 教3':''})
   add('dining1','南一食堂 · 餐厅','生活',diningOne(0,12.48),diningOne(0,13.55),diningOne.a,

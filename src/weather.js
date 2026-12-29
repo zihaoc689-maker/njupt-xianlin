@@ -93,7 +93,7 @@ function lightMap(site){
   ctx.shadowBlur=0;ctx.shadowColor='transparent'
   // The building above a reading room should not occlude its own floor.
   ctx.fillStyle='#fb0000'
-  for(const room of site.rooms){
+  for(const room of [...site.rooms,...site.hallFloors]){
     ctx.save();ctx.translate(room.x,room.z);ctx.rotate(-room.angle)
     ctx.fillRect(-room.w+.15,-room.d+.15,2*room.w-.3,2*room.d-.3)
     ctx.restore()
@@ -240,6 +240,12 @@ vWN=inverseTransformDirection(transformedNormal,viewMatrix);
 // nominal zero can change after a view-space normal round trip.
 // Flat interpolation keeps the same key over both triangles of a pane.
 vWindowSide=floor(normal.xz*10.);
+#ifdef USE_INSTANCING
+ // Every corner of a repeated window sees the same instance origin.
+ vec3 anchor=instanceMatrix[3].xyz;
+ if(anchor.x< -22.&&anchor.x> -211.&&anchor.z< -23.&&anchor.z> -355.)
+   vWindowSide+=vec2(floor((anchor.x+anchor.z)*.281),floor(anchor.y*.25)*5.);
+#endif
 vKind=styleId;
 vUV=uv;
 #ifdef MOVING_DOOR
@@ -350,6 +356,7 @@ export class Weather {
       uWisteria:{value:new T.Vector4(dx.arc.mid,dx.arc.cy,1/dx.arc.rx,1/dx.arc.ry)},
       uPromenade:{value:new T.Vector4(-dx.flare,-dx.trellis-dx.pitch*dx.bays*.5,dx.pitch*dx.bays*.5,dx.right)},
       uHaze:{value:scene.fog.color},uSun:{value:new T.Vector3()},uPlayer:{value:new T.Vector3()},
+      uHallImage:{value:null},uHallPlane:{value:new T.Vector2()},uHallClip:{value:new T.Matrix4()},
       uArcade:{value:null},uArcadeShade:{value:null},uShopBounds:{value:null},uBadgeProjector:{value:new T.Vector4()},uDoorStrip:{value:new T.Vector4()},
       uFootprints:{value:Array.from({length:8},()=>new T.Vector4(0,0,0,0))},
       uCast:{value:Array.from({length:8},()=>new T.Vector4(0,0,0,0))},
@@ -460,12 +467,17 @@ export class Weather {
           vec2 groundXZ=vec2(lampCoords.x,1.-lampCoords.y)*vec2(1280.,2048.)-vec2(720.,1750.);
           vec2 q=(groundXZ-shopBounds.xy)/shopBounds.zw;
           if(all(lessThan(abs(q-.5),vec2(.5)))){
-            q.x=clamp(q.x*.5,.00056,.49944);
+            q=clamp(q*.5,vec2(.00056,.00015),vec2(.49944,.49985));
             vec3 shopDir=(texture2D(shopField,q+vec2(.5,0.)).rgb*255.-128.)/127.;
             float side=max(0.,dot(normal,mat3(viewMatrix)*shopDir));
             float falloff=.279+.793*side;
             vec3 spill=texture2D(shopField,q).rgb*diffuseColor.rgb;
             outgoingLight+=spill*(.32+.41*dusk+2.12*night)*falloff;
+          }
+          vec2 hall=(groundXZ+vec2(212.,382.))/vec2(224.,420.);
+          if(all(lessThan(abs(hall-.5),vec2(.499)))){
+            float inside=texture2D(shopField,vec2(hall.x,.5+.5*hall.y)).r;
+            outgoingLight+=diffuseColor.rgb*inside*(.154+.25*dusk+.73*night);
           }
           outgoingLight+=diffuseColor.rgb*(vec3(1.,.73,.43)*lamp*(.12*dusk+.78*night)+.038*night);
           #include <opaque_fragment>`)

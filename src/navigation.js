@@ -75,7 +75,11 @@ export class Pathfinder{
     if(known)return known
     const x=X(i),z=Z(i),s=this.site
     const g=this.y[i]=s.ground(x,z)
-    if(!s.valid(x,z,this.bike?1.02:.61)||this.bike&&!s.bikeSurface(x,z,.85))return this.cost[i]=-1
+    // The outdoor safety margin can disconnect a whole corridor at an
+    // open door. Indoors leave 7.5 cm either side of the player's body
+    // and verify the entire edge before using that narrower clearance.
+    const pad=this.bike?1.02:s.inTeachingHall(x,z)?.405:.61
+    if(!s.valid(x,z,pad)||this.bike&&!s.bikeSurface(x,z,.85))return this.cost[i]=-1
     let w=0
     for(const road of s.roads.at(x,z)){
       const d=segmentDistance(x,z,road)
@@ -131,6 +135,22 @@ export class Pathfinder{
   }
   find(start,end){
     if(dist(start,end)<28&&clearSegment(this.site,start,end,this.bike?.81:.372,this.bike))return [start,end]
+    if(!this.bike){
+      // The ends of a desk row often fall between campus graph nodes.
+      // Join the graph in the corridor, keeping the real door position.
+      const a=this.site.roomAt(...start)?.study,b=this.site.roomAt(...end)?.study
+      if(a&&a===b)return deskPath(this.site,a,start,end)
+      if(a||b){
+        const first=a?deskPath(this.site,a,start,a.entry):[start]
+        const last=b?deskPath(this.site,b,end,b.entry):[end]
+        if(!first||!last)return null
+        const path=this.raster(first.at(-1),last.at(-1))
+        return path&&this.smooth(first.slice(0,-1).concat(path,last.slice(0,-1).reverse()))
+      }
+    }
+    return this.raster(start,end)
+  }
+  raster(start,end){
     const a=this.adjacent(start),b=this.adjacent(end)
     if(a<0||b<0)return null
     const {heap,g,marks,from,y,site}=this,k=++heap.job
@@ -160,8 +180,12 @@ export class Pathfinder{
         const u=X(q),v=Z(q),mx=(x+u)*.5,mz=(z+v)*.5
         // No diagonal corner cutting, even across a thin fence.
         if(r>=4&&(this.weigh(p+(q>p?cols:-cols))<0||this.weigh(q+(q>p?-cols:cols))<0))continue
-        if(site.blocked(mx,mz,this.bike?.93:.54,site.ground(mx,mz))||this.bike&&!site.bikeSurface(mx,mz,.79))continue
-        if(Math.abs(dh)>.3&&!clearSegment(site,[x,z],[u,v],.48))continue
+        if(!this.bike&&site.inTeachingHall(mx,mz)){
+          if(!clearSegment(site,[x,z],[u,v],.376))continue
+        }else{
+          if(site.blocked(mx,mz,this.bike?.93:.54,site.ground(mx,mz))||this.bike&&!site.bikeSurface(mx,mz,.79))continue
+          if(Math.abs(dh)>.3&&!clearSegment(site,[x,z],[u,v],.48))continue
+        }
         const di=Math.abs(q%cols-destI),dj=Math.abs(Math.floor(q/cols)-destJ)
         const h=Math.max(di,dj)+.41421356*Math.min(di,dj)
         g[q]=next;from[q]=p;marks[q]=k
@@ -219,7 +243,34 @@ function passageExit(site,p,pass,target,riding){
   return out
 }
 
-function fineExit(site,p,f,exits,step,[l,r,top,bottom],riding=false){
+function deskPath(site,room,p,end){
+  const {g,offset,entry}=room
+  if(clearSegment(site,p,end,.361))return [p,end]
+  if(room.bounds){
+    // Each tiered or flat room has a cross aisle at a different depth.
+    // Join the nearest clear longitudinal aisle before using the fine grid.
+    const cross=room.cross??-3.339,lead=g(room.doors[0],cross)
+    if(end===entry){
+      for(const u of [g.local(...p)[0],...room.aisles]){
+        const via=g(u,cross)
+        if(clearSegment(site,p,via,.361)&&clearSegment(site,via,lead,.361)&&clearSegment(site,lead,end,.361))
+          return [p,via,lead,end]
+      }
+    }
+    return fineExit(site,p,g,[end],.291,room.bounds,false,true)
+  }
+  if(end===entry){
+    const via=g(offset,5.583)
+    for(const x of [g.local(...p)[0],-2.473,2.473,-7.369,7.369]){
+      const turn=g(x,5.565)
+      if(clearSegment(site,p,turn,.353)&&clearSegment(site,turn,via,.353)&&clearSegment(site,via,end,.353))
+        return [p,turn,via,end]
+    }
+  }
+  return fineExit(site,p,g,[end],.236,[-7.76,7.76,-6.71,7.17],false,true)
+}
+
+function fineExit(site,p,f,exits,step,[l,r,top,bottom],riding=false,raised=false){
   const [u,v]=f.local(...p)
   const visible=(a,b)=>clearSegment(site,a,b,riding?.6:.342,riding,0)
   for(let q of exits)if(visible(p,q))return [p,q]
@@ -243,7 +294,7 @@ function fineExit(site,p,f,exits,step,[l,r,top,bottom],riding=false){
       const h=u+x*step,d=v+z*step
       if(h<l||h>r||d<top||d>bottom)continue
       const q=f(h,d)
-      if(site.ground(...q,0)<.36&&site.valid(...q,riding?.593:.336,0)&&(!riding||site.bikeSurface(...q,.51,0)))list.push([q,i,x,z])
+      if((raised||site.ground(...q,0)<.36)&&site.valid(...q,riding?.593:.336,0)&&(!riding||site.bikeSurface(...q,.51,0)))list.push([q,i,x,z])
     }
   }
   return null
@@ -290,7 +341,10 @@ export class Navigation{
   to(pos,goal,auto=false,riding=false){
     const p=[pos.x,pos.z]
     if(!this.engine)this.engine=new Pathfinder(this.site)
-    let line=riding===!!goal.cycling&&resumeTrip(this.site,goal,p,clearSegment)
+    // The outgoing and returning segments overlap in the entrance lobby.
+    // Prefer the current lap when resuming a paused tour or taking it back.
+    const prior=goal.circuit&&this.goal===goal?goal.route.indexOf(this.path[this.index]):-1
+    let line=riding===!!goal.cycling&&resumeTrip(this.site,goal,p,clearSegment,prior)
     const find=q=>riding&&!goal.indoor&&this.engine.onBike().find(q,goal.target)||this.engine.find(q,goal.target)
     const pass=pos.y<.37&&[this.site.standPass,this.site.eastPass,this.site.gymPass].find(passage=>passage?.inside(...p))
     const patio=pos.y<1.36&&this.site.patio?.soffit(...p)>0
@@ -342,7 +396,9 @@ export class Navigation{
       if(this.auto)notify('已接管移动，路线仍保留')
       this.auto=false
     }
-    if(dist(p,goal.target)<1.32){
+    // A hall tour crosses its finish line as it approaches the door, then
+    // comes back the other way. Proximity alone would end it on entry.
+    if((!goal.circuit||this.remaining<4)&&dist(p,goal.target)<1.32){
       const auto=this.auto
       this.cancel()
       if(auto){
@@ -381,7 +437,11 @@ export class Navigation{
         if(len>.001||Math.abs(wrap(player.yaw-next.turn))>.001)break
       }else{
         const precise=this.index<(path.precise??path.lower)
-        if(len>=(precise?(player.riding?.493:.097):.68))break
+        // On a guided indoor turn, skipping half a metre of the next
+        // segment also skips part of its camera sweep. Keep the gaze
+        // tied to the walked distance even when the path doubles back.
+        const threshold=this.auto&&!player.riding&&goal.circuit&&goal.pace ? .173 : .68
+        if(len>=(precise?(player.riding?.493:.097):threshold))break
       }
       next=path[++this.index]
       len=dist(p,next)

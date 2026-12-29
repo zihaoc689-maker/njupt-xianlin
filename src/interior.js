@@ -3,13 +3,13 @@ import {M} from './mesh.js'
 import {dishes,kitchen,payPanel,serviceBay} from './servery.js'
 import {place} from './details.js'
 import {volumes,lockers,laptop,opened} from './study.js'
-import {lectureWall,terraces,consoleDesk} from './learning.js'
+import {lectureWall,terraces,tierZ,consoleDesk} from './learning.js'
 import {plantPot,entranceGlazing,suspendedCeiling,wallClock} from './indoor-fittings.js'
 export {plantPot}
 
 // Public-room modules share a floor and an open entry with the exterior.
 // No camera switch or loading screen is used to cross the threshold.
-export function room(ctx,f,w,d,h,y,title,door=5.4,backDoor=false,custom=false){
+export function room(ctx,f,w,d,h,y,title,door=5.4,backDoor=false,custom=false,ownerFront=false){
   const {b,site}=ctx
   site.platform(f.x,f.z,w,d,f.a,y)
   site.rooms.push(Object.assign(site.reserve(f.x,f.z,w,d,f.a),{bottom:y,ceiling:y+h}))
@@ -41,6 +41,7 @@ export function room(ctx,f,w,d,h,y,title,door=5.4,backDoor=false,custom=false){
   })
   site.block(f.x,f.z,w,d,f.a,'ceiling',y+h+.16,y+h-.08)
   for(let j=0;j<4;j++){
+    if(!j&&ownerFront)continue
     const outer=side(f,w,d,j),len=j%2?d:w
     const span=(j===0||(j===2&&backDoor))?door:0
     for(const s of [-1,1]){
@@ -219,41 +220,41 @@ export function readingRoom(ctx,f,y){
   })
 }
 
-export function classroom(ctx,f){
+export function classroom(ctx,f,landing){
   const {site,b}=ctx
-  room(ctx,f,18,16,4.54,.025,'博雅楼 · 阶梯教室',4.24)
+  room(ctx,f,18,10.236,4.54,.025,'博雅楼 · 阶梯教室',0,false,false,true)
   b.near(68,()=>{
-    lectureWall(ctx,f)
-    const level=terraces(ctx,f)
+    lectureWall(ctx,f.sub(0,2.882))
+    const level=terraces(ctx,f,landing)
     b.cub(f,0,4.147,1.08,.064,.81,.062,iron)
     b.cub(f,0,3.766,1.08,.66,.21,.52,trim)
     b.cub(f,0,3.767,1.354,.54,.076,.037,iron)
     b.cub(f,.204,3.767,1.38,.039,.028,.018,0x8af4d9,M.light)
-    b.cub(f,0,3.508,-7.28,5.14,.16,.18,0x777b74)
-    b.cub(f,0,.076,-5.89,15.3,.22,3.72,0xc7b08e,M.wood)
-    site.platform(...f(0,-5.89),15.3,3.72,f.a,.192)
-    table(ctx,f.sub(-2,-5.33),2.18,1.02,.19)
-    consoleDesk(ctx,f.sub(-2,-5.33),.19)
-    notebook(b,f.sub(-1.527,-5.273,-.14),1.01,0xb56459)
-    plantPot(ctx,f.sub(6.977,-6.38),.19)
-    plantPot(ctx,f.sub(-6.977,-6.38),.19)
+    b.cub(f,0,3.508,-4.398,5.14,.16,.18,0x777b74)
+    b.cub(f,0,.076,-3.762,15.3,.22,2.36,0xc7b08e,M.wood)
+    site.platform(...f(0,-3.762),15.3,2.36,f.a,.192)
+    table(ctx,f.sub(-2,-3.36),2.18,.96,.19)
+    consoleDesk(ctx,f.sub(-2,-3.36),.19)
+    notebook(b,f.sub(-1.527,-3.303,-.14),1.01,0xb56459)
+    plantPot(ctx,f.sub(6.977,-3.91),.19)
+    plantPot(ctx,f.sub(-6.977,-3.91),.19)
     for(let j=0;j<5;j++)for(const s of [-1,1]){
-      const at=f.sub(s*4.44,-2.93+j*1.84)
+      const at=f.sub(s*4.44,tierZ(j)-.279)
       const top=level(j)
-      table(ctx,at,6.27,.65,top)
-      for(let u=-2.58;u<2.8;u+=1.03)chair(ctx,at.sub(u,.61),top,0x7d9ea1)
+      table(ctx,at,6.27,.542,top)
+      for(let u=-2.58;u<2.8;u+=1.03)chair(ctx,at.sub(u,.565),top,0x7d9ea1)
       b.cub(at,0,top+.49,0,6.08,.42,.13,0xb58b6d,M.wood)
       notebook(b,at.sub(1.15*s,.013,j*.042),top+.817,j%2?0x467f80:0xac5b3b)
       notebook(b,at.sub(-1.54*s,.039,-.08),top+.817,j%2?0x7b715e:0x31588a)
       if((j+s)%3)opened(ctx,at.sub(s*.043,.026,.083*j),top+.817,j%2)
-      thermos(b,at.sub((j%2?-1.948:2.273)*s,-.15),top+.818,s>0?0x577577:0x9d3736)
+      thermos(b,at.sub((j%2?-1.948:2.273)*s,-.14),top+.818,s>0?0x577577:0x9d3736)
     }
-    for(const [i,word] of [[2,'厚德'],[1,'弘毅'],[-1,'求是'],[-2,'笃行']]){
-      const panel=f.sub(i*3.46,7.58,Math.PI)
-      for(let t of [-1,1])b.cub(panel,t*.958,3.743,0,.019,1.28,.021,iron,M.metal)
-      b.cub(panel,0,2.23,0,2.8,1.8,.062,0x305c79)
-      b.cub(panel,0,2.23,.046,2.71,1.71,.04,0xeee6cf)
-      b.label(panel,0,2.23,.074,1.9,.97,word,ink,{font:kai,size:62})
+    for(const [x,word] of [[5.294,'厚德'],[2.647,'弘毅'],[-4.529,'求是'],[-7.601,'笃行']]){
+      const panel=f.sub(x,4.945,Math.PI)
+      for(let t of [-1,1])b.cub(panel,t*.716,3.743,0,.019,1.28,.021,iron,M.metal)
+      b.cub(panel,0,2.23,0,1.986,1.8,.062,0x305c79)
+      b.cub(panel,0,2.23,.046,1.918,1.71,.04,0xeee6cf)
+      b.label(panel,0,2.23,.074,1.508,.921,word,ink,{font:kai,size:62})
     }
   })
 }

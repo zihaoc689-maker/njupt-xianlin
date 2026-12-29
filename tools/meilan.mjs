@@ -33,7 +33,8 @@ export function meilan(ctx){
   const {route}=goal,nav=new Navigation(s)
   assert(route.every(q=>s.valid(...q,.365)))
   assert.equal(s.badgeProjector.length,4)
-  const {tex,bounds,fieldWidth}=arcadeLights(s),{data,width,height}=tex.image
+  const {tex,bounds,fieldWidth,fieldHeight:height}=arcadeLights(s),{data,width}=tex.image
+  assert.equal(tex.image.height,height*2)
   assert.equal(width,fieldWidth*2)
   const sample=([x,z],directions=false)=>{
     const u=Math.floor((x-bounds.x)/bounds.z*fieldWidth),v=Math.floor((z-bounds.y)/bounds.w*height)

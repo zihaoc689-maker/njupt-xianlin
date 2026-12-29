@@ -4,6 +4,11 @@ export const site='https://zihaoc689-maker.github.io/njupt-xianlin/'
 export const routes={
   '':['南门出发','走进南门，自由步行或骑车探索校园。','FREE WALK'],
   'walk/meilan':['梅兰夜行','从南二食堂，沿梅兰一条街走到南一。','NIGHT WALK'],
+  'walk/teach1':['教一夜游','穿过旗厅，沿竹林去西厅，再绕中庭回到校徽前。','HALL 01'],
+  'walk/teach2':['教二夜游','从知行楼右廊出发，穿过露台，经过亮灯的自习教室。','HALL 02'],
+  'walk/teach3':['教三夜游','穿过北侧露台，在南廊看荣誉墙和阶梯教室。','HALL 03'],
+  'walk/teach4':['教四夜游','从人工智能学院墙标出发，经健身厅和西院回到门厅。','HALL 04'],
+  'walk/link':['连廊夜行','沿教二与教三之间的小路，走过两处连廊。','NIGHT PASSAGE'],
   'walk/track':['南操漫步','从东门上台阶，穿过南操，去林边的微型消防站。','SOUTH TRACK'],
   'walk/grove':['林间漫步','从事务中心穿过树林，走到计算机学科楼。','GROVE WALK'],
   'walk/east':['东门漫步','从取餐柜穿过门岗，沿战邮路去仙林邮局。','EAST GATE'],

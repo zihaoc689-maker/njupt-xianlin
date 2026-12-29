@@ -3,6 +3,7 @@
 export function wallCulling(boxes){
   const faces=[],active=[]
   function side(x,y,z,nx,nz,r,w,h){
+    if(w<=.1)return
     faces.push({x:x+nx*r,y,z:z+nz*r,nx,nz,w:w-.05,h:h-.05})
   }
   for(const {x,y,z,w,h,d,a} of boxes){

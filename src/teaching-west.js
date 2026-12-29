@@ -1,3 +1,5 @@
+import {glassBank} from './teaching-kit.js'
+import {stoneSteps} from './route-facade.js'
 import {rng} from './math.js'
 import {M} from './mesh.js'
 import {place} from './details.js'
@@ -36,7 +38,7 @@ function casement(b,f,id){
 function entrance(ctx,f,no){
   const {b,site}=ctx
   const pitch=3.988
-  b.cub(f,0,10.32,.006,25.24,20.817,.311,white,M.smallTile)
+  b.cub(f,0,no===5?10.32:12.07,.006,25.24,no===5?20.817:17.317,.311,white,M.smallTile)
   b.cub(f,0,.142,.105,25.312,.377,.368,0xb5b4ac,M.granite)
   for(let i=-3;i<=3;i++){
     const x=i*pitch,w=i===0?1.084:i===3||i===-3?1.152:.747
@@ -56,6 +58,11 @@ function entrance(ctx,f,no){
   }
   for(let j=-1;j<=1;j++){
     const g=f.sub(j*7.976,.227),w=7.092
+    if(no!==5){
+      glassBank(ctx,g,w,.528,3.48,0xcedeeb,j?0:2.71,!j)
+      for(const s of [-1,1])b.cub(g,s*3.722,1.976,0,.367,3.06,.31,white,M.smallTile)
+      continue
+    }
     curtain(b,g,0,.07,.023,w,3.441,6,[2.402,3.046],j?0x64717a:0x374755,alloy,.07)
     b.cub(g,0,1.218,.139,w,.103,.04,no===5?0x4e5798:0xb0bdaf,M.paint)
     if(j===0){
@@ -81,6 +88,11 @@ function entrance(ctx,f,no){
   const pad=f.sub(0,.856)
   b.cub(pad,0,-.021,0,23.999,.17,1.753,0xb9bab4,M.granite)
   site.platform(...pad(),24,1.754,pad.a,.064)
+  if(no!==5){
+    b.cub(f,0,.23,.154,25.06,.596,.322,0xaaa9a0,M.granite)
+    site.platform(...f(0,.157),25.06,.314,f.a,.528)
+    stoneSteps(ctx,f.sub(0,.819),7.164,1.014,.464,3,.064)
+  }
   if(no===5){
     castLetter(b,f,0,7.942,.811,.904,7.286,.086,'化生学科楼',blue,0x526379,{vert:true,size:52,space:.271})
   }else if(no===3){
@@ -154,7 +166,8 @@ export function teachingWest(ctx,center,no){
   }
   b.cub(f,0,20.924,.56,51.86,.24,1.877,white,M.smallTile)
   b.cub(f,0,21.094,.571,52.017,.103,2.099,iron,M.metal)
-  site.block(...f(0,.302),51.506,.688,f.a,'wall',20.782)
+  if(no===5)site.block(...f(0,.302),51.506,.688,f.a,'wall',20.782)
+  else for(const s of [-1,1])site.block(...f(s*14.909,.302),21.7,.688,f.a,'wall',20.782)
   const g=f.sub(0,8.431),pad=site.plaza(...g(),55.221,16.882,f.a,'stone')
   pad.draw=b=>b.floor(g.x,-.046,g.z,55.221,16.882,0xa5927d,f.a,M.herringbone)
   const r=rng(4839+no*541)

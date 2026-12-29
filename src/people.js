@@ -295,7 +295,7 @@ export function students(scene,ctx,visible){
     clear()
     nearby.length=group.length=0
     for(let i=0;i<actors.length;i++){
-      const a=actors[i],active=enabled&&(mode!==2||i%3===2||a.sit||a.staff||a.supper)
+      const a=actors[i],active=enabled&&(mode!==2||i%3===2||a.sit||a.staff||a.supper||a.teaching)
       a.coat=winter&&!a.staff&&!a.sit&&!a.runner&&(!a.cycle||a.paired||a.crossing||a.crossingMate||a.cornerRider)&&(a.supper||i%4!==0)
       if(a.seat)a.seat.occupied=false
       if(!active||a.seat&&player.bench===a.seat)continue
@@ -315,7 +315,7 @@ export function students(scene,ctx,visible){
         }else a.side=damp(a.side,0,3.45,dt)
         const u=x+a.side*Math.cos(ang),v=z-a.side*Math.sin(ang)
         if(site.valid(u,v,.28)&&(!a.cycle||site.canRide(u,v,ang)&&Math.abs(site.floor(u,v))<.024)){x=u;z=v}
-        else if(a.supper&&!a.cycle){
+        else if((a.supper||a.teaching)&&!a.cycle){
           // In a tight aisle use the available shoulder, rather than
           // stepping fully sideways and suddenly snapping back in line.
           for(let j=4;j>0;j--){

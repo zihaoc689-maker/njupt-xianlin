@@ -6,8 +6,8 @@ const video=film.querySelector('video'), hint=el('helper').textContent
 const num=i=>String(i).padStart(2,'0')
 const rides=walkFrames.filter(x=>x.clip)
 const groups=[true,false].map(c=>walkFrames.filter(x=>!x.clip&&x.compare===c))
-const titles=['梅兰一条街夜行','南门内外','校园风景视频合集','校园风景照片合集','鼎山东路骑行','东门与战邮路','事务中心至计算机学科楼','从东门穿过南操']
-const clips=new Map(walkFilms.map(([id,title,series])=>[id,{title,series}]))
+const titles=['梅兰一条街夜行','南门内外','校园风景视频合集','校园风景照片合集','鼎山东路骑行','东门与战邮路','事务中心至计算机学科楼','从东门穿过南操','教学楼一层与连廊']
+const clips=new Map(walkFilms.map(([id,title,series,key])=>[id,{title,series,key}]))
 const tours={
   track:{key:'walk/track',label:'南操漫步全程',file:'track-walk.mp4',poster:'track-shelter',title:'从东门穿过南操到微型消防站 · 3 分 37 秒'},
   grove:{key:'walk/grove',label:'林间漫步全程',file:'grove-walk.mp4',poster:'cs-span',title:'从事务中心到计算机学科楼 · 3 分 21 秒'},
@@ -18,6 +18,11 @@ const tours={
   campus:{file:'dingxin-tour.mp4',poster:'dx-ride',title:'鼎新大道与校园外景'}
 }
 function tourFor(item){
+  const clip=clips.get(item.clip)
+  if(clip?.series===8){
+    const label=clip.key==='link'?'连廊夜行':'教'+' 一二三四'[clip.key.at(-1)]+'夜游'
+    return {key:'walk/'+clip.key,label,file:'teaching-night.mp4',poster:'t1-crest',title:'教学楼一层与连廊 · 夜游选段 · 8 分 35 秒'}
+  }
   if(clips.get(item.clip)?.series===7)return tours.track
   if(clips.get(item.clip)?.series===6)return tours.grove
   if(clips.get(item.clip)?.series===5)return tours.east
@@ -52,7 +57,7 @@ function filterRides(){
 filter.onchange=filterRides
 // References open on demand. No photo or script is fetched from the web.
 const sources=[
-  ['crest crest-top crest-lit crest-pass exhibit-seal fascia-seal first-sign gate-shield','查看提供的校徽原图','../assets/njupt.png'],
+  ['crest crest-top crest-lit crest-pass exhibit-seal fascia-seal first-sign gate-shield t1-crest','查看提供的校徽原图','../assets/njupt.png'],
   ['dingxin dx-return','校园法桐养护资料','zbb.njupt.edu.cn/zbggfwl/9668.chtml'],
   ['wisteria vine-dusk dx-ride scholar','校方风景照','www.njupt.edu.cn/17229/list.htm'],
   ['lakewalk bank ganlin wendingspan bridge wish','绿色校园摄影','www.njupt.edu.cn/2024/0117/c53a254737/page.htm'],
@@ -94,10 +99,11 @@ function mode(){
   scene.classList.toggle('single',single)
   el('switchView').querySelector('span').textContent=single?'前后对照':'看新版全图'
   const sameSeason=item.clip&&(clips.get(item.clip).series===0||tourFor(item)===tours.third||tourFor(item)===tours.east)
-  const terrain=[tours.track,tours.grove].includes(tourFor(item))
+  const teaching=clips.get(item.clip)?.series===8
+  const terrain=teaching||[tours.track,tours.grove].includes(tourFor(item))
   const compare=terrain?'左右拖动看更新前后。两边的地图位置、朝向、季节和时段相同，视点高度跟随各自的地面。':sameSeason?'拖动分界线对照同一机位。左侧为本段更新前，右侧为更新后，两侧的季节和时段相同。':'拖动分界线对照同一机位。左侧为更新前的花季，右侧为按视频还原的冬季。'
   el('helper').textContent=item.clip
-    ?single?item.night?'点「到这里漫游」从当前机位出发，或选「梅兰夜行全程」自动走到南一。':'用左右方向键切换机位。点「到这里漫游」可从画面中的位置出发。':compare
+    ?single?teaching?'点「到这里漫游」从当前机位出发，或选「'+tourFor(item).label+'」按实拍方向走完全程。':item.night?'点「到这里漫游」从当前机位出发，或选「梅兰夜行全程」自动走到南一。':'用左右方向键切换机位。点「到这里漫游」可从画面中的位置出发。':compare
     :single?'用左右方向键切换照片。选择「到这里漫游」可以从照片附近出发。':hint
   divide()
 }
@@ -250,8 +256,9 @@ window.addEventListener('resize',divide)
 new ResizeObserver(reveal).observe(list)
 function start(){
   // Open the full route even if the user previously selected a single clip.
-  if(location.hash==='#grove'||location.hash==='#track-walk'){
-    filter.value=location.hash==='#grove'?'set6':'set7'
+  const sets={'#grove':'set6','#track-walk':'set7','#teaching':'set8'}
+  if(sets[location.hash]){
+    filter.value=sets[location.hash]
     return filterRides()
   }
   const item=walkFrames.find(x=>x.id===location.hash.slice(1))||walkFrames[0]

@@ -166,7 +166,7 @@ export function marketTrip(site,canteen){
 }
 // Rejoin either recorded trip close to the route. A distant detour
 // returns to ordinary routing.
-export function resumeTrip(site,goal,p,visible){
+export function resumeTrip(site,goal,p,visible,prior=-1){
   if(!goal.route)return null
   let distance=4,index=-1
   const r=goal.route
@@ -174,8 +174,9 @@ export function resumeTrip(site,goal,p,visible){
     const a=r[j-1],d=r[j],x=d[0]-a[0],z=d[1]-a[1]
     const t=clamp(((p[0]-a[0])*x+(p[1]-a[1])*z)/(x*x+z*z))
     const gap=dist([a[0]+x*t,a[1]+z*t],p)
-    if(gap>distance||!visible(site,p,d,.337,!!goal.cycling))continue
-    distance=gap
+    const score=gap+(prior>0&&Math.abs(prior-j)>7?.83:0)
+    if(score>distance||!visible(site,p,d,.337,!!goal.cycling))continue
+    distance=score
     index=j
   }
   if(index<0)return null

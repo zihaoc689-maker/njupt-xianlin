@@ -22,6 +22,9 @@ import {gatewayRoute} from './gateway-route.mjs'
 import {westRoute} from './west-route.mjs'
 import {libraryRoute} from './library-route.mjs'
 import {groveRoute} from './grove-route.mjs'
+import {teachingRoute} from './teaching-route.mjs'
+import {teachingViews} from '../src/teaching-views.js'
+import {halls} from '../src/teaching-plan.js'
 import {trackRoute} from './track-route.mjs'
 import {activityRoute} from './activity-route.mjs'
 import {films} from './gallery-data.mjs'
@@ -31,7 +34,7 @@ import {northRoute} from './north-route.mjs'
 
 const script=(name,...args)=>{
   console.log('\n•',name,...args)
-  execFileSync(process.execPath,['tools/'+name+'.mjs',...args],{stdio:'inherit',windowsHide:true,timeout:180000})
+  execFileSync(process.execPath,['tools/'+name+'.mjs',...args],{stdio:'inherit',windowsHide:true,timeout:name==='invitations'?410000:180000})
 }
 const ctx=layout()
 // A misplaced argument in a cylinder can turn a small fitting into a
@@ -64,9 +67,9 @@ for(const o of ctx.site.objects)if(o.kind==='tree'){
 console.log(crowns,'seasonal crowns aligned and clear approach at the scholar stone.')
 const points=places(ctx)
 assert.equal(new Set(points.map(p=>p.id)).size,points.length)
-assert.equal(points.length,177)
+assert.equal(points.length,191)
 assert.equal(points.filter(p=>p.stamp).length,16)
-assert.equal(points.filter(p=>p.indoor).length,6)
+assert.equal(points.filter(p=>p.indoor).length,19)
 assert.equal(ctx.site.pads.length,81)
 assert.equal(ctx.directories.length,ctx.signposts.length,'A campus sign is inside an obstruction')
 letterDirectories(ctx,points)
@@ -107,6 +110,15 @@ const stops=[...rideStops,...pairs,...extras]
 assert.deepEqual(new Set(rideStops.map(x=>x[4])),new Set(films.map(x=>x[0])),'Video coverage')
 assert.equal(new Set(stops.map(x=>x[0])).size,stops.length)
 assert.equal(arrive('#visit/unknown',get),undefined)
+const openAir=new Set([
+  't1-portland','t1-entry','t1-columns',
+  't2-entry','t2-parking','t2-reverse','t2-shrubs','t2-tower','t2-low','t2-apron',
+  't3-entry','t3-north','t3-deck','t3-racks','t3-landing',
+  't4-entry','t4-desks','t4-parking','t4-lookback','t4-court','t4-deck','t4-eastern'
+])
+const indoorViews=new Set(teachingViews.map(row=>row[0]).filter(id=>!id.startsWith('link-')&&!openAir.has(id)))
+assert(indoorViews.size>=100)
+assert.equal(openAir.size+indoorViews.size,teachingViews.filter(([id])=>id[0]==='t').length)
 for(const [id,title,,pose] of stops){
   const student=Object.assign(Object.create(Player.prototype),{
     site:ctx.site,pos:new Vector3(),boom:6,bike:{root:{},reset(){}}
@@ -116,7 +128,11 @@ for(const [id,title,,pose] of stops){
   const {x,y,z}=student.pos
   assert(ctx.site.valid(x,z,.36,Array.isArray(pose)&&pose[9]?0:Infinity)&&Number.isFinite(y),id)
   assert.equal(weather.winter,Array.isArray(pose)&&!!pose[10],id)
-  if(weather.winter){
+  if(indoorViews.has(id)){
+    const r=ctx.site.roomAt(x,z),h=halls[Number(id[1])]
+    assert(r?.place?.label.startsWith(h.name)&&weather.winter&&weather.mode===2&&student.first,id)
+    assert.equal(y,h.level,id)
+  }else if(weather.winter){
     assert.equal(!!ctx.site.roomAt(x,z),false,'Outdoor video entered a room at '+id)
     const area=exteriorLabel(ctx.site,x,y,z,nearest(outdoor,x,z),ctx.site.roadAt(x,z,1.46))
     assert(area,'Missing area at '+id)
@@ -145,6 +161,8 @@ for(const step of [1/12,1/30,1/120])assert.equal(walkAll(ctx,[],step).length,0)
 console.log('\n• Exterior route tests')
 for(let test of [meilan,southGate,eastGate,traffic,southRide,gatewayRoute,westRoute,libraryRoute,activityRoute,groveRoute,trackRoute,northRoute])test(ctx)
 thirdCanteen(ctx,points)
+teachingRoute(ctx,points)
+script('teaching-clearance')
 script('frame-pacing')
 script('draw-culling')
 script('road-audit')
@@ -158,6 +176,6 @@ script('auto')
 if(!process.argv.includes('--cpu')){
   script('build')
   script('build','--test')
-  for(const task of ['lock','mouse','controls','ride','quality','season','rooms','scenery','paving-stability','avenue-play','window-stability','night-walk','day-ride','third-ride','east-walk','grove-walk','track-walk','touch','release','updates','invitations'])script(task)
+  for(const task of ['lock','mouse','controls','ride','quality','season','rooms','scenery','paving-stability','avenue-play','window-stability','night-walk','day-ride','third-ride','east-walk','grove-walk','track-walk','teaching-walk','touch','release','updates','invitations'])script(task)
 }
 console.log('\nAll checks passed.')

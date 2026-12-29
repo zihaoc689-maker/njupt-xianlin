@@ -3,6 +3,9 @@ import {M} from './mesh.js'
 import {kai,iron,blue,grey,glass,cream,trim,ink,red,gold,solid,hall,entry,column,side,skybridge,stairs,rock} from './architecture.js'
 import {teachingGarden} from './teaching-garden.js'
 import {teachingWest} from './teaching-west.js'
+import {halls,storeOffset,westInset,southJambs} from './teaching-plan.js'
+import {teachingFloor} from './teaching-story.js'
+import {teachingPassages} from './teaching-link.js'
 import {teachingBlock} from './teaching-wing.js'
 import {scholarGrove,treeSeats} from './grove.js'
 import {bed,pavilion} from './south.js'
@@ -14,7 +17,7 @@ import {eastLibrary} from './library-east.js'
 import {libraryBlock,libraryEntry} from './blocks.js'
 import {libraryCourt,stairEdging} from './library-approach.js'
 import {lawnSign,wishingSign,castLetter} from './lettering.js'
-import {readingRoom,classroom,canteenHall} from './interior.js'
+import {readingRoom,canteenHall} from './interior.js'
 
 export function library(ctx){
   const {site,b}=ctx
@@ -111,24 +114,52 @@ function lawn(ctx){
 export function classes(ctx) {
   const {site,b}=ctx
   const data=[
-    {i:2,v:2784,title:'理学学科楼',link:false},
-    {i:3,v:2641,title:'博雅楼',link:1},
-    {i:4,v:2492,title:'教学四楼',link:-1},
-    {i:5,v:2351,title:'教五 · 化生学科楼',link:0}
+    {i:2,v:2784,title:halls[2].title},
+    {i:3,v:2641,title:halls[3].title},
+    {i:4,v:2492,title:halls[4].title},
+    {i:5,v:2351,title:'教五 · 化生学科楼'}
   ]
-  for(const {i,v,title,link} of data){
+  for(const {i,v,title} of data){
     const x=X(921),z=Z(v),center=frame(x,z)
     const w=62.4,d=51.5
     if(i===5)site.plaza(-132.16,z,134.12,62,0,'stone')
     else site.plaza(...pt(1007,v),177,62,0,'stone')
     for(let s of [-1,1]){
       const wing=center.sub(0,s*19.13)
-      hall(ctx,wing,w,13.21,5,'teach',{door:s>0?null:2,flat:false,bay:4.25,skip:s>0?[0,3]:[3]})
+      if(i===5)hall(ctx,wing,w,13.21,5,'teach',{door:s>0?null:2,flat:false,bay:4.25,skip:s>0?[0,3]:[3]})
+      else{
+        // South of 3 the stairs are on the bridge axis, east of this
+        // wing. Its north face has a dark landing with a barred window.
+        const custom=i===2&&s>0||i===3||i===4
+        const inset=custom&&(i!==3||s<0)
+        const span=i===4&&s<0?4.46:i===2?4.91+storeOffset:4.91
+        const length=s<0&&i===4?5.014:9.226
+        const foyer=[]
+        if(s<0)foyer.push({span:15.06,offset:(15.06-w)/2,length:westInset,head:4.49})
+        const jamb=s>0&&southJambs[i]
+        if(jamb)foyer.push({span:2.106,offset:jamb.x-x,length:jamb.indent+.067,head:3.955,north:true})
+        if(inset)foyer.push({span,offset:(w-span)/2,length,head:4.436,north:s>0})
+        const skip=s>0?[0,2,3]:[0,3]
+        if(custom)skip.push(1)
+        hall(ctx,wing,w,13.21,5,'teach',{flat:false,bay:4.25,foyer:foyer.length?foyer:null,skip})
+        if(custom){
+          // The first floor has its own wall and door geometry.
+          const face=wing.sub(w/2,0,Math.PI/2)
+          for(let j=1;j<5;j++){
+            b.face(face,0,2.22+4.16*j,.066,10.53,2.325,0x83a1ad,M.window,3)
+            b.cub(face,0,.924+4.16*j,.114,10.97,.184,.347,cream,M.panel)
+          }
+          for(let u of [-5.42,0,5.42])b.cub(face,u,12.467,.115,.481,16.44,.247,cream,M.clad)
+        }
+        const inner=wing.sub(0,-s*6.605,s>0?Math.PI:0)
+        for(let j=1;j<5;j++)b.face(inner,0,2.22+4.16*j,.026,60.331,2.321,0x83a1ad,M.window,16)
+      }
     }
-    hall(ctx,center.sub(-25.93,0),10.45,25,5,'teach',{flat:true,bay:3.5,skip:[3]})
+    if(i===5)hall(ctx,center.sub(-25.93,0),10.45,25,5,'teach',{flat:true,bay:3.5,skip:[3]})
+    else hall(ctx,center.sub(-23.67,0),15.06,25.05,4,'teach',{y:4.49,flat:true,bay:3.5,skip:[0,2,3]})
     teachingWest(ctx,center,i)
-    skybridge(ctx,center(25.78,-15.1),center(25.78,15.1),8.23,4.41,13.72)
-    for(let s of [-1,1]){
+    if(i===5)skybridge(ctx,center(25.78,-15.1),center(25.78,15.1),8.23,4.41,13.72)
+    if(i===5)for(let s of [-1,1]){
       column(ctx,center,25.78,6.31*s,0,4.6,.41,cream,true)
       bed(ctx,center.sub(-2.51,6.8*s),23.8,4.2,i%2?'pink':'green',.29,.72)
       ctx.trees.push([...center(-7,s*6.8),.73,i>3?'camphor':'cherry'])
@@ -141,27 +172,18 @@ export function classes(ctx) {
       scholarGrove(ctx)
     }else{
       const end=teachingBlock(ctx,core,i)
-      if(i===3)classroom(ctx,core.sub(17.3,0,Math.PI/2))
-      bed(ctx,core.sub(-3,0),11.78,12,'green')
-      ctx.trees.push([...core(-2,2),.89,'ginkgo'])
-      if(link){
-        const g=frame(X(1012),z+link*9.71)
-        hall(ctx,g,54.21,22.22,4,'teach',{door:link>0?0:2,title:i===3?'博雅楼':'教学四楼'})
-        skybridge(ctx,center(24,link*8.8),g(-21,0),8)
-        skybridge(ctx,g(22,0),core(-24,link*17),7.11)
-        b.cub(g,0,17.82,0,57.04,.66,25.67,trim,M.clad)
-      }else skybridge(ctx,center(29,0),core(-23,0),6.43)
+      teachingFloor(ctx,halls[i])
       if(i!==4)ctx.signposts.push([...end(11.484,3.836),end.a,'教 '+i+' · '+title,'teach1','library'])
     }
     for(const [rack,total] of [[center.sub(2,32.85),24],[core.sub(-2,32.85),21]]){
-      if(total===21&&i===5)continue
+      if(total===21&&i===5||i===3)continue
       site.plaza(...rack(),total*.701+1.283,3.177,rack.a,'parking')
       ctx.bikes.push([rack,total,true])
     }
     for(let s of [-1,1]){
       for(let j=0;j<3;j++){
         const f=center.sub(-17+j*18,37.1*s)
-        if(i===2&&s<0)continue
+        if(i===2&&s<0||i===3&&s>0)continue
         const service=i===4&&s>0||i===3&&s<0
         bed(ctx,f,10.6,2.3,service?'green':j===1?'rose':'lime',.16,.53)
         ctx.trees.push([...f(),service?.88:.79,service?'camphor':j===0?'cherry':'plane'])
@@ -169,10 +191,5 @@ export function classes(ctx) {
     }
   }
   teachingGarden(ctx)
-  for(let u of [966,1052]){
-    skybridge(ctx,pt(u,2665),pt(u,2766),3.6,5,4.01)
-    for(let v of [2675,2691,2726,2740,2751])column(ctx,frame(...pt(u,v)),0,0,0,5.32,.38)
-  }
-  hall(ctx,frame(...pt(1074,2711)),25,17,2,'teach',{flat:true,door:1})
+  teachingPassages(ctx)
 }
-

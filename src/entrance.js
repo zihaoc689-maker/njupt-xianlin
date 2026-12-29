@@ -1,5 +1,6 @@
 import {M} from './mesh.js'
 import {place} from './details.js'
+import {parked} from './cycle-parking.js'
 import {castLetter} from './lettering.js'
 import {kai,iron,trim,side,solid,cream,ink} from './architecture.js'
 
@@ -8,6 +9,15 @@ const point=(f,u,y,v)=>{const [x,z]=f(u,v);return [x,y,z]}
 
 export function gateCanopy(ctx,span){
   const {b}=ctx
+  // Looking out of the flag hall at the end of the walk. Keep both
+  // groups on the portico paving and leave the central crossing open.
+  for(const [u,v,a,i] of [[-18.139,-4.315,.446,4],[-17.321,-4.576,.031,5],
+    [-19.882,-5.316,-.447,2],[-18.87,4.638,-.249,5],[-18.003,4.845,-.373,4],
+    [-17.281,4.59,-.258,0],[-20.812,5.044,.436,2]]){
+    const q=span.sub(u,v,a),y=ctx.site.floor(...q())
+    parked(ctx,q.x,y,q.z,q.a,.977,i)
+    ctx.site.block(...q(),.471,1.686,q.a,'prop',y+1.151)
+  }
   // Folded edge flashing, fascia joints, drip moldings and the recessed
   // panel ceiling can also be seen from beneath the cross-campus gateway.
   for(let s of [-1,1]){

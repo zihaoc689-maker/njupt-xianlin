@@ -2,7 +2,55 @@ import assert from 'node:assert/strict'
 import {BufferGeometry,Float32BufferAttribute,InstancedMesh,Mesh,PerspectiveCamera,PlaneGeometry,Scene,Vector3,Vector4} from 'three'
 import {selectRange,tileRanges} from '../src/tile-ranges.js'
 import {mirrorRegion} from '../src/mirror-region.js'
+import {Batch} from '../src/mesh.js'
+import {frame} from '../src/math.js'
+import {topiary} from '../src/topiary.js'
+import {sharedCycle} from '../src/shared-cycles.js'
+import {furnish} from '../src/details.js'
+import {scenerySectors} from '../src/scenery.js'
 import {prepareDraws} from '../src/prepare-draws.js'
+
+// Use real parked bikes (both families) and bushes, not an isolated
+// triangle. A far camera should swap one geometry per group without
+// increasing the number of draws or touching any instance transforms.
+{
+  const ctx={b:new Batch(null,true)},scene=new Scene(),parts=[]
+  const f=frame(4,3)
+  for(const k of [0,2,6,9])for(const x of [0,17])sharedCycle(ctx,f.sub(x,k),0,1,k)
+  for(const x of [0,17]){
+    topiary(ctx,f.sub(x,12),0,3.2,.96,.84)
+    topiary(ctx,f.sub(x,13),0,1.47,1.47,1.47,'privet',true)
+    topiary(ctx,f.sub(x,14),0,3,3,3,'laurel',true)
+  }
+  furnish(ctx,scene,null,parts)
+  const show=scenerySectors(scene,parts),targets=parts.filter(p=>p.lod)
+  assert.equal(targets.length,7)
+  for(const {mesh,lod:{coarse,full,range},x,z} of targets){
+    assert(coarse.index.count<full.index.count*.56,full.name)
+    assert(coarse.boundingSphere.radius<=full.boundingSphere.radius)
+    const matrix=mesh.instanceMatrix,src=matrix.array.slice()
+    show(21,z,465,false,false)
+    assert.equal(mesh.geometry,full)
+    // Nearest member at x=21, independent of the order after culling.
+    show(21+range+1,z,465,false,false)
+    assert.equal(mesh.geometry,full)
+    show(21+range+5,z,465,false,false)
+    assert.equal(mesh.geometry,coarse)
+    show(21+range+.5,z,465,false,false)
+    assert.equal(mesh.geometry,coarse)
+    show(21+range-4,z,465,false,false)
+    assert.equal(mesh.geometry,full)
+    show(x,z,465,true,false)
+    show(x,z,465,false,false)
+    assert.equal(mesh.geometry,full)
+    assert.equal(mesh.instanceMatrix,matrix)
+    assert.deepEqual(mesh.instanceMatrix.array,src)
+    mesh.onBeforeShadow()
+    mesh.onAfterShadow()
+    assert.equal(full.drawRange.count,Infinity)
+  }
+  console.log('Seven model groups retained transforms, near silhouettes and hysteresis.')
+}
 
 // The camera can see a disjoint pair while only the final, short run
 // casts a shadow across the road. Preserve both the gap and original order.
@@ -105,7 +153,7 @@ const renderer={
     uploads++
   }
 }
-const world={scene,ctx:{detail:1},parts:Array(520).fill({mesh:object}),
+const world={scene,ctx:{detail:1},parts:Array(511).fill({mesh:object}),floor:{scene:{children:[object,object]}},
   leaves:{trees:[],preload(){assert.fail('Preloaded grass past the deadline')}},weather:{}}
 try{
   globalThis.performance={now:()=>now}

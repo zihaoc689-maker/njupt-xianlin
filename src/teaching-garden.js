@@ -109,7 +109,7 @@ export function teachingGarden(ctx){
 }
 
 export function teachingCycleBays(ctx){
-  shadeTree(ctx,frame(-31.31,-343.282),.718)
+  shadeTree(ctx,frame(-31.235,-347.719),.676)
   for(let j=0;j<8;j++)shadeTree(ctx,frame(-35.053-6.164*j,-354.791),.663+j%3*.074,'cedar')
   for(let i=0;i<3;i++){
     const g=frame(-39.784-i*15.382,-357.163,Math.PI)

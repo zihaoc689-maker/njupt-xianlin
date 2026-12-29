@@ -68,12 +68,19 @@ export function hall(ctx,f,w,d,floors,type='teach',opt={}){
     solid(ctx,f.sub(u,length*.5),span,d-length,h,color,M.clad,y)
     solid(ctx,f.sub(u,(length-d)*.5),span,length,h-12.584,color,M.clad,12.584,'ceiling')
   }else if(opt.foyer){
-    // The door, walls and walkable floor of this bay belong to room().
-    const {span,length,head}=opt.foyer
-    const side=(w-span)/2
-    for(let s of [-1,1])solid(ctx,f.sub(s*(span+side)*.5,0),side,d,h,color,M.clad)
-    solid(ctx,f.sub(0,-length*.5),span,d-length,h,color,M.clad)
-    solid(ctx,f.sub(0,(d-length)*.5),span,length,h-head,color,M.clad,head,'ceiling')
+    // One or more recessed bays. The stairwell or room owns the finish,
+    // threshold and door colliders inside each opening.
+    const bays=Array.isArray(opt.foyer)?opt.foyer:[opt.foyer]
+    let from=-w/2
+    for(const {span,length,head,offset=0,north=false} of bays){
+      const sign=north?-1:1,to=offset-span/2
+      if(to<from-.001||offset+span/2>w/2+.001)throw Error('Overlapping foyer')
+      if(to>from)solid(ctx,f.sub((from+to)*.5,0),to-from,d,h,color,M.clad)
+      solid(ctx,f.sub(offset,-sign*length*.5),span,d-length,h,color,M.clad)
+      solid(ctx,f.sub(offset,sign*(d-length)*.5),span,length,h-head,color,M.clad,head,'ceiling')
+      from=offset+span/2
+    }
+    if(from<w/2)solid(ctx,f.sub((w/2+from)*.5,0),w/2-from,d,h,color,M.clad)
   }else{
     solid(ctx,f,w,d,h,color,opt.material??M.clad,y)
     b.cub(f,0,y+.46,0,w+.22,.93,d+.22,0x999990,M.rock)

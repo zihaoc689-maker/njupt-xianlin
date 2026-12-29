@@ -120,6 +120,7 @@ kbd {display:inline-flex;align-items:center;justify-content:center;height:21px;m
 .journey {display:flex;width:100%;gap:8px;align-items:center;justify-content:flex-start;padding:9px 13px;margin:0 0 9px;
   color:#e0eaff;background:#253b60;min-height:38px;font-size:12px;border-radius:11px}
 .journey span {font-size:13px;font-weight:680;color:#ffdf9c}
+.journey b {font-weight:500}
 .journey i {margin-left:auto}
 .journey:hover {background:#2b4c77}
 .journey[hidden]{display:none}

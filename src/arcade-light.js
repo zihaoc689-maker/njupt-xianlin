@@ -1,3 +1,4 @@
+import {schoolLighting} from './teaching-light.js'
 import * as T from 'three'
 
 // Metres along the pane, then the inward and outward reaches of its light.
@@ -11,7 +12,7 @@ export function shopLight(site,g,width,inside,outside,rgb,bulb=0){
 export function arcadeLights(site){
   const bounds=new T.Vector4(112,-590,112,420),scale=4
   const w=bounds.z*scale,h=bounds.w*scale
-  const field=new Uint8ClampedArray(w*h*8)
+  const field=new Uint8ClampedArray(w*h*16)
   const axes=new Float32Array(5*w*h)
   for(const {g,width,inside,outside,rgb,bulb} of site.shopLights||[]){
     const half=.5*width,reach=half+Math.max(inside,outside)
@@ -52,10 +53,11 @@ export function arcadeLights(site){
     for(let t=0;t<3;t++)field[k+t]=128+127*f*axes[a+t]
     field[k+3]=255*f*axes[a+3]
   }
-  const tex=new T.DataTexture(new Uint8Array(field.buffer),2*w,h)
+  schoolLighting(site,field,2*w,h)
+  const tex=new T.DataTexture(new Uint8Array(field.buffer),2*w,2*h)
   tex.magFilter=tex.minFilter=T.LinearFilter
   tex.needsUpdate=true
-  return {bounds,tex,fieldWidth:w}
+  return {bounds,tex,fieldWidth:w,fieldHeight:h}
 }
 
 // Moving cast shadows on the pavements. Sample the same luminous rectangles

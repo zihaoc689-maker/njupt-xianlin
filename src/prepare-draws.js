@@ -16,7 +16,16 @@ export async function prepareDraws(renderer,camera,world,deadline,progress){
     if(mesh===weather.glows||mesh.isInstancedMesh||mesh.isMesh&&
       (mesh.material.isMeshPhongMaterial||mesh.material.userData.scenery))moving.push({mesh})
   })
+  // Include both distances even when the player starts far from a model.
+  const variants=new Set()
+  for(const {mesh,lod} of world.parts)if(lod&&!variants.has(lod)){
+    variants.add(lod)
+    parts.push({mesh,geometry:mesh.geometry===lod.full?lod.coarse:lod.full})
+  }
   parts.unshift(...moving)
+  // The floor uses its own shader. Preload its compact sector buffers in
+  // the same bounded batches so the first lobby turn won't compile a pass.
+  for(const mesh of world.floor.scene.children)parts.push({mesh})
   const warm=new Scene(),target=new WebGLRenderTarget(2,2)
   warm.fog=scene.fog
   const pool=[],ranges=new Map(),loaded=new Set()

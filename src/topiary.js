@@ -1,6 +1,6 @@
 import {rng,TAU,dist,middle,lerp} from './math.js'
 import {M} from './mesh.js'
-import {place} from './details.js'
+import {place,distant} from './details.js'
 import {card} from './leaves.js'
 
 // Clipped privet, photinia, purple fringe flower and golden euonymus.
@@ -15,12 +15,13 @@ const foliage={
   laurel:[0x243c20,0x2f511c,0x496826,0x708936,0x668632]
 }
 const round=(v,n)=>Math.sign(v)*Math.abs(v)**n
-function broadCrown(b,kind,detail){
+function broadCrown(b,kind,detail,low=false){
   const rand=rng(378642+kind.length),paint=rng(52588),col=foliage[kind]
   const dark=kind==='laurel'?0x202e18:col[0],bark=0x604d3a
   const polar=(a,r,y)=>[Math.sin(a)*r,y,Math.cos(a)*r]
   const root=[0,-.026,0],fork=[-.041,.234,.018],leader=[.031,.574,-.037]
-  if(!detail){
+  if(low)b.ball(0,.496,0,.324,.317,.326,dark,7,4,M.hedge)
+  if(!detail&&!low){
     b.rod(root,fork,.031,bark,7,.021,M.bark,false)
     b.rod(fork,leader,.022,bark,6,.014,M.bark,false)
   }
@@ -35,7 +36,7 @@ function broadCrown(b,kind,detail){
     const tip=polar(a,distance,h)
     const start=j<10?fork.map((x,i)=>lerp(root[i],x,.421+.055*j)):leader.map((x,i)=>lerp(fork[i],x,.059+.077*(j-10)))
     const knee=polar(a-.158,distance*.583,lerp(start[1],h,.386))
-    if(!detail){
+    if(!detail&&!low){
       b.rod(start,knee,.0123,bark,5,.0083,M.bark,false)
       b.rod(knee,tip,.0088,bark,4,.003,M.bark,false)
       b.ball(...tip,size*.527,size*.553,size*.534,dark,6,4,M.hedge)
@@ -48,28 +49,30 @@ function broadCrown(b,kind,detail){
       const k=rand(-1.26,1.26),q=size*rand(1.062,1.451)*(detail?.673:1)
       const index=y>.732?paint()>.827?3:2:paint()>.674?2:1
       const c=kind==='laurel'?[dark,0x4d6646,0x647d53,0x829456][index]:col[index]
-      if(!detail&&i%5===2)b.rod(tip,[x,y,z],.004,bark,3,.00152,M.bark,false)
+      if(low&&i%2===1)continue
+      if(!detail&&!low&&i%5===2)b.rod(tip,[x,y,z],.004,bark,3,.00152,M.bark,false)
       card(b,detail?14:i%3===0?4:12,x,y,z,q,q*.939,yaw+k,v*(-.916)+.094,c,base,-k,
-        !detail&&i%5===0?.049:0)
+        !detail&&!low&&i%5===0?.049:0)
     }
   }
 }
 
-function shell(b,kind,orb){
+function shell(b,kind,orb,low=false){
   const r=rng(581+kind.length),[dark]=foliage[kind]
   if(orb){
-    b.ball(0,.521,0,.38,.374,.386,dark,14,9,M.hedge,(u,y,v)=>{
+    b.ball(0,.521,0,.38,.374,.386,dark,low?8:14,low?5:9,M.hedge,(u,y,v)=>{
       const m=(1+.024*Math.sin(u*25+v*5))*(1-.159*y*y)
       return [u*m,round(y,.739),v*m]
     })
   }else{
-    b.ball(0,.506,0,.573,.414,.44,dark,14,7,M.hedge,(u,y,v)=>[
+    b.ball(0,.506,0,.573,.414,.44,dark,low?8:14,low?4:7,M.hedge,(u,y,v)=>[
       round(u,.19),round(y,.43)*(.984+.032*Math.cos(39*v+30*u)),round(v,.384)
     ])
   }
   for(let i=0;i<(orb?9:4);i++){
     const x=r(-.32,.32),z=r(-.224,.224)
     const q=[x+r(-.052,.052),.31,z+r(-.097,.097)]
+    if(low)continue
     // Branches on a rounded crown meet at the trunk, also when the
     // same crown is placed up high on a standard tree.
     if(orb)b.rod([0,.002,0],[.78*q[0],.419,.78*q[2]],.016,0x493e2e,5,.009,M.bark,false)
@@ -88,6 +91,7 @@ function shell(b,kind,orb){
     else if(j<46)point=[x,.923,z,.354,.392,a,-1.273]
     else point=[s*.481,h,z,.337,.346,s*Math.PI/2,.1]
     const top=point[1]>.786,idx=top?(kind==='redtip'&&r()>.36?3:r()>.34?2:4):r()>.268?1:2
+    if(low&&j%2===1)continue
     card(b,orb&&j%3===1?12:4,...point,foliage[kind][idx],orb?[0,1.225,0]:[0,.466,0],roll)
   }
 }
@@ -125,7 +129,8 @@ export function topiary(ctx,f,y,width,depth,h,kind='privet',orb=false){
   // several times its length from one edge of the bed to the other.
   const rows=orb?1:Math.max(1,Math.ceil(depth/1.384)),spacing=depth/rows
   if(orb&&Math.max(width,depth,h)>2.484){
-    place(ctx,kind+'-broad',f,y,b=>broadCrown(b,kind,false),177,width,h,depth)
+    const crown=place(ctx,kind+'-broad',f,y,b=>broadCrown(b,kind,false),177,width,h,depth)
+    if(!crown.lod)distant(crown,67,b=>broadCrown(b,kind,false,true))
     place(ctx,kind+'-sprays',f,y,b=>broadCrown(b,kind,true),27,width,h,depth,false)
     return
   }
@@ -133,7 +138,8 @@ export function topiary(ctx,f,y,width,depth,h,kind='privet',orb=false){
   for(let j=0;j<n;j++)for(let k=0;k<rows;k++){
     const g=f.sub(step*(j+.5-n/2),spacing*(k+.5-rows/2))
     const d=rows===1?depth:spacing*1.064
-    place(ctx,id,g,y,b=>shell(b,kind,orb),171,step,h,d)
+    const mass=place(ctx,id,g,y,b=>shell(b,kind,orb),171,step,h,d)
+    if(!mass.lod)distant(mass,orb?52:39,b=>shell(b,kind,orb,true))
     place(ctx,id+'-shoots',g,y,b=>sprouts(b,kind,orb),17,step,h,d,false)
   }
 }

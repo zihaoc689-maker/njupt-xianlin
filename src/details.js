@@ -14,6 +14,18 @@ export function place(ctx,name,f,y,build,range=86,sx=1,sy=1,sz=1,cast=true,tint=
     catalogue.set(name,model)
   }
   model.add(f.x,y,f.z,f.a,sx,sy,sz,tint)
+  return model
+}
+
+// A second index/vertex buffer uses the same instance transforms, sphere,
+// shadow material and draw call. Both variants are built once per design.
+export function distant(model,range,builder){
+  if(model.lod)return
+  const b=new Batch(null,true)
+  builder(b,frame(0,0))
+  const full=model.geometry,coarse=b.bake()
+  full.boundingSphere.union(coarse.boundingSphere)
+  model.lod={full,coarse,range}
 }
 
 export function furnish(ctx,scene,material,parts){
@@ -36,10 +48,20 @@ export function furnish(ctx,scene,material,parts){
       }
     }
     model.flush(scene,parts)
+    if(model.lod){
+      model.lod.coarse.name=name
+      for(let i=start;i<parts.length;i++)parts[i].lod=model.lod
+    }
+    // A nearly 100 m wide cell must not keep every twig and spoke live
+    // just because the nearest plant or wheel crosses its range.
+    if(/-(?:shoots|sprays)$|^dockless-\d+-parts$/.test(name)){
+      const limit=geo.name.endsWith('-shoots')?26:32
+      for(let i=start;i<parts.length;i++)parts[i].fineRange=limit
+    }
     if(count<geo.index.count){
       for(let i=start;i<parts.length;i++){
         const {mesh}=parts[i]
-        mesh.onBeforeShadow=()=>geo.setDrawRange(0,count)
+        mesh.onBeforeShadow=()=>{if(mesh.geometry===geo)geo.setDrawRange(0,count)}
         mesh.onAfterShadow=()=>geo.setDrawRange(0,Infinity)
       }
     }

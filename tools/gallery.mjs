@@ -4,8 +4,10 @@ import {launch} from './browser.mjs'
 import {rideStops,pairs,extras,outdoorPairs} from '../src/visits.js'
 import {eastViews} from '../src/east-views.js'
 import {groveViews} from '../src/grove-views.js'
+import {teachingViews} from '../src/teaching-views.js'
 import {trackViews} from '../src/track-views.js'
 import {all,paired,photoIndex} from './gallery-data.mjs'
+import sharp from 'sharp'
 import {pt,DEG} from '../src/math.js'
 
 const args=process.argv.slice(2),partial=args.filter(a=>a[0]!=='-')
@@ -26,7 +28,8 @@ const batches=old?[
   [filtered.filter(item=>eastViews.includes(item)),process.env.EAST_BASELINE||'.test/before-east/game.html'],
   [filtered.filter(item=>groveViews.includes(item)),process.env.GROVE_BASELINE||'.test/before-grove/game.html'],
   [filtered.filter(item=>trackViews.includes(item)),process.env.TRACK_BASELINE||'.test/before-track/game.html'],
-  [filtered.filter(item=>rideStops.includes(item)&&!trackViews.includes(item)&&!groveViews.includes(item)&&!eastViews.includes(item)&&!item[0].startsWith('third-')&&item[4]!=='37e2371b'),'.test/before-south-video/game.html'],
+  [filtered.filter(item=>teachingViews.includes(item)),process.env.TEACHING_BASELINE||'.test/before-teaching/game.html'],
+  [filtered.filter(item=>rideStops.includes(item)&&!teachingViews.includes(item)&&!trackViews.includes(item)&&!groveViews.includes(item)&&!eastViews.includes(item)&&!item[0].startsWith('third-')&&item[4]!=='37e2371b'),'.test/before-south-video/game.html'],
   [filtered.filter(item=>outdoorPairs.includes(item)),'.test/before-walkway/game.html'],
   [filtered.filter(item=>pairs.includes(item)&&!outdoorPairs.includes(item)),'.test/before/game.html']
 ]:[[filtered,undefined]]
@@ -45,8 +48,12 @@ for(const [shots,source] of batches){
     })
     let count=0,quiet=false
     const clearView=new Set(['east-stall','east-trike','east-readers','e-bikes','lab-path','crest-top','first-approach','gate-shield','westward','wheel-mark','tea-poster','fruit-south','crest-lit','print-shop','print-box','column-bike','lychee-poster','mobile-notices','second-lit','print-flaps','lan-privet','vent-wall','grove-mouth','bulletin-bend','canopy-lane'])
-    const terrainViews=new Set([...groveViews,...trackViews].map(([id])=>id))
+    const schoolClips=new Set(teachingViews.map(row=>row[4]))
+    const terrainViews=new Set([...groveViews,...trackViews,...teachingViews.filter(row=>paired(row))].map(([id])=>id))
     for(const id of terrainViews)clearView.add(id)
+    // Keep the threshold, lift and shallow window views legible when
+    // the camera would otherwise start right behind a passing student.
+    for(const id of ['t1-bamboo','t1-box','t2-wash','t2-pale','t3-closers','t2-garden','t4-lift','t4-bamboo','t4-sink','t4-sashes','t4-flake','t3-southwall','t3-high'])clearView.add(id)
     for(const [id,label,,pose,clip,cue] of shots){
       const [u,v,yaw=0,pitch=0,time=0,third=0,bike=0,lift=0,fov=0,under=0,winter=0]=typeof pose==='string'?[]:pose
       if(clearView.has(id)!==quiet){
@@ -85,9 +92,15 @@ for(const [shots,source] of batches){
       },[id,typeof pose==='string'?pose:null,...pt(u??0,v??0),yaw*DEG,pitch*DEG,time,third,bike,lift,fov,under,winter,previous,cue])
       if(clip&&!old)eyes[id]=eye
       if(bike&&!mounted)console.log('Missing bike',id)
-      if(followGround)assert(offset<.02,'Walking view shifted '+id+' by '+offset)
+      if(followGround||!old&&clip&&schoolClips.has(clip))assert(offset<.02,'Walking view shifted '+id+' by '+offset)
       if(offset>.02)console.log('Adjusted eye',id,offset.toFixed(2))
-      await page.screenshot({path:base+'/'+id+(old?'-old':'')+'.jpg',quality:sample?90:94})
+      const path=base+'/'+id+(old?'-old':'')+'.jpg'
+      if(!sample&&schoolClips.has(clip)){
+        // Keep the window frames, lettering and fine handrails at 1080p.
+        // Encode once, directly from the lossless browser frame.
+        const png=await page.screenshot({type:'png'})
+        await sharp(png).jpeg({quality:86,mozjpeg:true}).toFile(path)
+      }else await page.screenshot({path,quality:sample?90:94})
       count++
       if(count%5===0)console.log(count,label)
     }

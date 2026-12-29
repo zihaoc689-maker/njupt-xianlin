@@ -1,6 +1,7 @@
 import {eastViews} from './east-views.js'
 import {groveViews} from './grove-views.js'
 import {trackViews} from './track-views.js'
+import {teachingViews} from './teaching-views.js'
 
 // Exterior visits derived from the footage. Tuples use the map coordinates
 // u,v, yaw, pitch, light, third person, bike, altitude, FOV, lower deck, winter.
@@ -278,5 +279,6 @@ export const rideStops=[
   ['zhanyou-front','三维通信战邮广场','从低矮弧阶往里走，图腾柱后面是两翼展开的看台和花架。',[1436.22,1519.19,66.06,9,0,0,0,0,56,0,1],'8f928f6d'],
   ...eastViews,
   ...groveViews,
-  ...trackViews
+  ...trackViews,
+  ...teachingViews
 ]

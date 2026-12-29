@@ -4,7 +4,9 @@ uniform vec3 uSun, uPlayer;
 uniform int uReflectionSteps;
 uniform vec4 uBike,uEnclosure,uRoomAxes;
 uniform vec4 uPromenade,uWisteria;
-uniform sampler2D uArcade,uArcadeShade;
+uniform sampler2D uArcade,uArcadeShade,uHallImage;
+uniform vec2 uHallPlane;
+uniform mat4 uHallClip;
 uniform vec4 uShopBounds,uBadgeProjector;
 uniform vec4 uCast[8],uFootprints[8];
 uniform sampler2D uBeamMask;
@@ -231,6 +233,14 @@ vec3 branchLight(vec3 p,vec3 n,vec3 eye,float blade){
   return total/(1.+.28*total);
 }
 
+vec4 shopSample(vec2 q){
+  return texture2D(uArcade,vec2(q.x,min(.49985,q.y*.5)));
+}
+vec4 schoolSample(vec2 p){
+  vec2 q=(p+vec2(212.,382.))/vec2(224.,420.);
+  return texture2D(uArcade,vec2(q.x,max(.50015,.5+q.y*.5)));
+}
+
 void surface(inout vec4 base,out vec3 glow,out float occ) {
   #ifdef CLEAR_PANES
     const int k=41;
@@ -279,6 +289,128 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
     c*=(.86+t.g*.87);
     if(k==1)c*=1.-lineGrid(st/vec2(1.18,.64),vec2(.004,.006))*.15;
     ao*=.83+.17*smoothstep(.1,3.,vWorld.y);
+    break;
+  }
+  case 134: case 140: case 141: {
+    bool granite=k!=134;
+    vec2 tile=st/(granite?vec2(.905,.761):vec2(.604));
+    float seam=lineGrid(tile,vec2(granite?.0042:.0023));
+    vec2 r=texture2D(uRoad,st*.416).rg;
+    float fleck=(r.x-r.y)*.263;
+    float tint=hash(floor(tile))-.5;
+    c*=(.985+fleck*(granite?.913:.264)+tint*(granite?.042:.022))*(1.-.311*seam);
+    ground=normalW.y>.93;
+    if(ground&&granite){
+      // Mineral clouds and small pits break up the reflected strip lights.
+      // The texture and stone boundaries stay fixed while the camera turns.
+      float rock=texture2D(uGrass,st*.341).r;
+      float pits=texture2D(uRoad,st*1.934).g;
+      float layer=grainNoise(st*1.967+floor(tile)*.427)-.5;
+      c*=.744+.547*rock+.899*pits+.163*layer+.088*tint;
+      if(k==140)c*=vec3(1.074,1.042,.914);
+      if(k==141){
+        // Open decks have weathered flame-finished stone. Reflected
+        // light pools across the worn patches without a sharp mirror.
+        float wear=texture2D(uWall,pos*.134).r;
+        float mineral=texture2D(uGrass,pos*.107).r;
+        float cloudy=clamp(.822+.431*mineral+.378*(wear-.43)+.137*tint,.623,1.314);
+        float grain=.075*grainNoise(pos*5.17);
+        c*=(cloudy+grain)*(1.-.223*seam)*mix(vec3(1.),vec3(1.04,.972,.759),uNight);
+        float crossing=1.-smoothstep(42.,61.,abs(pos.x+110.4));
+        float wash=pos.y> -271.&&pos.y< -189.?.148:.101;
+        spec+=c*vec3(1.,.89,.65)*wash*crossing*uNight;
+      }
+      if(k==141&&pos.y< -301.){
+        // Oblique pool crossing the paving under the uncurtained window.
+        float depth=pos.y+324.248;
+        float u=pos.x+127.308+depth*.17;
+        float edge=1.-smoothstep(1.063,1.214+max(depth,0.)*.179,abs(u));
+        float bars=1.-smoothstep(.022,.072+max(depth,0.)*.064,abs(fract(u/.957+.5)-.5));
+        spec+=vec3(.282,.252,.196)*uNight*edge*(1.-.474*bars)*(1.-smoothstep(1.273,6.912,depth))*step(.01,depth);
+      }
+    }
+    if(ground&&eye.y>.017){
+      // Project overhead fixtures onto the polished floor. A thin blurred
+      // secondary image catches the court openings, piers and door reveals.
+      vec2 ray=-eye.xz/max(.051,eye.y);
+      vec4 here=schoolSample(pos);
+      vec2 lampHit=pos+ray*(pos.y> -98.?3.29:3.208);
+      vec4 lamp=schoolSample(lampHit);
+      vec4 mid=schoolSample(pos+ray*1.592);
+      float gloss=(1.-.876*seam)*(.79+fleck*.732)*(.545+.455*smoothstep(.26,.95,1.-eye.y));
+      float shape=lamp.g*lamp.g*(1.-smoothstep(9.,31.,length(ray)))*smoothstep(.039,.286,here.r);
+      float surface=mid.r*(1.-.684*mid.a);
+      vec3 bounce=vec3(.92,.97,1.)*(.115*surface+.036*lamp.r);
+      bounce+=vec3(.731,.863,1.)*.536*max(0.,mid.b-.503);
+      // Tint the reflected LED highlight as well as the indirect spill.
+      float led=smoothstep(.041,.398,.503-lamp.b);
+      vec3 lens=mix(vec3(1.,1.,.981),vec3(1.461,.056,.018),led);
+      bounce+=vec3(1.,.087,.034)*max(0.,.493-lamp.b)*.581;
+      bounce+=lens*shape*(granite?.721:1.075);
+      float backdrop=0.;
+      // The switched-off information display is visible in all three east
+      // foyers. Intersect the reflected ray with its fixed wall plane.
+      if(pos.x> -43.72&&pos.x< -30.43&&ray.x<-.039&&pos.y< -96.){
+        float z=pos.y+(pos.y> -184.?138.24:pos.y> -277.?229.76:325.12);
+        float lift=(-43.206-pos.x)/ray.x;
+        vec2 delta=abs(vec2(z+ray.y*lift,lift-1.832))-vec2(2.691,1.436);
+        backdrop=(1.-smoothstep(-.062,.104,max(delta.x,delta.y)))*(1.-smoothstep(4.316,5.1,abs(z)));
+      }
+      float reach=1.-smoothstep(28.,58.,distanceToEye);
+      float weight=gloss*reach*(k==141?.071:granite?1.:.819);
+      float live=uHallPlane.y*(1.-smoothstep(.026,.064,abs(uHallPlane.x-vWorld.y)));
+      if(live>.003){
+        vec4 projected=uHallClip*vec4(pos.x,uHallPlane.x,pos.y,1.);
+        vec2 screen=projected.xy/projected.w*.5+.5;
+        float edge=1.-smoothstep(.463,.5,max(abs(screen.x-.5),abs(screen.y-.5)));
+        float rough=k==141?3.5:clamp(.677+.042*distanceToEye,1.,2.337);
+        vec3 room=textureLod(uHallImage,screen+vec2(.00042,0.)*fleck,rough).rgb;
+        float visible=live*edge;
+        float reflected=visible*(granite?.502:.339)*weight;
+        c*=1.-reflected;
+        spec+=reflected*room;
+        backdrop*=1.-visible;
+        // Without an occlusion test the classroom tubes also show up on the
+        // other side of a solid wall. Match the analytic glint to the real ray.
+        float source=smoothstep(.365,.771,max(room.g,room.r));
+        bounce=mix(bounce,bounce*.051+source*shape*lens*vec3(.638,.642,.687),visible);
+      }
+      spec+=bounce*weight*(1.-backdrop)*(1.-.393*here.a);
+      c*=1.-(.318*backdrop+.101*mid.a)*weight;
+    }
+    break;
+  }
+  case 135: {
+    float plaster=texture2D(uWall,st/4.).g;
+    float edge=1.-smoothstep(.21,1.317,vWorld.y-.428);
+    c*=.927+.153*plaster-.124*edge+.047*grainNoise(st*7.336);
+    break;
+  }
+  case 136: {
+    vec2 t=st/.602;
+    float line=lineGrid(t,vec2(.0059));
+    float tile=hash(floor(t));
+    c*=(.966+.063*tile)*(1.-.428*line);
+    break;
+  }
+  case 137: {
+    spec+=c*(.525+1.215*uEvening+2.146*uNight);
+    break;
+  }
+  case 138: {
+    float ridge=.5+.5*sin(st.x*48.723+.448*sin(st.y*1.773));
+    float fold=mix(.441,.921,ridge)*(1.-smoothstep(.23,.79,c.g));
+    float reflectance=pow(1.-abs(dot(eye,normalW)),3.);
+    float brightness=step(.615,c.g);
+    spec+=c*(.089+.17*reflectance+(.127+.224*fold+.481*brightness)*uNight);
+    c*=.91-.194*fold;
+    break;
+  }
+  case 139: {
+    float finish=texture2D(uRoad,st*.523).g;
+    float edge=pow(1.-abs(dot(eye,normalW)),3.);
+    c*=.829+.401*finish+.093*grainNoise(st*3.2);
+    spec+=c*(.037+.263*edge);
     break;
   }
   case 86: {
@@ -811,6 +943,13 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
       float rye=smoothstep(-1.,7.,pos.x-westEdge)*(1.-smoothstep(-18.,-8.,pos.x));
       rye*=smoothstep(521.,532.,north)*(1.-smoothstep(621.,653.,north));
       rye*=1.-smoothstep(.12,1.33,vWorld.y);
+      // Winter grass under the sheltered classroom galleries is greener
+      // than the exposed ground on the other side of these buildings.
+      if(pos.x> -182.&&pos.x< -47.&&north>125.&&north<337.){
+        float court=min(abs(pos.x+62.785)-15.34,abs(pos.x+162.23)-19.65);
+        float yard=min(min(abs(north-138.24),abs(north-229.76)),abs(north-325.12));
+        rye=max(rye,1.-smoothstep(-.247,.779,max(court,yard-9.45)));
+      }
       float band=cos(pos.x*.796+pos.y*.101+.127*big.g);
       vec3 cool=c*vec3(.932,1.059,.828)*(.993+.047*band);
       c=mix(c,sward,clamp(.622+.233*open+.117*mixed,.59,.931));
@@ -919,7 +1058,10 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
     c*=mix(.52+.29*seed+.057*gleam+.41*rim,.77,blur);
     spec+=sky*mix(.22+.12*q.y+.26*rim,.26,blur);
     c=mix(c,vec3(.774,.791,.766),mortar*(1.-blur));
-    spec+=vec3(.48,.326,.157)*(.516+.17*seed)*uNight;
+    bool stair=pos.x< -81.&&pos.x> -144.&&pos.y< -96.&&pos.y> -357.;
+    float pane=mix(seed,.5,blur);
+    float refraction=mix(.059*(1.-rim)+.095*rim+.137*pow(max(0.,gleam),6.),.084,blur);
+    spec+=(stair?vec3(.679,.674,.591)*refraction:vec3(.48,.326,.157))*(.516+.27*pane)*uNight;
     break;
   }
   case 76: {
@@ -1175,11 +1317,46 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
       c=mix(c*.56,sheer,fabric);
       spec=mix(spec*.715,outside*vec3(.221,.239,.312)+sp*.61+vec3(.94,.656,.402)*lit*warmth*(.096*uEvening+.67*uNight),fabric);
     }
+    if((k==78||k==5)&&pos.x< -22.&&pos.x> -211.&&pos.y< -23.&&pos.y> -355.){
+      float roomKey=hash(floor(bay*vec2(.5,1.))+vWindowSide*vec2(1.23,1.61));
+      float closed=step(.613,roomKey);
+      float lightUp=step(.361,max(roomKey,r*.512));
+      float wave=(q.x*12.+q.y*.163)*6.2832;
+      float ripple=(.169*sin(wave)+.078*cos(wave*2.))*(1.-smoothstep(1.63,6.14,fwidth(wave)));
+      float drawnPanel=closed*smoothstep(.015,.081,abs(q.x-.38-r*.334));
+      vec3 lamp=mix(vec3(.989,.929,.741),vec3(.924,.968,1.),r);
+      vec3 roomTone=mix(lamp,vec3(.273,.301,.848)*(.67+ripple),drawnPanel);
+      vec3 windows=outside*vec3(.342,.426,.61)*(.57+fr*.263)+sp*.78;
+      windows+=roomTone*lightUp*(.132+.373*q.y+inner.r)*(.187*uEvening+.817*uNight);
+      spec=mix(spec,windows,smoothstep(.032,.71,uEvening+uNight));
+    }
     if(k==21){c*=.43;spec*=.58;}
     if(k==41){
       c=vec3(.018,.063,.071);
       spec=outside*vec3(.67,.82,.99)*.91+sp*.72;
       base.a=.184+.45*fr;
+      // The dark exercise hall at 3 faces the lit north wing of 2.
+      // Reflect that single architectural plane at the actual separation,
+      // independent of the city ray budget and of the individual glass UVs.
+      if(abs(pos.y+209.564)<.023&&abs(pos.x+107.56)<9.03&&eye.z>.26&&uNight>.001){
+        vec2 hit=vWorld.xy+vec2(-eye.x,-eye.y)*(50.558/eye.z);
+        vec2 floorUV=(hit-vec2(-128.5,.497))/vec2(4.201,4.126);
+        vec2 s=abs(fract(floorUV)-.5);
+        float inside=smoothstep(0.,.74,min(hit.y,21.1-hit.y))*smoothstep(0.,2.,min(hit.x+131.,-84.-hit.x));
+        float panel=(1.-smoothstep(.383,.425,s.x))*(1.-smoothstep(.288,.344,s.y));
+        float bar=1.-.62*(1.-smoothstep(.004,.027,abs(fract(floorUV.x*4.)-.5)));
+        float tint=hash(floor(floorUV)+.719);
+        vec3 glow=mix(vec3(.52,.49,1.03),vec3(.98,.991,.923),smoothstep(.31,.51,tint));
+        float intensity=inside*uNight*smoothstep(.26,.64,eye.z);
+        spec+=glow*intensity*panel*bar*(.061+.706*smoothstep(.176,.223,tint));
+        base.a+=.129*intensity;
+      }
+      // The lit lecture room is seen through high windows at a glancing
+      // angle from the cycle lane. Keep the light neutral over the desks.
+      if(abs(pos.y+186.048)<.176&&abs(pos.x+59.2)<8.17&&eye.z<0.){
+        base.a=.106+.201*fr;
+        spec+=vec3(.78,.806,.767)*uNight;
+      }
       // View-dependent reflections in the outside face of the shops.
       // Intersect the reflected ray with the actual ceiling field, using
       // the strips above the parcel bay and the individual downlights.
@@ -1189,7 +1366,7 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
         float up=smoothstep(.021,.251,refl.y);
         float len=clamp((4.494-vWorld.y)/max(.014,refl.y),0.,13.3);
         vec2 top=(pos+refl.xz*len-uShopBounds.xy)/uShopBounds.zw;
-        vec4 fill=texture2D(uArcade,clamp(top*vec2(.5,1.),vec2(.001),vec2(.499,.999)));
+        vec4 fill=shopSample(clamp(top*vec2(.5,1.),vec2(.001),vec2(.499,.999)));
         float dust=texture2D(uRoad,st*.76).g;
         float fall=1.-smoothstep(.532,.828,vWorld.y-.23*grainNoise(st*6.7));
         float side=pow(max(0.,1.-abs(dot(eye,normalW))),3.);
@@ -1770,8 +1947,8 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
     vec2 ray=eye.xz/max(.149,abs(eye.y));
     vec2 base=pos+vec2(vein,ripples)*.337+vec2(tint-.52,heel-.53)*.114-uShopBounds.xy;
     vec2 stLight=vec2(.5,1.)/uShopBounds.zw;
-    vec4 pool=texture2D(uArcade,clamp((base-ray*2.51)*stLight,vec2(0.),vec2(.499,1.)));
-    float bulb=texture2D(uArcade,clamp((base-ray*4.09)*stLight,vec2(0.),vec2(.499,1.))).a;
+    vec4 pool=shopSample(clamp((base-ray*2.51)*stLight,vec2(0.),vec2(.499,1.)));
+    float bulb=shopSample(clamp((base-ray*4.09)*stLight,vec2(0.),vec2(.499,1.))).a;
     float grazing=pow(1.-abs(eye.y),1.83);
     vec3 sheen=pool.rgb*2.652+vec3(.828,.943,1.09)*bulb*3.764;
     spec+=sheen*gloss*(.157+.841*uEvening)*(1.-seam)*(.38+.78*grazing);
@@ -2220,6 +2397,61 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
       spec+=c*vec3(1.,.919,.817)*up*(weight+.084*uEvening+.265*uNight)*indoor*ao;
     }
   }
+  if(pos.x>-211.&&pos.x< -12.&&pos.y> -367.&&pos.y< -19.&&vWorld.y<9.01){
+    vec4 light=schoolSample(pos);
+    float fall=1.-.884*smoothstep(3.589,8.712,vWorld.y);
+    float weight=light.r*fall;
+    // Outside sky light should not fill the unlit end halls. The baked
+    // fixture field keeps the edges of doorways bright, independent of
+    // frame rate and camera direction. Leave self-lit signs untouched.
+    if(uNight>.001&&pos.y< -94.&&pos.x< -31.){
+      float central=1.-smoothstep(3.784,4.43,vWorld.y);
+      float shadeHall=central*(1.-smoothstep(.03,.433,weight));
+      float rear=smoothstep(141.,144.,-pos.x)*step(-275.,pos.y);
+      float darkEnd=1.-smoothstep(12.,14.45,abs(pos.y+(pos.y> -184.?138.24:229.76)));
+      float closed=rear*darkEnd*(1.-smoothstep(196.,198.4,-pos.x));
+      // At the west end of the south passage in Boya, both walls
+      // block the warm exterior lights. Leave the open joins bright.
+      vec2 passage=abs(pos-vec2(-121.288,-218.64));
+      float unlit=1.-smoothstep(-.14,1.87,max(passage.x-3.143,passage.y-1.39));
+      // Beyond the dark passage, light enters the gym along its glazed
+      // sides and from the east corridor. Its ceiling lights stay off.
+      vec2 court=abs(pos-vec2(-107.873,-218.64));
+      float gym=1.-smoothstep(-.573,2.511,max(court.x-7.851,court.y-6.014));
+      float dim=central*uNight*max(unlit,.524*gym);
+      shade.g*=1.-.954*dim;
+      weight*=1.-.568*dim;
+      // Only the back hall of Boya is unlit on both sides. Printed
+      // displays in this hall pick up the same weak ambient light as
+      // their frames, while the exit signs keep their own illumination.
+      float westBoya=smoothstep(180.4,184.,-pos.x)*(1.-smoothstep(12.,16.,abs(pos.y+229.76)));
+      float blackout=westBoya*central*uNight;
+      if(k==8)spec*=1.-.954*blackout;
+      weight*=1.-.518*blackout;
+      shade.g*=1.-.882*blackout;
+      float respite=(.247+.532*max(closed,.932*dim))*uNight*shadeHall;
+      ao*=(1.-respite)*(1.-.628*blackout);
+      if(k==134||k==135||k==136||k==140)spec*=1.-respite*.617;
+      if(k==138)spec*=1.-.851*dim;
+      c.b*=1.-.171*dim;
+    }
+    if(weight>.003){
+      float blend=smoothstep(.05,.455,weight);
+      indoor=max(indoor,blend);
+      float facing=.927+.102*normalW.y+.029*normalW.x-.016*normalW.z;
+      float edge=light.a*(1.-smoothstep(.34,1.566,vWorld.y-.396));
+      float volume=(.196+.166*uEvening+.527*uNight)*weight*(.65+.356*weight);
+      vec3 lamp=vec3(1.071,1.047,.876);
+      lamp+=vec3(.118,.362,.776)*max(0.,light.b-.504);
+      float red=max(0.,.493-light.b);
+      lamp+=vec3(2.784,-1.561,-1.404)*red;
+      c.gb*=1.-.619*red*uNight;
+      volume*=1.-.932*red*uNight;
+      float bounce=(1.-.51*edge)*(1.-.287*max(-normalW.y,0.));
+      spec+=c*lamp*volume*facing*bounce*mix(.604,1.,ao);
+      ao*=1.-edge*.273;
+    }
+  }
   if(uNight+.12*uEvening>.01){
     float groundHeight=min(vWorld.y,abs(vWorld.y-uPlayer.y)+smoothstep(12.,67.,length(pos-uPlayer.xz))*8.);
     // Spill from the continuous cool perimeter strip at the lakeside pavilion.
@@ -2266,14 +2498,14 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
   vec2 shopUV=(pos-uShopBounds.xy)/uShopBounds.zw;
   if(all(lessThan(abs(shopUV-.5),vec2(.5)))&&vWorld.y<6.1){
     vec2 lightUV=vec2(clamp(shopUV.x*.5,.00056,.49944),shopUV.y);
-    vec4 localLight=texture2D(uArcade,lightUV);
+    vec4 localLight=shopSample(lightUV);
     float top=1.-smoothstep(4.6,6.1,vWorld.y);
     float bounce=(.084+.157*uEvening+.759*uNight)*top;
     vec3 spill=localLight.rgb*3.1875;
     vec3 delta=vWorld-uPlayer;
     float contact=1.-.571*exp(-dot(delta.xz,delta.xz)*3.7-abs(delta.y)*1.57);
     if(k!=105&&k!=106&&k!=107&&k!=112&&k!=120){
-      vec4 field=texture2D(uArcade,lightUV+vec2(.5,0.));
+      vec4 field=shopSample(lightUV+vec2(.5,0.));
       vec3 dir=(field.rgb*255.-128.)/127.;
       float cosine=max(0.,dot(normalW,dir));
       float diffuse=mix(.209+.761*cosine,.831,field.a);

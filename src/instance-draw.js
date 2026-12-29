@@ -137,12 +137,16 @@ export function instanceDraw(parts,weather,boxes){
         continue
       }
       if(!g)continue
-      const {bounds,count,bins}=g
+      const {bounds,count,bins}=g,limit2=p.fineRange?p.fineRange*p.fineRange:0
       let draw=0,extra=0,changed=false
       for(let i=0,j=0;i<count;i++,j+=4){
         const x=bounds[j],y=bounds[j+1],z=bounds[j+2],r=bounds[j+3]
         let bin=2
-        if(view&&visible(x,y,z,r)){
+        if(limit2&&(x-origin.x)**2+(z-origin.z)**2>limit2){
+          // These overlays never cast. Their supporting stem, frame or
+          // hedge retains its own silhouette and visibility test.
+          bin=2
+        }else if(view&&visible(x,y,z,r)){
           draw++;bin=0
         }else if(light&&lit(x,y,z,r)){
           bin=1;extra++

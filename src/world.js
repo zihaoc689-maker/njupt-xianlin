@@ -9,6 +9,9 @@ import {plant,vegetation} from './green.js'
 import {eastMotion} from './east-motion.js'
 import {canteenScreens} from './third-signs.js'
 import {winterScreens} from './library-curtain.js'
+import {studyDoors} from './teaching-hall.js'
+import {foyerMirror} from './teaching-mirror.js'
+import {schoolReflection} from './teaching-reflection.js'
 import {makeLake} from './lake.js'
 import {Weather,textures} from './weather.js'
 import {prepareCrest} from './identity.js'
@@ -58,6 +61,8 @@ export async function makeWorld(renderer,progress){
   const parts=[]
   const weather=new Weather(scene,await loading)
   const material=weather.material
+  const floor=schoolReflection(renderer,ctx,weather)
+  const mirror=foyerMirror(renderer,scene,site,floor,weather)
   ground.flush(scene,material,parts,false)
   const start=parts.length,signDepth=detailShadow(weather.u.uLetters)
   b.flush(scene,material,parts,true)
@@ -88,6 +93,7 @@ export async function makeWorld(renderer,progress){
     // Preserve the alpha-cut silhouette of clipped and mature broadleaves.
     if(mesh.castShadow)mesh.customDepthMaterial=/(?:-(trim|broad|ball)$|^grove:broad)/.test(mesh.geometry.name)?leaves.depth:signDepth
   }
+  const study=studyDoors(scene,weather,b.atlas,site.passageDoors)
   const screens=winterScreens(scene,material,b.atlas)
   const restaurant=canteenScreens(scene,material,b.atlas)
   const checkpoint=eastMotion(scene,material,signDepth,b.atlas,site.eastGate)
@@ -125,6 +131,7 @@ export async function makeWorld(renderer,progress){
     weather.tick(x,y,z,t,dt)
     screens(x,y,z,aerial||!weather.winter)
     restaurant(x,y,z,aerial||!weather.winter)
+    study(x,z)
     // The hilltop and raised cameras have a longer atmospheric range. Do not
     // cut the city or its trees off halfway to the visible horizon.
     const reach=aerial?2840:Math.min(1190,537/Math.max(weather.boost,.45))
@@ -135,6 +142,6 @@ export async function makeWorld(renderer,progress){
     leaves.prepare(x,z,aerial,ctx.detail,camera,reach+13,view)
     leaves.blossom(x,z,t,aerial||weather.winter,ctx.detail)
   }
-  return {scene,site,ctx,parts,weather,update,lake,life,traffic,leaves,checkpoint}
+  return {scene,site,ctx,parts,weather,update,floor,mirror,lake,life,traffic,leaves,checkpoint}
 }
 

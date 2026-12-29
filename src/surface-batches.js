@@ -15,14 +15,14 @@ export const groupFor=new Uint8Array(256)
 function assign(group,...ids){
   for(const id of ids)groupFor[id]=group
 }
-assign(reflective,M.window,M.glass,M.pane,M.curtain,M.screen,M.lakeGlass,
+assign(reflective,M.studyGlass,M.window,M.glass,M.pane,M.curtain,M.screen,M.lakeGlass,
   M.windshield,M.paint,M.clearcoat,M.busGlass,M.curtainedGlass,M.frostLite,M.signal)
 assign(street,M.asphalt,M.stripe,M.wornPaint,M.grass,M.curb,M.gutter,M.drain,
   M.avenue,M.field,M.track,M.resinWalk,M.promenade,M.terraceGrass,M.libraryCourt,
   M.sportTile,M.oldTrack,M.laneWhite,M.trackVerge,M.sand,M.trailStone,M.meadowStone,M.winterSward)
 assign(stone,M.paving,M.hatch,M.path,M.forecourt,M.plazaStone,M.westPaving,M.herringbone,
   M.frostStone,M.cutStone,M.oldSteps,M.groveWalk,M.courtBrick,M.sportBrick,M.roadSlab,M.grassGrid,M.gateSquare,M.arcadeStone,
-  M.footworn,M.greenChecks,M.polishedGranite,M.marble,M.blueGranite,M.limestone,M.bank,M.trackBank)
+  M.hallFloor,M.schoolCourt,M.schoolDeck,M.footworn,M.greenChecks,M.polishedGranite,M.marble,M.blueGranite,M.limestone,M.bank,M.trackBank)
 assign(detail,M.foliage,M.crown,M.willow,M.shoot,M.floret,M.vine,M.leaflet,M.bark,M.blade,
   M.limewash,M.planeBark,M.hedge,M.poplar,M.trellis,M.wing,M.glassBrick,M.portico,M.verdigris,
   M.acoustic,M.bronze,M.slopeMesh,M.cobalt,M.mural,M.ceramic,M.litSign,M.lightBox,M.campusName,

@@ -1,5 +1,7 @@
 import sharp from 'sharp'
 import {mkdir,stat,writeFile} from 'node:fs/promises'
+import {teachingCue} from './teaching-reel.mjs'
+import {teachingViews} from '../src/teaching-views.js'
 import {rideStops,pairs,extras} from '../src/visits.js'
 
 // The IDs match the last six digits of the local video names or, for unnamed
@@ -54,12 +56,22 @@ export const films=[
   ['6c435ea8','看台南端和菊苑',7],
   ['00ccf299','起跑线与弯道',7],
   ['d687b09c','南弯道至微型消防站',7],
+  ['6b14a19d','教一 · 求是楼',8,'teach1'],
+  ['87293d1a','教二 · 知行楼',8,'teach2'],
+  ['56e1a3ac','教三 · 博雅楼',8,'teach3'],
+  ['2ef2ebef','教四 · 人工智能学院',8,'teach4'],
+  ['6178eb23','教二教三连廊',8,'link'],
 ]
 
 // A camera can be in open space now but completely obstructed in the
 // original release. Those stops get a single photo instead of a wipe.
 const solo=new Set(['stadium-gate','swing','shop-table','cargo-bike','mei-cross','mei-mart','partners','fire-case',
   'menu-rail','lan-parcels','lan-pickup','orange-ladder','print-table','coffee-stand','print-court','book-return','fruit-pass'])
+// The previous version had sealed walls across the new interior paths.
+// Only the four approaches and the lane have an unobstructed baseline.
+const entrances=new Set(['t1-portland','t1-entry','t1-columns','t2-entry','t3-entry','t4-entry','link-shed',
+  'link-lane','link-trikes','link-portico','link-steps','link-west','link-end'])
+for(const [id] of teachingViews)if(!entrances.has(id))solo.add(id)
 export const paired=([id])=>!solo.has(id)
 export const all=[...rideStops,...pairs,...extras]
 // Video seeking belongs to the album only. Daytime view stops must
@@ -99,7 +111,7 @@ const rideCue={
 export async function photoIndex(base){
   const labels=all.map(row=>{
     const [id,title,text,pose,clip,cue]=row
-    return {id,title,text,cue:cue??rideCue[id],compare:!extras.includes(row)&&paired(row),
+    return {id,title,text,cue:cue??teachingCue[id]??rideCue[id],compare:!extras.includes(row)&&paired(row),
       ...(clip?{clip,cycling:!!pose[6],dusk:pose[4]===1,night:pose[4]===2}:{})}
   })
   const data='window.walkFilms = '+JSON.stringify(films)+'\nwindow.walkFrames = '+JSON.stringify(labels,null,2)+'\n'

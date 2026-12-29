@@ -134,7 +134,7 @@ function compare(a,b,c){
 // mesh buffers, or counting unrelated vertical faces of the fence and lights.
 class Paving extends Batch{
   tri(a,b,c,tint,m){if(m===M.curb&&Math.min(a[1],b[1],c[1])<-.1)return
-    if([M.asphalt,M.footworn,M.trailStone,M.greenChecks,M.winterSward,M.arcadeStone,M.groveWalk,M.courtBrick,M.sportBrick,M.roadSlab,M.grassGrid,M.resinWalk,M.gravel,M.tile,M.paving,M.herringbone,M.plazaStone,M.westPaving,M.cutStone,M.gateSquare,M.forecourt,M.libraryCourt,M.avenue,M.promenade,M.path,M.meadowStone,M.curb,M.step,M.gutter].includes(m))compare(a,b,c)}
+    if([M.asphalt,M.footworn,M.schoolDeck,M.trailStone,M.greenChecks,M.winterSward,M.arcadeStone,M.groveWalk,M.courtBrick,M.sportBrick,M.roadSlab,M.grassGrid,M.resinWalk,M.gravel,M.tile,M.paving,M.herringbone,M.plazaStone,M.westPaving,M.cutStone,M.gateSquare,M.forecourt,M.libraryCourt,M.avenue,M.promenade,M.path,M.meadowStone,M.curb,M.step,M.gutter].includes(m))compare(a,b,c)}
   quad(a,b,c,d,tint,m){this.tri(a,b,c,tint,m);this.tri(a,c,d,tint,m)}
   box(){}
   post(){}

@@ -2,6 +2,7 @@ import {TAU,pt,pts,along,dist,lerp,offset,frame,rng,arc,clamp,smooth,curve} from
 import {groveAxis as F,groveLine} from './grove-plan.js'
 import {E,lockerWall} from './east-plan.js'
 import {diningTwo} from './blocks.js'
+import {halls} from './teaching-plan.js'
 import {marketWalk} from './meilan-walk.js'
 import {clearSegment} from './navigation.js'
 import {walkingLine} from './pavement.js'
@@ -113,6 +114,7 @@ export function schedule(ctx){
     stationary(...f(0,-.69),a+Math.PI+r(-.3,.3))
   }
   for(const seat of ctx.seats){
+    if(seat.hall100||seat.club||seat.flatClass||seat.sideClass)continue
     if(seat.sport){
       if(r()<.009)person({x:seat.x,z:seat.z,a:seat.a+Math.PI,sit:true,seat,speed:0,pack:false,book:false})
       continue
@@ -411,6 +413,41 @@ export function schedule(ctx){
   stationary(...F(-262.871,27.031),F.a+Math.PI,{pack:false})
   path([F(-246.554,21.07),F(-253.979,20.806),F(-254.701,17.856),F(-280.132,18.116)],48,true)
   path([F(-336.644,12.63),F(-336.573,-7.99),F(-348.247,-23.694)],55,true)
+  // Students returning from evening classes. Each direction stays on its
+  // own side of the aisles, rounding the corners before crossing the lobby.
+  r=rng(587564)
+  for(const h of halls.slice(1))for(const dir of [1,-1]){
+    const first=h.id===1,e=(first?-33.128:-39.731)+dir*.398
+    const w=(first?-78.144:h.id===4?-184.11:-184.198)-dir*.429
+    const z=(first?11.412:11.079)+dir*.424
+    const bypass=first?[]:dir>0?[[w+9,z],[w+15,z-.327],[-148,z-.327],[h.id===4?-142.431:-144,h.id===4?z-.356:z],...(h.id===4?[[-139.346,z]]:[])]:
+      // The blue bins are beside the last pillar of the south gallery.
+      // Take a small step toward the centre before passing them.
+      h.id===2||h.id===4?[[-54,z],[-50,z+.249],[-45,z+.249],[-42.991,z]]:[]
+    // Give the projecting leaf in 2 and the corner of the landing in 1
+    // the same clearance as the player, in both directions.
+    const ajar=h.id===2&&dir<0?[[-112,-z],[-115.62,-z-.217],[-118,-z-.217],[-122.361,-z]]:
+      h.id!==4?[]:dir>0?[[-84,-z],[-87,-z+.234],[-91,-z+.234],[-94,-z]]:
+      [[-96,-z],[-98.5,-z-.248],[-101.6,-z-.248],[-106,-z],[-124,-z],[-127.2,-z-.243],[-129.64,-z-.243],[-132,-z]]
+    const corner=first&&dir>0?w+.258:w
+    const loop=curve([[e,0],[e,-z+2.386],[e,-z],[e-2.086,-z],...ajar,[w+2.228,-z],
+      [w,-z],[w,-z+2.099],[corner,z-2.24],[corner,z],[w+2.199,z],...bypass,[e-2.169,z],
+      [e,z],[e,z-2.318],[e,0]].map(([x,z])=>h.f(x,z)),false,2)
+    if(dir<0)loop.reverse()
+    const before=actors.length
+    follow(loop,first?120:dir>0?101:79,true)
+    const speed=r(1.22,1.52)
+    for(let i=before;i<actors.length;i++){
+      const a=actors[i]
+      a.teaching=h.id
+      if(first)a.start=(a.start+14.26)%a.d
+      a.speed=speed
+      a.parka=r()<.57
+    }
+  }
+  for(const seat of ctx.seats)if(seat.reading){
+    person({x:seat.x,z:seat.z,a:seat.a+Math.PI,sit:true,seat,speed:0,size:r(.97,1.035),pack:false,book:false})
+  }
   return actors
 }
 

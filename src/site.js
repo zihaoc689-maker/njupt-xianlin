@@ -80,6 +80,8 @@ export class Site {
   signs=[]
   platforms=[]
   rooms=[]
+  hallFloors=[]
+  corridors=new Grid()
   pads=[]
   constructor(){
     for(const shape of [walkBoundary,...lakes]){
@@ -211,8 +213,13 @@ export class Site {
   valid(x,z,r=.38,feet=Infinity) {
     return contains(walkBoundary,x,z)&&!inLake(x,z)&&!this.blocked(x,z,r,this.ground(x,z,feet))
   }
+  inTeachingHall(x,z){
+    for(const zone of this.corridors.at(x,z))if(inRect(x,z,zone))return true
+    return false
+  }
   roomAt(x,z,pad=0){
-    return this.rooms.find(room=>inRect(x,z,room,pad))
+    for(const r of this.rooms)if(inRect(x,z,r,pad))return r
+    for(const r of this.corridors.at(x,z))if(inRect(x,z,r,pad))return r
   }
   bikeSurface(x,z,pad=.12,feet=Infinity){
     if(onSpit(x,z)||this.roomAt(x,z,pad+.12))return false
