@@ -1,6 +1,6 @@
 {
   "name": "xianlin-campus",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "private": true,
   "type": "module",
   "description": "南邮仙林漫游 · 离线 3D 校园步行和骑行",

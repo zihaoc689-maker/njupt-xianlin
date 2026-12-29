@@ -1,4 +1,5 @@
-import {TAU,pt,pts,along,dist,lerp,offset,frame,rng,arc,clamp,smooth} from './math.js'
+import {TAU,pt,pts,along,dist,lerp,offset,frame,rng,arc,clamp,smooth,curve} from './math.js'
+import {groveAxis as F,groveLine} from './grove-plan.js'
 import {E,lockerWall} from './east-plan.js'
 import {diningTwo} from './blocks.js'
 import {marketWalk} from './meilan-walk.js'
@@ -393,6 +394,23 @@ export function schedule(ctx){
   stationary(...E(-16.236,-20.133),E.a-1.432,{book:true})
   stationary(...E(-14.592,-14.228),E.a-1.38,{book:false})
   stationary(...lockerWall(7.663,1.103),lockerWall.a,{pack:true})
+  // The two students keep different sides of the narrow walk. The bike
+  // returns on the service roads, so it never reverses on the spot.
+  r=rng(135217)
+  const end=groveLine.lengthM,steps=Math.round(end/1.133)
+  follow(Array.from({length:steps+1},(_,i)=>groveLine(end*i/steps,.537)()),96)
+  Object.assign(actors.at(-1),{parka:true,pack:false,grove:true})
+  const way=Array.from({length:steps+1},(_,i)=>groveLine(4+(end-8)*i/steps,-.652)())
+  const ride=curve([way.at(-1),F(-199.466,17.67),F(-199.356,13.77),
+    F(-197.409,-51.552),F(-197.367,-56.108),F(-193.06,-56.116),
+    F(-49.446,-56.106),F(-45.813,-56.116),F(-45.801,-51.6),
+    F(-45.801,16.13),F(-45.801,20.164),way[0]],false,3)
+  follow(way.concat(ride.slice(1)),461,true,false,0,3.968)
+  const groveRider=actors.at(-1)
+  Object.assign(groveRider,{grove:true,pack:true,book:false,frame:1,start:(groveRider.d+76.3-74.68*groveRider.speed)%groveRider.d})
+  stationary(...F(-262.871,27.031),F.a+Math.PI,{pack:false})
+  path([F(-246.554,21.07),F(-253.979,20.806),F(-254.701,17.856),F(-280.132,18.116)],48,true)
+  path([F(-336.644,12.63),F(-336.573,-7.99),F(-348.247,-23.694)],55,true)
   return actors
 }
 

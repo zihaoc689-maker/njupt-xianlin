@@ -141,10 +141,10 @@ function leafy(ctx){
     }
   }
   for(let [i,x] of [-35.342,-31.216,-17.923,-13.182,1.953,6.216,10.234,14.612,19.554,23.772,28.667].entries()){
-    shrub(ctx,f.sub(x,18.823,i*.725),-.117,i%4===1?2.08:1.962,1.663+.126*(i%3),.356,i%4===1?'privet':'laurel')
+    shrub(ctx,f.sub(x,18.823,i*.725),-.117,i%4===1?2.249:2.063,1.582+.122*(i%3),.342,i%4===1?'privet':'laurel')
   }
-  for(let [x,d,z] of [[21.694,57.673,29.31],[-38.747,21.525,35.444],[-55.122,-48.903,21.414],[-55.224,-48.964,29.193]]){
-    border(ctx,f(x,z),f(d,z),-.118,1.232,.974,'laurel')
+  for(let [x,d,z] of [[21.694,57.673,29.31],[-38.747,21.525,35.444],[-55.122,-48.903,21.72],[-55.224,-48.964,29.193]]){
+    border(ctx,f(x,z),f(d,z),-.118,1.232,z===29.31?1.202:.974,z===29.31?'redtip':'laurel')
   }
   for(let [z,t] of [[-11.811,18.209],[21.832,28.673],[-34.767,-18.164]]){
     border(ctx,f(-55.622,z),f(-55.622,t),-.117,1.266,1.041,'redtip')
@@ -170,9 +170,17 @@ function leafy(ctx){
 
 function vehicles(ctx){
   const {site}=ctx,S=site.services
-  S.southLot=grassBays(ctx,S,f.sub(-8.541,31.535,Math.PI),22,2.731,6.074,{1:5,3:7,21:0})
-  S.westLot=grassBays(ctx,S,f.sub(-51.536,3.213,quarter),11,2.759,6.197,{},[7,8,9,10])
+  S.southLot=grassBays(ctx,S,f.sub(-8.541,31.535,Math.PI),22,2.731,6.074,
+    {0:0,1:5,2:2,3:7,4:0,5:1,7:0,8:5,9:2,11:3,13:5,14:2,15:0,16:3,17:0,19:5,20:0,21:0})
+  S.westLot=grassBays(ctx,S,f.sub(-51.536,3.213,quarter),11,2.759,6.197,{0:1,1:5,2:0,3:5,4:0,5:6,6:2},[7,8,9,10])
+  S.endBays=grassBays(ctx,S,f.sub(-51.71,25.479,quarter),2,2.833,5.917,{0:'crossover',1:2})
+  // The side road runs between the nose-in bays and the loading area.
+  // Keep its turn, the dropped kerb and the side ramp free of vehicles.
+  for(let x of [51.741,54.073,56.401])stripe(ctx.b,f(x,16.181),f(x,21.313),.067,cream,-.035)
+  stripe(ctx.b,f(51.741,16.181),f(56.401,16.181),.061,cream,-.035)
+  S.parked.push(parkedCar(ctx,f.sub(55.286,18.739,Math.PI-.021),paving,2))
   S.parked.push(parkedCar(ctx,f.sub(52.869,18.582,Math.PI-.019),paving,3))
+  S.parked.push(parkedCar(ctx,f.sub(32.296,21.297,-quarter+.014),paving,0))
   // The three small bicycles in front of the red lettering are inside
   // the service apron, clear of the side ramp and the hatching.
   for(const [u,v,id,angle] of [[31.978,18.214,9,-.07],[32.872,18.239,7,.113],[33.716,18.068,9,.065],
@@ -181,10 +189,11 @@ function vehicles(ctx){
     sharedCycle(ctx,g,paving,.98,id)
     S.cycles.push(site.block(...g(),.544,1.672,g.a,'prop',1.125))
   }
-  for(let [x,z,id,a,y=paving] of [[20.477,21.693,2,.194],[13.936,21.551,1,-.09],[3.559,21.593,0,.089],
+  for(let [x,z,id,a,y=paving] of [[19.296,21.708,1,-.116],[15.746,21.796,1,-.195],[20.477,21.693,2,.194],[13.936,21.551,1,-.09],[3.559,21.593,0,.089],
     [.081,21.526,1,-.231],[-2.391,21.883,0,.257],[-3.317,21.82,1,.142],[-13.789,21.562,1,-.019],
+    [5.593,21.767,3,.094],[1.473,21.873,1,-.083],[-1.075,21.733,0,.044],[-15.923,21.697,2,-.136],
     [-39.349,1.589,0,1.771,.287],[-39.275,12.667,1,1.407,.287],[-39.226,13.699,3,1.632,.287]]){
-    S.cycles.push(electricBike(ctx,f.sub(x,z,a),y,id,1))
+    S.cycles.push(electricBike(ctx,f.sub(x,z,a),y,id,1,x>0&&id===1?2:0,x===5.593?1:0))
   }
 }
 
@@ -225,11 +234,11 @@ export function serviceGarden(ctx){
 export function serviceTrees(ctx){
   const {site}=ctx,S=site.services
   for(let [i,[x,z]] of [[-31.972,37.132],[-38.54,37.274],[-45.125,36.819],[-51.817,36.101],
-    [-57.162,24.028],[-57.34,15.81],[-57.312,8.317],[-57.291,.976],[-57.217,-6.886],
+    [-57.162,24.028],[-56.967,17.594],[-57.312,8.317],[-57.291,.976],[-57.217,-6.886],
     [-55.772,-18.979],[-50.436,-18.838],[-51.359,-26.516],[-51.608,-32.958]].entries()){
     const g=f.sub(x,z,1.816*i)
     if(site.roadAt(...g(),.722)||!site.valid(...g(),.66))continue
-    bareTree(ctx,g,.991+i%4*.037)
+    bareTree(ctx,g,.991+i%4*.037,false,false,{plane:true})
   }
   // The near row runs from the palms to the first bay. Behind it a
   // second row continues all the way along the outer edge of the lot.

@@ -288,7 +288,7 @@ export class Site {
     for(let t=.12;t<limit;t+=.105){
       const x=from.x+t*direction.x,y=from.y+t*direction.y,z=from.z+t*direction.z
       const ceiling=this.patio?.soffit(x,z)||this.gymPass?.soffit(x,z)||this.standPass?.soffit(x,z)||this.eastPass?.soffit(x,z)||0
-      if(this.activity?.stair?.occluded(x,y,z)||y<this.ground(x,z,y<ceiling-.195?0:Infinity)+.2||this.blocked(x,z,.23,y,true))return Math.max(.08,t-.13)
+      if(this.activity?.stair?.occluded(x,y,z)||this.grove?.stair?.occluded(x,y,z)||y<this.ground(x,z,y<ceiling-.195?0:Infinity)+.2||this.blocked(x,z,.23,y,true))return Math.max(.08,t-.13)
     }
     return limit
   }

@@ -4,6 +4,7 @@ export const site='https://zihaoc689-maker.github.io/njupt-xianlin/'
 export const routes={
   '':['南门出发','走进南门，自由步行或骑车探索校园。','FREE WALK'],
   'walk/meilan':['梅兰夜行','从南二食堂，沿梅兰一条街走到南一。','NIGHT WALK'],
+  'walk/grove':['林间漫步','从事务中心穿过树林，走到计算机学科楼。','GROVE WALK'],
   'walk/east':['东门漫步','从取餐柜穿过门岗，沿战邮路去仙林邮局。','EAST GATE'],
   'ride/third':['环骑南三','沿青春路绕南三食堂一周，回到蓝色门头前。','CANTEEN LOOP'],
   'ride/dingshan':['鼎山骑行','从南门出发，沿鼎山东路骑到战邮广场。','BIKE RIDE']
@@ -17,9 +18,13 @@ export function drawInvitation(canvas,photo,route,modules){
   const [title,description,mode]=routes[route]
   const font='"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif'
   const navy='#112f40',green='#096a63',mist='#f7f8f2',gold='#ffdb8b'
-  function text(value,x,y,size,weight,color,align='left'){
+  function text(value,x,y,size,weight,color,align='left',width=Infinity){
     c.fillStyle=color
     c.font=weight+' '+size+'px '+font
+    if(Number.isFinite(width)){
+      const measured=c.measureText(value).width
+      if(measured>width)c.font=weight+' '+Math.floor(size*width/measured)+'px '+font
+    }
     c.textAlign=align
     c.fillText(value,x,y)
   }
@@ -41,7 +46,8 @@ export function drawInvitation(canvas,photo,route,modules){
   box(60,818,8,30,green)
   text('3D 校园探索    /    '+mode,86,843,25,650,green)
   text(title,56,948,70,720,navy)
-  text(description,60,1012,30,450,'#38545c')
+  // Keep a 30 px gutter before even the widest QR quiet zone.
+  text(description,60,1012,30,450,'#38545c','left',564)
   text('扫码或长按识别，即可游玩',60,1112,31,650,green)
   box(470,1098,100,3,green)
   c.lineWidth=3

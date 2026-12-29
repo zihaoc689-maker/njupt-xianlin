@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {basin,bridgeLine as bridges} from './basins.js'
 import {eastApproach,postalLanes} from './east-plan.js'
+import {groveRoads,groveExit} from './grove-plan.js'
 import {gateApproaches} from './perimeter.js'
 import {chestnutStairs} from './hill-steps.js'
 import {eastWalk,promenadePaving} from './dingxin.js'
@@ -142,20 +143,25 @@ export function layRoads(site){
   site.plaza(...peach(.862,-3.011),11.247,6.445,peach.a,'stone')
   trail('登山步道',1191,1902,1192,1874,1168,1844,1180,1802,1144,1752,1148,1716,1142,1681,1142,1656)
   trail('登山步道',1142,1656,1142,1635,1101,1611,1136,1581,1203,1540,1219,1495,1296,1447,1394,1430,1421,1454,1451,1476,1455,1489,1441,1506,1423,1495,1415,1488)
-  const orchard=trail('鼎山环路',980,1800,966,1832,947,1831,951,1737,945,1665,910,1582,1067,1454,1246,1417,1361,1343,1396,1344)
-  orchard.slabs=true
+  // The hill path comes down to the east side of the humanities block.
+  // The concrete shortcut across the meadow is a separate, level walk.
+  road('鼎山环路',2.76,[...pts(980,1800,966,1832,947,1831,951,1737,945,1665,910,1582),
+    ...blocks(serviceCenter,[-246,36.19],[-220.3,32.616],[-207.813,29.84],[-207.813,19.327])],0,'trail',2)
+  const meadow=curve(pts(1067,1454,1246,1417,1361,1343,1396,1344),false,2).slice(-11)
+  const stones=road('草地汀步',2.19,meadow,0,'trail')
+  stones.draw=b=>meadowSlabs(b,site,meadow,stones)
   trail('鼎山环路',1212,1973,1317,1921,1362,1841,1377,1752,1400,1627,1415,1488).running=true
   // Western academic quarter and northern residences.
   const lab=(...p)=>lane(training,...p),ne=(...p)=>lane(northeast,...p)
   const west=(...p)=>lane(faculty,...p)
-  const scienceNorth=lab([-146,-29],[-27,-26],[137,-23])
+  const scienceNorth=groveRoads(site,road).west
   // Between the two laboratories the avenue has a continuous planted
   // kerb. The internal lane turns behind the hedge, not across the walk.
   const scienceCourt=lab([-137.194,27],[30,27])
   const labCross=lab([-157,78],[30,79],[30,137])
   lab([30,-190],[30,79])
   lab([-38,-26],[-38,79])
-  lab([139,-192],[138,-98],[136,-23])
+  road('',4.1,[training(139,-192),training(138,-98),serviceCenter(...groveExit)],0)
   site.labAccess=road('',4.1,[labTurn,...curve([labCourt(-47.09,65.2),training(-21,-154),
     labCourt(-53.89,57.23)],false,2),training(30,-154)],0)
   const spur=road('',4.1,[...blocks(training,[30,-99],[173,-99]),activities(-14.311,36)],0)
@@ -280,10 +286,9 @@ export function layRoads(site){
     b.floor(x,-.036,(z+v)/2,walk,v-z,0xccc8bd,0,M.paving)
     for(const s of [-1,1])b.floor(x+s*(walk+edging)*.5,-.036,(z+v)/2,edging-.004,v-z,0x9a9d94,0,M.curb)
   }
-  // Keep the old pedestrian connection to the loop around Dingshan
-  // clear of the grass-block parking bays, past the end of the lawn path.
-  site.services.lawn=road('',2.472,blocks(serviceCenter,[-45.416,-14.267],[-65.663,-14.267],
-    [-69.121,-10.411],[-76.277,34.218]),0,'path')
+  // The paving ends at the two benches behind the parking bays. There
+  // is open grass between them and the first bend of the grove walk.
+  site.services.lawn=road('',1.634,blocks(serviceCenter,[-45.416,-14.267],[-65.663,-14.267]),0,'path')
   site.activity.east=act(5.268,[77,10.227],[95.66,10.227])
   // Two parallel service lanes between teaching blocks 3 and 4.
   // The north one rejoins the existing paved walk at the inner crossing.
@@ -402,11 +407,7 @@ export function renderRoads(b,site){
       continue
     }
     if(trail||sidewalk){
-      if(r.slabs){
-        const split=path.length-11
-        band(b,path.slice(0,split+1),w+.24,-.037+height,0xd0b792,M.path,site.land)
-        meadowSlabs(b,site,path.slice(split),r)
-      }else if(r===site.peach.route)band(b,path,w,-.037+height,0xb8b6ad,M.cutStone,site.land)
+      if(r===site.peach.route)band(b,path,w,-.037+height,0xb8b6ad,M.cutStone,site.land)
       else if(trail)band(b,path,w+.24,(r.running?-.047:-.037)+height,r.running?0xc97f67:0xd0b792,M.path,site.land)
       else {
         band(b,path,w+.24,-.046+height,0xafa295,M.gravel)
@@ -483,17 +484,20 @@ export function terrain(b,site) {
   // Cut out the joined basin, retaining the original flat meadow beyond
   // its bounds. Keep the inner perimeter identical to the bank mesh.
   const patch=(left,right,north,south)=>b.floor((left+right)*.5,-.118,(north+south)*.5,right-left,south-north,0x96b96a,0,M.grass)
-  // Frame the rotated mouth of the activity-centre garage with a local
-  // triangulated patch. Do not leave the flat meadow inside the ramp.
-  const slot=site.activity?.ramp?.hole
-  if(slot){
-    const xs=slot.map(p=>p[0]),zs=slot.map(p=>p[1])
+  // The garage ramp and both woodland channels cut below the grass.
+  const holes=[site.activity?.ramp?.hole,site.grove?.swale.hole,site.grove?.meadow.hole].filter(Boolean)
+  if(holes.length){
+    const points=holes.flat(),xs=points.map(p=>p[0]),zs=points.map(p=>p[1])
     const l=Math.min(...xs)-2,r=Math.max(...xs)+2,n=Math.min(...zs)-2,s=Math.max(...zs)+2
     patch(-5120,5120,-5730,n);patch(-5120,5120,s,-180)
     patch(-5120,l,n,s);patch(r,5120,n,s)
-    const edge=[[l,n],[r,n],[r,s],[l,s],...slot].map(p=>new T.Vector2(...p))
+    const vector=p=>new T.Vector2(...p)
+    const frame=[[l,n],[r,n],[r,s],[l,s]].map(vector)
+    const edge=[...frame,...points.map(vector)]
     const at=i=>[edge[i].x,-.118,edge[i].y]
-    for(const [i,j,k] of T.ShapeUtils.triangulateShape(edge.slice(0,4),[edge.slice(4)]))
+    site.grove?.swale.draw(b)
+    site.grove?.meadow.draw(b)
+    for(const [i,j,k] of T.ShapeUtils.triangulateShape(frame,holes.map(loop=>loop.map(vector))))
       b.tri(at(i),at(k),at(j),0x96b96a,M.grass)
   }else patch(-5120,5120,-5730,-180)
   patch(-5120,5120,64,4170)

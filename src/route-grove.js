@@ -113,7 +113,7 @@ const gardenTones=[0x548243,0x79a448,0x406e32,0x497c31,0x8caf46,0x548738]
 
 // Reuse the same branch stations for the close twigs and growing tips.
 // A separate random stream for leaves keeps the wood identical in both seasons.
-function avenueTree(b,id,part,small,lean=false,sleeve=false){
+function avenueTree(b,id,part,small,lean=false,sleeve=false,plane=false){
   const timber=part==='wood',spray=part==='leaves',leaf=rng(13227+684*id)
   const r=rng(id*366+224),twig=rng(id*95+561)
   const {h,point}=treeStem(r,id,small,lean)
@@ -135,7 +135,7 @@ function avenueTree(b,id,part,small,lean=false,sleeve=false){
       const a=between(base[1],knots[0],t-.014),c=between(base[1],knots[0],t+.014)
       b.rod(a,c,collar*(1.31-.24*t),0x36505d,10,collar*(1.31-.24*t),M.metal)
     }
-    sweep(b,knots,knots.map((v,j)=>collar*(1-j*.146)),wood,M.bark,7)
+    sweep(b,knots,knots.map((v,j)=>collar*(1-j*.146)),plane?0xe9deca:wood,plane?M.planeBark:M.bark,plane?11:7)
   }
   const polar=(p,a,l,y)=>[p[0]+Math.cos(a)*l,p[1]+y,p[2]+Math.sin(a)*l]
   for(let j=0;j<(small?8:16);j++){
@@ -144,7 +144,7 @@ function avenueTree(b,id,part,small,lean=false,sleeve=false){
     const y=small?r(.851,1.87):r(1.862,3.416)
     const joint=polar(start,a-.26,d*.288,y*.444)
     const tip=polar(joint,a,d*.724,y*.559)
-    if(timber)sweep(b,[start,joint,tip],small?[.069,.043,.011]:[.053,.04,.012],wood,M.bark,5)
+    if(timber)sweep(b,[start,joint,tip],small?[.069,.043,.011]:[.053,.04,.012],plane?0xcac0ae:wood,plane?M.planeBark:M.bark,5)
     for(let k=0;k<5;k++){
       // Interpolate all three coordinates at ONE station on the parent.
       const p=k===4?tip:between(joint,tip,r(.008,.887))
@@ -181,9 +181,9 @@ function avenueTree(b,id,part,small,lean=false,sleeve=false){
 }
 export function bareTree(ctx,f,height,small=false,lean=false,planting=null){
   const r=Math.abs(Math.floor((f.x+f.z)*131))%4,y=planting?.y??ctx.site.floor(...f())
-  const sleeve=!!planting?.sleeve
-  const id=(sleeve?'arena-wrapped-':small?'orchard-':lean?'bare-poplar-lean-':'bare-poplar-')+r
-  place(ctx,id,f,y,b=>avenueTree(b,r,'wood',small,lean,sleeve),small?122:173,height,height,height)
+  const sleeve=!!planting?.sleeve,plane=!!planting?.plane
+  const id=(plane?'bare-plane-':sleeve?'arena-wrapped-':small?'orchard-':lean?'bare-poplar-lean-':'bare-poplar-')+r
+  place(ctx,id,f,y,b=>avenueTree(b,r,'wood',small,lean,sleeve,plane),small?122:173,height,height,height)
   place(ctx,id+'-twig',f,y,b=>avenueTree(b,r,'twigs',small,lean),small?46:63,height,height,height,false)
   place(ctx,'spring-leaf-'+id,f,y,b=>avenueTree(b,r,'leaves',small,lean),small?122:173,height,height,height)
   ctx.site.pole(...f(),(small?.121:.171)*height,'tree',y+(small?5:12)*height)

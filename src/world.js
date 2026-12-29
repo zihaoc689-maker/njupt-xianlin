@@ -86,7 +86,7 @@ export async function makeWorld(renderer,progress){
     if(mesh.geometry.name.startsWith('lilac-fall-'))parts[i].flowering=true
     if(mesh.geometry.name.startsWith('e-bike:quilt'))parts[i].winter=true
     // Preserve the alpha-cut silhouette of clipped and mature broadleaves.
-    if(mesh.castShadow)mesh.customDepthMaterial=/-(trim|broad|ball)$/.test(mesh.geometry.name)?leaves.depth:signDepth
+    if(mesh.castShadow)mesh.customDepthMaterial=/(?:-(trim|broad|ball)$|^grove:broad)/.test(mesh.geometry.name)?leaves.depth:signDepth
   }
   const screens=winterScreens(scene,material,b.atlas)
   const restaurant=canteenScreens(scene,material,b.atlas)

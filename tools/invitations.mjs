@@ -18,7 +18,8 @@ try{
     ['walk/meilan','evening-start','meilan'],
     ['ride/dingshan','bridge-cross','dingshan'],
     ['ride/third','third-south','third'],
-    ['walk/east','east-gate','east']
+    ['walk/east','east-gate','east'],
+    ['walk/grove','cs-span','grove']
   ]){
     if(exportCards&&process.argv.length>3&&!process.argv.slice(3).includes(name))continue
     if(visit){
@@ -42,6 +43,9 @@ try{
     assert.equal(stats.exif,undefined)
     const imageStats=await sharp(bytes).extract({left:0,top:0,width:1080,height:420}).toBuffer()
     assert((await sharp(imageStats).stats()).channels[1].stdev>10)
+    // Every description must finish before the QR code's white border.
+    const gutter=await sharp(bytes).extract({left:630,top:975,width:23,height:55}).greyscale().raw().toBuffer()
+    assert(Math.min(...gutter)>215,name+' caption overlaps the QR gutter')
     for(const w of [1080,540,360]){
       const {data,info}=await sharp(bytes).resize(w).jpeg({quality:76}).toBuffer()
         .then(buffer=>sharp(buffer).ensureAlpha().raw().toBuffer({resolveWithObject:true}))

@@ -27,8 +27,8 @@ function laboratoryWindow(b){
   for(let i=0;i<5;i++)b.box(.48,.642+i*.11,.037,.909,.032,.083,0x97a29d,0,M.metal)
 }
 
-export function laboratory(ctx,f,width,depth,levels,title,s,door){
-  const {b,site}=ctx,h=4.28*levels,half=width/2,g=f.sub(0,depth/2)
+function defaultTower(ctx,f,width,depth,levels,s){
+  const {b}=ctx,h=4.28*levels,half=width/2
   const tower=f.sub(s*(half-2.83),0),d=depth+1.72
   solid(ctx,tower,5.86,d,h+1.6,brick,M.brick)
   b.cub(tower,0,h+1.64,0,6.15,.17,d+.33,cap,M.metal)
@@ -43,6 +43,11 @@ export function laboratory(ctx,f,width,depth,levels,title,s,door){
     b.cub(q,0,h+1.59,.197,6.14,.172,.596,cap,M.metal)
     b.cub(q,-s*2.396,h*.497,.38,.105,h-.214,.14,0x9c8a7f,M.metal)
   }
+}
+
+export function laboratory(ctx,f,width,depth,levels,title,s,door,tower=defaultTower){
+  const {b,site}=ctx,h=4.28*levels,half=width/2,g=f.sub(0,depth/2)
+  tower(ctx,f,width,depth,levels,s)
   // Discontinuous projecting frames leave the five-storey end window exposed.
   const big=width>40,start=-half+10.97,end=half-5.68
   const count=Math.max(3,Math.round((end-start)/3.68)),spacing=(end-start)/count
@@ -220,27 +225,8 @@ export function materialsWing(ctx,f,side,north=false){
     if(a>0)for(let s of [-1,1])site.block(...face(u+1.718*s,.948),1.56,1.641,f.a,'wall',21.41)
   }
   if(!north)entry(ctx,face.sub(0,.63),8.2,'材料学科楼',3.632)
-  // Return elevations carry a smaller bronze frame under a row of sun fins.
-  b.cub(side,0,10.169,.147,60.79,19.191,.549,0x9da9ab,M.slate)
-  b.face(side,0,10.713,.437,56.792,17.34,0x456373,M.glass,35,10)
-  for(let j=-13;j<=13;j++){
-    const x=j*2.107
-    b.cub(side,x,14.85,.713,.317,9.59,1.03,0xc9cfd0,M.panel)
-    b.cub(side,x,5.443,.622,.54,8.897,.847,Math.abs(j)<10?oxblood:aluminium,M.panel)
-  }
-  b.near(149,()=>{
-    for(let j=-13;j<13;j++){
-      const x=(j+.5)*2.107
-      for(const [k,y] of [3.659,7.969,12.411,17.213].entries()){
-        b.cub(side,x,y,.522,.062,4.333,.164,dark,M.metal)
-        b.cub(side,x,y+1.144,.521,1.903,.071,.212,dark,M.metal)
-        b.cub(side,x,y-1.591,.586,1.76,.689,.306,k<2?0x969d9f:0xb5c1c7,M.panel)
-        b.cub(side,x,y-1.204,.629,1.757,.092,.493,aluminium,M.metal)
-      }
-    }
-  })
-  for(let y of [1.671,5.949,9.956,14.905,19.544])b.cub(side,0,y,.726,57.032,.476,1.068,0xaab1b2,M.panel)
-  for(let y of [1.71,5.909,9.845])b.cub(side,0,y,1.051,38.571,.535,.433,oxblood,M.panel)
+  if(!north)fieldElevation(b,side)
+  else bronzeElevation(b,side)
   site.block(...side(0,.445),61,.909,side.a,'wall',19.9)
   // The long headers branch around the courtyard on the two returns.
   // The dropped legs, flanges and rails remain visible from the hill.
@@ -278,4 +264,64 @@ export function materialsWing(ctx,f,side,north=false){
     place(ctx,'vent-stack',f.sub(u,-5.574),20.132,penthouse,352)
     b.rod(point(f,u,22.456,-1),point(f,u,22.456,-5.59),.433,aluminium,12,.433,M.metal)
   }
+}
+
+
+function bronzeElevation(b,side){
+  // Return elevations carry a smaller bronze frame under a row of sun fins.
+  b.cub(side,0,10.169,.147,60.79,19.191,.549,0x9da9ab,M.slate)
+  b.face(side,0,10.713,.437,56.792,17.34,0x456373,M.glass,35,10)
+  for(let j=-13;j<=13;j++){
+    const x=j*2.107
+    b.cub(side,x,14.85,.713,.317,9.59,1.03,0xc9cfd0,M.panel)
+    b.cub(side,x,5.443,.622,.54,8.897,.847,Math.abs(j)<10?oxblood:aluminium,M.panel)
+  }
+  b.near(149,()=>{
+    for(let j=-13;j<13;j++){
+      const x=(j+.5)*2.107
+      for(const [k,y] of [3.659,7.969,12.411,17.213].entries()){
+        b.cub(side,x,y,.522,.062,4.333,.164,dark,M.metal)
+        b.cub(side,x,y+1.144,.521,1.903,.071,.212,dark,M.metal)
+        b.cub(side,x,y-1.591,.586,1.76,.689,.306,k<2?0x969d9f:0xb5c1c7,M.panel)
+        b.cub(side,x,y-1.204,.629,1.757,.092,.493,aluminium,M.metal)
+      }
+    }
+  })
+  for(let y of [1.671,5.949,9.956,14.905,19.544])b.cub(side,0,y,.726,57.032,.476,1.068,0xaab1b2,M.panel)
+  for(let y of [1.71,5.909,9.845])b.cub(side,0,y,1.051,38.571,.535,.433,oxblood,M.panel)
+}
+
+// The eastern face is visible across the entire field from the footpath.
+// Its red two-storey screen stops five bays short of the south corner.
+// Across the top a separate bank of close-set silver fins joins both ends.
+function fieldElevation(b,g){
+  const n=16,L=62.683,step=L/n,brick=0xb36356,pale=0xd4d5d1,shadow=0x928f8a
+  b.cub(g,0,9.941,.133,L,19.998,.394,pale,M.panel)
+  b.cub(g,0,9.25,.312,L-1.438,18.193,.073,0x505d66,M.slate)
+  for(let j=0;j<n;j++){
+    const x=step*(j+.5-n/2)
+    for(let k=0;k<4;k++){
+      const y=4.247*k,screen=k<2&&j>=5,c=screen?brick:pale
+      const sill=screen?.569:.487,z=screen?.734:.592
+      b.cub(g,x,y+sill,z,step-.013,.988,.417,c,M.panel)
+      b.cub(g,x,y+.978,z+.003,step-.009,.147,.519,screen?0xa26054:shadow,M.metal)
+      b.face(g,x,y+2.561,.378,step-.486,3.11,0x506275,M.pane,1,1,[j,k,j+1,k,j+1,k+1,j,k+1])
+      b.cub(g,x,y+2.566,.495,.187,3.275,.331,screen?0x8f4c44:0x979b9e,M.panel)
+      b.cub(g,x-step/2+.046,y+2.118,z-.071,.679,4.269,z+.152,c,M.panel)
+      b.near(126,()=>{
+        for(let i of [-1,1])b.cub(g,x+i*.892,y+2.575,.415,.068,3.019,.059,cap,M.metal)
+        for(let v of [1.367,3.528])b.cub(g,x,y+v,.447,step-.383,.109,.098,cap,M.metal)
+      })
+    }
+    b.cub(g,x,17.082,.641,step-.009,.289,.418,pale,M.panel)
+    b.cub(g,x,18.367,.392,step-.009,2.383,.113,0x6c7479,M.soffit)
+    for(let i=-2;i<=2;i++)b.cub(g,x+i*step/5,18.356,.595,.17,2.625,.778,pale,M.panel,.196)
+  }
+  b.cub(g,(L-11*step)*.5,8.739,.836,11*step+.457,.91,.514,brick,M.panel)
+  for(let s of [-1,1]){
+    b.cub(g,s*(L/2-.268),10.068,.589,.811,20.237,.857,pale,M.panel)
+    b.cub(g,s*(L/2-.198),.324,.614,.889,.741,.902,shadow,M.slate)
+  }
+  b.cub(g,0,19.905,.459,L+.417,.549,1.087,pale,M.panel)
+  b.cub(g,0,20.212,.447,L+.464,.096,1.212,cap,M.metal)
 }

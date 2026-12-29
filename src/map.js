@@ -272,6 +272,7 @@ export class CampusMap{
     get('#placeDesc').textContent=p.blurb
     get('#dayRide').hidden=!['south','dingshan-east','square','school-spirit','south-flag'].includes(p.id)
     get('#thirdRide').hidden=p.id!=='south3'&&p.id!=='dining3'
+    get('#groveWalk').hidden=!['clinic','security','outpatient','grove','arts','police','cs-vines','computer','computer-south','training'].includes(p.id)
     get('#eastWalk').hidden=!['east','post','mail','east-lockers','east-boxes'].includes(p.id)
     get('#nightWalk').hidden=!['meilan','mei-coffee','street','south1','south2'].includes(p.id)
     get('#placeKind').textContent=p.indoor?'室内':p.kind

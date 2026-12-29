@@ -1,37 +1,6 @@
 import assert from 'node:assert/strict'
-import {Navigation} from '../src/navigation.js'
+import {stairExits} from './stair-exits.mjs'
 import {survey,fixtures} from './exterior-route.mjs'
-
-function stairExits(s,p){
-  const nav=new Navigation(s),st=s.activity.stair,g=st.frame
-  const end=g(-3.6,14.254),goal={target:end,label:'南侧出口',yaw:0,pitch:0}
-  let n=0
-  function leave(hz,x,z,y){
-    const dt=1/hz
-    p.spawn(x,z,0,0,y)
-    assert(nav.to(p.pos,goal,true),'No route off landing '+[x,z,y])
-    const path=nav.path
-    for(let t=0;t<hz*68&&nav.goal;t++){
-      const d={x:0,z:0}
-      nav.update(p,d,dt,true,()=>{})
-      p.tick(t*dt,dt,d)
-      if(p.air||nav.path&&path!==nav.path)assert.fail('Fell or replanned on exterior stair at '+[x,z,y])
-    }
-    assert(!nav.goal&&Math.hypot(p.pos.x-end[0],p.pos.z-end[1])<1.38,'Stair exit '+[x,z,y])
-    n++
-  }
-  for(let [step,hz] of [[.567,30],[.732,12]]){
-    for(let u=-6.663;u<4.648;u+=step)for(let v=.512;v<4;v+=step*.713){
-      const [x,z]=g(u,v)
-      for(let j=0;j<(u< -2.631?4:3);j++){
-        const y=s.ground(x,z,0)+st.floor*j
-        if(s.valid(x,z,.348,y))leave(hz,x,z,y)
-      }
-    }
-  }
-  assert(n>=700)
-  console.log(n+' fire stair exits at 12 and 30 Hz.')
-}
 
 export function activityRoute(ctx){
   const s=ctx.site,Z=s.services,A=s.activity,f=A.frame
@@ -69,5 +38,5 @@ export function activityRoute(ctx){
   const plaza=fixtures(s,[...A.parked,...A.lights,...A.fittings,...A.trees,...A.cycles],-.025)
   assert(clinic>=70&&plaza>=241)
   report('Services, clinic, theatre, garage and fire stair')
-  stairExits(s,p)
+  stairExits(s,p,s.activity.stair,{left:-6.663,right:4.648,near:.512,far:4,turn:-2.631,count:3,target:[-3.6,14.254],min:700})
 }

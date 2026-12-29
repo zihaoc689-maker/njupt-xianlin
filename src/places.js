@@ -71,16 +71,25 @@ export function places(ctx){
   add('sunflowers','向日葵花田','风景',site.westSide.summer(),site.westSide.summer(0,9),site.westSide.summer.a,'穿过西区宿舍的架空门廊，在第四食堂后方寻找金黄色花盘。',{short:'向日葵',pitch:-.116})
   for(const [id,title,u,v,yaw,hint] of [
     ['material','材料学科楼',855,1371,rot,'红色格栅围绕着中庭，楼顶有成排的通风管道。柔性电子全国重点实验室在北侧。'],
-    ['arts','文科楼',904,1495,rot,'沿着学科楼群的斜向小路，走进南北两栋楼之间的庭院。'],
     ['computer','计算机学科楼',753,1546,-1.94,'两翼之间是报告厅，面向一片铺石广场。'],
     ['electronics','电子学科楼 B',718,1701,rot,'从这一侧沿路往南，依次经过自动化和电光学科楼。'],
     ['training','工程训练楼',836,1635,rot,'鼎山西侧的工程实践区。'],
     ['auto','自动化学科楼',753,1772,rot,'沿楼前的小路可到相邻学科楼。'],
     ['optics','电光学科 A 楼',848,1842,.01,'面朝南面的桃李园，门前可以远眺草坪。'],
     ['geography','地生学科楼',870,1713,rot,'沿着建筑东侧的林地，可以接上鼎山环路。']
-  ])area(id,title,'教学',u,v,yaw,id==='material'||id==='arts'?48:id==='computer'?44:24,hint,{pitch:id==='computer'?.144:.071,alias:id==='computer'?'中兴报告厅':''})
+  ])area(id,title,'教学',u,v,yaw,id==='material'?48:id==='computer'?44:24,hint,{pitch:id==='computer'?.144:.071,alias:id==='computer'?'中兴报告厅':''})
   add('theatre','青春剧场','生活',stageEntry(0,-12),stageEntry(0,33.7),stageEntry.a,'沿台阶穿过雨棚下的玻璃门，可以走进观众席，按 E 就座。',{pitch:.16,alias:'安恒青春剧场'})
   add('club','大学生活动中心','生活',clubEntry(0,-4),clubEntry(0,20.271),clubEntry.a,'从鼎山东路往西，金色门框嵌在玻璃幕墙中间。向北绕过庭院，可以到安恒青春剧场。',{short:'活动中心',alias:'大活 中华优秀传统文化传承基地 龙狮舞',pitch:.193})
+  add('grove','林间小路','风景',service(-121,21.683),service(-121,21.683),service.a+east,
+    '从事务中心西侧转入小路，顺着草地边的折臂灯往西走，尽头是文科楼外的钢楼梯。',{radius:14,pitch:-.062,alias:'小树林 事务中心小路 学科楼小路 林间漫步'})
+  add('arts','文科楼','教学',service(-223.61,3.58),service(-223.61,17.316),service.a,
+    '沿水泥广场绕到红砖窗带的东端，可以从室外钢楼梯上到三层。',{radius:18,pitch:.217,alias:'文科楼外梯 钢楼梯'})
+  add('police','仙林大学城中心警务室','生活',service(-249.92,11.872),service(-249.382,17.589),service.a+.09,
+    '沿小砖路向西，橙色门柱间是警务室的玻璃门。对面有自行车棚和咖啡亭。',{radius:13,short:'中心警务室',pitch:.294,alias:'移民事务服务站 瑞幸咖啡 警务室'})
+  add('cs-vines','学科楼花架','风景',service(-336.572,4.494),service(-336.572,16.839),service.a+.035,
+    '穿过两排绿篱间的小径，在藤架下抬头就能看到连接两翼的浅色连廊。',{short:'藤架',radius:14,pitch:.167,alias:'计算机学科楼花架 葡萄架 廊架'})
+  add('computer-south','计算机学科楼南侧','教学',service(-396.78,5.029),service(-396.78,16.726),service.a+.319,
+    '过了玻璃围护和百叶通风井，沿树荫下的车道继续往西就是鼎山西路。',{radius:20,pitch:.109,short:'计算机楼南侧',alias:'计算机楼南侧 计算机学院 林间漫步'})
   add('clinic','学生事务服务中心','生活',service(34.956,7.174),service(48.051,7.174),rot+east,
     '从竖排楼名下的坡道上去，是事务中心的双扇玻璃门。右边的弧形雨棚通向门诊部。',{short:'事务中心',alias:'大学生事务中心 学生事务中心',radius:16,pitch:.204})
   add('outpatient','门诊部','生活',service(31.469,-3.027),service(51.511,-3.027),rot+east,

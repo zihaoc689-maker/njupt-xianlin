@@ -848,6 +848,28 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
     float park=1.-smoothstep(-74.,-52.,q.y);
     vec3 dormant=mix(vec3(.538,.444,.283),vec3(.351,.253,.157),park);
     c=mix(c,dormant*(.72+.77*big.r+.754*t.g+.531*grassMicro.g),rye*clamp(.693+.383*mixed-.146*turf,.33,.944));
+    // Fallen leaves collect on the shoulders of the concrete walk. The
+    // more distant meadow has a broad, broken patch of uncut rye.
+    vec2 groveLocal=q+vec2(158.608,53.515);
+    if(abs(groveLocal.x+129.)<88. && abs(groveLocal.y+4.)<49.){
+      float u=-groveLocal.x;
+      float centre=19.65-5.45*smoothstep(59.,77.,u)+7.46*smoothstep(79.,111.,u)-4.38*smoothstep(180.,195.,u);
+      float envelope=smoothstep(42.,55.,u)*(1.-smoothstep(189.,212.,u));
+      float bank=1.-smoothstep(3.6,9.2,abs(groveLocal.y-centre-1.66)+turf*1.9);
+      float fall=1.-smoothstep(0.,29.,abs(u-65.));
+      float dryPatch=1.-smoothstep(30.,42.,abs(groveLocal.y+9.));
+      vec3 pale=mix(vec3(.192,.119,.051),vec3(.51,.342,.212),turf);
+      pale=mix(pale,vec3(.252,.23,.107),mixed*.71);
+      c=mix(c,pale*(.72+big.g+t.g*1.26),dryPatch*envelope*uWinter*.65);
+      vec3 soil=mix(vec3(.112,.063,.039),vec3(.249,.171,.091),mixed);
+      vec3 mulch=mix(vec3(.061,.041,.023),vec3(.493,.288,.159),smoothstep(.125,.291,grassMicro.g));
+      soil=mix(soil,mulch,.17+fall*.381);
+      float fragments=smoothstep(.085,.398,t.g*.31+big.r*.21+grassMicro.g*.53);
+      soil=mix(soil,vec3(.126,.16,.049),fragments*.711*(1.-fall));
+      c=mix(c,soil*(.54+t.g+1.41*grassMicro.g),bank*envelope*(.346+.501*uWinter));
+      float depth=smoothstep(.125,.534,-vWorld.y+.084*(grassMicro.g-.21));
+      c=mix(c,soil*vec3(.686,.671,.612)*(.48+2.217*grassMicro.g+t.g),depth*.89);
+    }
     float grain=texture2D(uGrass,pos*vec2(2.09,1.16)+t.gb).g;
     c*=1.+(grain-.215)*1.026*(1.-smoothstep(3.,18.,distanceToEye));
     ground=true;
@@ -1926,6 +1948,41 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
     c*=.503+.261*dirt+.303*water+.928*grit+.628*tooth-.261*pocks;
     c*=mix(vec3(1.),vec3(.53,.557,.491),damp);
     c*=1.-.41*smoothstep(.735,.91,water*.53+dirt*.39+tooth*.282);
+    ground=true;
+    break;
+  }
+  case 127: {
+    // The walk and the wider parking aprons share the running bond.
+    vec2 p=mat2(.877571,.479446,-.479446,.877571)*pos;
+    vec2 q=p/vec2(.117,.234);
+    q.y+=.5*mod(floor(q.x),2.);
+    float face=hash(floor(q));
+    float grain=texture2D(uRoad,p*.737).g;
+    float grit=texture2D(uGrass,p*.461).g;
+    float moss=grainNoise(pos*1.68)+.277*grit;
+    float amount=1.-smoothstep(.163,1.344,length(fwidth(q)));
+    float joint=lineGrid(q,vec2(.022,.014));
+    float wet=grainNoise(.25*pos+grit*.158);
+    c*=vec3(1.02,.971,.928)+vec3(-.097,.072,.098)*(face-.55)*amount;
+    c*=.615+.942*grain+.621*grit+.284*wet+(.228*(face-.5)-(.47+.256*moss)*joint)*amount;
+    c=mix(c,c*vec3(.522,.571,.418),smoothstep(.724,.871,moss)*joint*amount);
+    ground=true;
+    break;
+  }
+  case 126: {
+    // Longitudinal brush marks, aggregate and dirt caught along the two
+    // exposed edges. The second UV measures distance around the bends.
+    float grit=texture2D(uRoad,pos*.61).g;
+    float grain=texture2D(uRoad,pos*1.27).r;
+    float wash=texture2D(uWall,pos*.095).r;
+    float chip=texture2D(uGrass,pos*.914).g;
+    float cloud=grainNoise(pos*1.547+grit*.053);
+    float brush=grainNoise(uv*vec2(76.11,2.18)+wash*.3);
+    float nearPath=1.-smoothstep(8.,29.,distanceToEye);
+    float rim=1.-smoothstep(.0,.172,1.-abs(uv.x)+.203*(cloud-.54)+.081*chip);
+    c*=.591+grit*1.433+grain*1.912+wash*.319+cloud*.124;
+    c*=1.+nearPath*((brush-.51)*.083+.128*smoothstep(.72,.86,chip+grain));
+    c=mix(c,c*vec3(.686,.57,.438),rim*(.734+.702*chip));
     ground=true;
     break;
   }

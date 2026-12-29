@@ -1,4 +1,5 @@
 import {E,lockerWall} from './east-plan.js'
+import {cornerU} from './grove-plan.js'
 import {arena,diningThree} from './blocks.js'
 import {wenyuan,streetLimits,streetProfile} from './perimeter.js'
 
@@ -112,13 +113,21 @@ export function exteriorLabel(site,x,y,z,local,street){
   const west=site.standPass.frame,east=site.eastPass.frame
   if(y<1.1&&inside(west,-48.6,48.6,-29.6,-16.3))return '西看台下停车道'
   if(inside(arena,11.9,18.34,-31.81,18.08))return y>4.6?'新体育馆连桥':'新体育馆中庭'
+  if(site.grove.stair.inside(x,z))return '文科楼室外楼梯'
   if(local)return local.label
   if(street?.name)return street.name
   if(inside(west,-48.6,48.6,-47,4))return '北区运动场西看台'
   if(inside(east,-48.8,48.8,-8,13.8))return y<1.2?'东看台通道':'北区运动场东看台'
   if(inside(site.northeastRide.lawn.g,-24,24,-18,23))return '北区足球训练场'
   if(inside(arena,-3,22,-49.3,39.8))return y>4.6?'新体育馆连桥':'新体育馆中庭'
-  if(inside(site.services.frame,53,65,19,45))return '桃苑西侧'
+  if(inside(site.services.frame,-232,-195,-12,22.29))return '文科楼东侧广场'
+  if(inside(site.services.frame,-275,-251,26,33))return '咖啡亭'
+  if(inside(site.services.frame,cornerU,-232,10,33))return '文科楼南侧'
+  if(inside(site.services.frame,-358,-314,-8,7))return '学科楼花架'
+  if(inside(site.services.frame,-424,cornerU,6,21))return '计算机学科楼南侧'
+  if(inside(site.services.frame,-195,-57,3,28))return '林间小路'
+  // The first parking bays share an approach with the path to Taoyuan.
+  if(inside(site.services.frame,53,65,19,45))return street===site.services.loop?'学生事务服务中心':'桃苑西侧'
   if(inside(site.services.frame,-56,55,-27.2,35.6))return '学生事务服务中心'
   if(inside(site.activity.frame,-24,75,-54,54.9))return '大学生活动中心'
   if(inside(site.southRide.memorial,-31,31,-37.52,18))return '战邮广场'

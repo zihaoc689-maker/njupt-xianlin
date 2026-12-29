@@ -1,10 +1,25 @@
 # 仙林校区视频沿线
 
-[游戏](https://zihaoc689-maker.github.io/njupt-xianlin/)　·　[实机相册](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#evening-start)　·　[梅兰夜行](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/meilan)　·　[鼎山骑行](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/dingshan)　·　[环骑南三](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/third)　·　[东门漫步](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/east)　·　[道路检查](./roads.md)
+[游戏](https://zihaoc689-maker.github.io/njupt-xianlin/)　·　[实机相册](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#evening-start)　·　[梅兰夜行](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/meilan)　·　[鼎山骑行](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/dingshan)　·　[环骑南三](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/third)　·　[东门漫步](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/east)　·　[林间漫步](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/grove)　·　[道路检查](./roads.md)
 
-相册的「视频沿线」按 36 段实拍素材分组。表内地点链接打开游戏，其他机位链接打开相册。编号采用拍摄时间的六位数字或原文件名的前八位，方便核对本地素材。
+相册的「视频沿线」按 39 段实拍素材分组。表内地点链接打开游戏，其他机位链接打开相册。编号采用拍摄时间的六位数字或原文件名的前八位，方便核对本地素材。
 
 相册展示游戏实机画面。可拖动的分界线两侧是对应改动前后的游戏版本。旧版同一位置若被建筑或货架遮挡，保留更新后的单张画面。人物、普通车流、停车顺序与实拍有差异。
+
+## 事务中心至计算机学科楼
+
+[林间漫步](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/grove)　·　[30 组同机位对照](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#grove)　·　[实机录像，约 3 分 21 秒](https://zihaoc689-maker.github.io/njupt-xianlin/docs/web/grove-walk.mp4)
+
+三段视频依次经过事务中心南侧、坡脚小路、文科楼外的警务室和学科楼南侧。游戏保留两次转弯、路面材质的变化和连廊两端楼梯间的朝向。转场间的距离、地形和树木尺寸按底图和画面估算。录像在转角处放慢脚步，拍摄速度与原片不同。没有新增室内场景。
+
+| 素材 | 进入游戏 | 相册 |
+| --- | --- | --- |
+| 771cb334 | [事务中心南侧](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/service-start) | [事务中心南侧](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#service-start) · [梧桐树下的停车位](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#service-lot) · [灰砖外墙与遮阳板](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#service-fins) · [保卫处门口](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#service-red) · [停车区的转角](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#service-turn) |
+| 997834f8 前段 | [林间小路](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/grove-entry) | [林间小路入口](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#grove-entry) · [路边的消火栓](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#grove-water) · [折臂灯下](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#grove-lamp) · [坡脚的弯道](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#grove-bend) · [隔沟望草坪](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#grove-field) · [两排常绿树](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#grove-straight) · [冬日的林荫道](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#grove-row) · [草坪对面的红色格栅](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#grove-materials) · [林间小路西端](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#grove-end) |
+| 997834f8 后段 | [文科楼外梯](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/arts-stair) | [文科楼东侧广场](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#arts-square) · [文科楼室外楼梯](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#arts-stair) · [文科楼前的水泥路](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#arts-west) · [红砖窗间墙](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#arts-bays) · [警务室前的砖路](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#police-way) · [仙林大学城中心警务室](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#police-room) · [车棚西侧的咖啡亭](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#police-bike) · [文科楼南侧树池](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#police-trees) |
+| f3169dfa | [计算机学科楼连廊](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/cs-span) | [连廊东端](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#cs-bridge) · [计算机学科楼连廊](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#cs-span) · [学科楼南侧车道](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#cs-lane) · [学科楼花架](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#cs-vine) · [楼梯间的窄窗](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#cs-tower) · [树下的丁字路口](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#cs-cross) · [蓝腰线玻璃棚](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#cs-glass) · [计算机学科楼南侧](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#cs-south) |
+
+上版部分机位在山坡上。对照图保持相同的平面位置、朝向、视场角和季节，镜头分别按两版的地面高度取景。新旧版切换时可看到取景高度的变化。
 
 ## 东门与战邮路
 

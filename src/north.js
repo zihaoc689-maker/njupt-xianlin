@@ -1,6 +1,6 @@
 import {X,Z,pt,pts,frame,TAU,arc,DEG,along,dist,curve,middle,rng,lerp} from './math.js'
 import {M} from './mesh.js'
-import {kai,red,cream,blue,trim,gold,grey,ink,iron,entry,solid,column,hall,stairs,skybridge,rock} from './architecture.js'
+import {kai,red,cream,blue,trim,gold,grey,ink,iron,entry,solid,column,hall,stairs,rock} from './architecture.js'
 import {bed,pavilion} from './south.js'
 import {tilt as rot,training,labCourt} from './blocks.js'
 import {serviceGarden} from './service-garden.js'
@@ -15,15 +15,21 @@ import {automationWing,crossCentre} from './automation-wing.js'
 import {laboratory,auditorium,materialsWing} from './sciences.js'
 import {flexLaboratory} from './flex-lab.js'
 import {opticalBuildings} from './optical-front.js'
+import {artsPaving} from './grove-court.js'
+import {computingWings} from './grove-plan.js'
+import {computingBridge,computingReturn,computingRear,trainingRear} from './grove-labs.js'
+import {labParking} from './grove-street.js'
+import {trellisPath} from './grove-trellis.js'
+import {groveArts} from './grove-arts.js'
 import {labForecourt} from './forecourt.js'
 
 export function sciences(ctx){
   const {b,site}=ctx
-  function lab(f,width,depth,title,s=1,door=0,levels=5,rear=null){
+  function lab(f,width,depth,title,s=1,door=0,levels=5,rear=null,tower){
     const g=f.sub(0,depth/2),h=4.28*levels
-    hall(ctx,f,width,depth,levels,'lab',{flat:false,bay:3.54,skip:rear?[0,2]:[0],color:0xe9ddc0,accent:0xc5bda8})
-    laboratory(ctx,f,width,depth,levels,title,s,door)
-    rear?.(ctx,f)
+    hall(ctx,f,width,depth,levels,'lab',{flat:false,bay:3.54,skip:tower?[0,2,s>0?1:3]:rear?[0,2]:[0],color:0xe9ddc0,accent:0xc5bda8})
+    laboratory(ctx,f,width,depth,levels,title,s,door,tower)
+    rear?.(ctx,f,width,depth,levels,s)
     const sign=f.sub(-s*width*.5,0,-s*Math.PI/2)
     b.cub(sign,0,h*.46,.16,3.12,h*.82,.38,cream,M.clad)
     b.label(sign,0,h*.48,.379,2.2,Math.min(title.length*2.3,15.48),title,ink,{vert:true,size:54,bold:500})
@@ -44,25 +50,21 @@ export function sciences(ctx){
     return f
   }
   // Computer science block fans around the brick-clad Zhongxing Hall.
-  const left=frame(...pt(724,1609),rot+Math.PI)
-  const right=frame(...pt(762,1485),rot-Math.PI/2)
-  lab(left,61.3,22.4,'计算机学科楼',-1,0)
-  lab(right,58.6,20.6,'计算机学科楼',1,0)
+  for(const [f,w,d,s] of computingWings)lab(f,w,d,'计算机学科楼',s,0,5,computingRear,computingReturn)
   const hinge=labCourt
   auditorium(ctx,hinge)
-  skybridge(ctx,left(-28,0),right(27,0),7.5,17.65,3.04,trim,true)
+  computingBridge(ctx)
   labForecourt(ctx,hinge)
-  lab(frame(...pt(718,1701),rot),76.8,22.42,'电子学科楼',1)
+  lab(frame(...pt(718,1701),rot),76.8,22.42,'电子学科楼',1,0,5,trainingRear)
   lab(frame(...pt(753,1772),rot),70.8,20.32,'自动化学科楼',1,0,5,automationWing)
   opticalBuildings(ctx)
-  lab(training,50.89,20.43,'工程训练楼',-1,0,4)
+  lab(training,50.89,20.43,'工程训练楼',-1,0,4,trainingRear)
   const earth=lab(frame(...pt(870,1713),rot),47.44,19.9,'地生学科楼',-1,0,4)
   crossCentre(ctx,earth)
-  const arts=frame(...pt(904,1495),rot)
-  lab(arts.sub(0,-21.4),83.5,19.4,'文科楼',-1,2,4)
-  lab(arts.sub(4.61,19.46),62.35,18.11,'文科楼',1,0,4)
-  hall(ctx,arts.sub(-31.5,0,Math.PI/2),25.88,17.8,4,'lab',{flat:true})
-  skybridge(ctx,arts(27,-14),arts(27,16),5.5)
+  groveArts(ctx)
+  artsPaving(site)
+  trellisPath(site)
+  labParking(ctx)
   // Four-storey materials building with louvred red frame and rooftop ducts.
   const mat=frame(...pt(855,1371),rot)
   for(let s of [-1,1]){

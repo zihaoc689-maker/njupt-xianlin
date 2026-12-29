@@ -1,4 +1,5 @@
 import {eastViews} from './east-views.js'
+import {groveViews} from './grove-views.js'
 
 // Exterior visits derived from the footage. Tuples use the map coordinates
 // u,v, yaw, pitch, light, third person, bike, altitude, FOV, lower deck, winter.
@@ -274,5 +275,6 @@ export const rideStops=[
   ['track-side','场边白杨','沿着树干刷白的杨树向前骑行，跑道与街道之间留有一条草带。',[1475.42,1717.82,-19.05,-10,0,1,1,0,52,0,1],'8f928f6d'],
   ['zhanyou-turn','战邮广场入口','骑到隔离护栏末端，过街口左边可以看到图腾柱顶的红色飞鸟。',[1480.55,1589.23,5.49,-4,0,0,0,0,53,0,1],'8f928f6d'],
   ['zhanyou-front','三维通信战邮广场','从低矮弧阶往里走，图腾柱后面是两翼展开的看台和花架。',[1436.22,1519.19,66.06,9,0,0,0,0,56,0,1],'8f928f6d'],
-  ...eastViews
+  ...eastViews,
+  ...groveViews
 ]

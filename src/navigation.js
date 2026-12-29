@@ -1,4 +1,5 @@
 import {resumeTrip} from './meilan-walk.js'
+import {groveDirections} from './grove-walk.js'
 import {cycleTurn} from './cycle-turn.js'
 import {dist,segmentDistance,clamp,lerp,wrap} from './math.js'
 import {inRect} from './site.js'
@@ -295,7 +296,7 @@ export class Navigation{
     const patio=pos.y<1.36&&this.site.patio?.soffit(...p)>0
     const court=!patio&&pass&&this.site.ground(...p,0)<.37
     const east=this.site.eastPass
-    const escape=this.site.activity?.stair?.exit(pos)
+    const escape=this.site.activity?.stair?.exit(pos)||this.site.grove?.stair?.exit(pos)
     if(escape){
       const route=find(escape.path.at(-1))
       if(!route)return false
@@ -320,6 +321,8 @@ export class Navigation{
         if(auto&&riding&&(pass===this.site.standPass||pass===this.site.gymPass))line.turnOut=pass.guide||pass
       }else if(patio||pass.soffit(...p))return false
     }
+    if(!line&&!goal.route&&!goal.indoor&&this.site.grove&&pos.y<.18)
+      line=groveDirections(this.site,p,goal.target,riding,clearSegment)
     if(!line)line=find(p)
     if(!line||line.length<2)return false
     this.goal=goal;this.path=line;this.index=1;this.auto=auto;this.timer=this.stuck=0

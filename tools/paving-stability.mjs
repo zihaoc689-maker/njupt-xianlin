@@ -13,6 +13,11 @@ const samples=[
   [...athletics(268,103.717),0,athletics.a+Math.PI*.5,'woods'],
   [...serviceCenter(-1.68,31.535),0,serviceCenter.a+Math.PI*.5,'grid',true],
   [...serviceCenter(-1.68,31.535),1,serviceCenter.a+Math.PI*.5,'grid',true],
+  [...serviceCenter(-7.1755,34.2),0,serviceCenter.a,'emptyBay',true],
+  [...serviceCenter(-128,21.683),0,serviceCenter.a+Math.PI*.5,'grove',true],
+  [...serviceCenter(-128,21.683),2,serviceCenter.a+Math.PI*.5,'grove',true],
+  [...serviceCenter(-268,17.212),0,serviceCenter.a+Math.PI*.5,'brick',true],
+  [...serviceCenter(-336,17.01),0,serviceCenter.a+Math.PI*.5,'labDrive',true],
   [...activities(-14.277,-34),1,activities.a+Math.PI,'westLane',true],
   [-341.77402,-766.58633,0,.491613623,'westBend',true],
   [-359.86517,-820.95113,0,.137256976,'westJoin',true],
@@ -27,6 +32,12 @@ try{
     // asphalt it hides. Only reproject the street and its shadows here.
     g.manual();g.action('first');g.action('hud');g.action('crowd')
     const tick=w.tick.bind(w),gl=r.getContext(),rows=[]
+    // These two reference sweeps look lengthwise through bays that now
+    // contain parked cars. Isolate their paving at the original eye point.
+    // Also measure an open bay with the actual neighbouring cars visible.
+    const vehicles=g.world.parts.filter(p=>/^(trim:)?vehicle:/.test(p.mesh.geometry.name))
+      .map(({mesh})=>[mesh,mesh.layers.mask])
+    if(!vehicles.length)throw Error('No parked vehicles in the test scene')
     let shift=0,sa=0,ca=1
     w.tick=(x,y,z,t,dt)=>{
       tick(x+sa*shift,y,z+ca*shift,t,dt)
@@ -56,11 +67,20 @@ try{
         w.winter=winter
         g.action('time'+mode)
         p.spawn(x,z,yaw,-.2)
+        for(const [mesh,mask] of vehicles)mesh.layers.mask=surface==='grid'?0:mask
+        if(surface==='grid'){
+          p.pos.set(x,site.floor(x,z),z)
+          p.eye=p.pos.y+1.615
+        }
+        const bay=surface==='emptyBay',path=surface==='grove'||surface==='brick'
+        if((bay||path||surface==='labDrive')&&Math.hypot(p.pos.x-x,p.pos.z-z)>.01)
+          throw Error('Obstructed sample camera at '+surface)
         p.pose(g.t,3);g.render(4);read()
         const points=[],y=surface==='promenade'?dx.y-(z> -dx.flare?.004:0):
-          surface==='grid'?-.047:surface==='gallery'?site.gymPass.raised:(road.lift||0)+site.streets.indexOf(road)*.000003
+          surface==='grid'||bay?-.047:path?-.036:surface==='gallery'?site.gymPass.raised:(road.lift||0)+site.streets.indexOf(road)*.000003
+        const half=surface==='grove'?1.07:bay?1.14:1.6
         for(let i=0;i<161;i++)for(let j=0;j<155;j++){
-          const a=-1.6+i*.02,b=-2.9-Math.expm1(j*.0165)
+          const a=(i/80-1)*half,b=bay?-2.87-j*.016:-2.9-Math.expm1(j*.0165)
           const u=x+a*ca+b*sa,v=z-a*sa+b*ca
           const val=sample(u,y,v)
           if(val>=0)points.push([u,v,val])

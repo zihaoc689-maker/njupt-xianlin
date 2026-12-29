@@ -171,7 +171,10 @@ export function plant(ctx){
   const courtTree=(x,z,s,sp)=>{
     if(!contains(boundary,x,z)||inLake(x,z)||!site.clear(x,z,1.26)||
        site.elevation(x,z)>.11||site.blocked(x,z,3.14*s,5))return
-    record(x,z,s,sp)
+    // Deciduous trees frame the low red screen from the meadow.
+    const [u,v]=mat.local(x,z)
+    if(u>36&&u<55&&v> -36&&v<36)record(x,z,s*.705,'ginkgo')
+    else record(x,z,s,sp)
   }
   // The exposed west return has a deep, staggered buffer of foliage.
   for(const x of [-55.6,-47.4,41.32])for(let j=-4;j<=4;j++){

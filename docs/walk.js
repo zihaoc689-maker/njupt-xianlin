@@ -6,9 +6,10 @@ const video=film.querySelector('video'), hint=el('helper').textContent
 const num=i=>String(i).padStart(2,'0')
 const rides=walkFrames.filter(x=>x.clip)
 const groups=[true,false].map(c=>walkFrames.filter(x=>!x.clip&&x.compare===c))
-const titles=['梅兰一条街夜行','南门内外','校园风景视频合集','校园风景照片合集','鼎山东路骑行','东门与战邮路']
+const titles=['梅兰一条街夜行','南门内外','校园风景视频合集','校园风景照片合集','鼎山东路骑行','东门与战邮路','事务中心至计算机学科楼']
 const clips=new Map(walkFilms.map(([id,title,series])=>[id,{title,series}]))
 const tours={
+  grove:{key:'walk/grove',label:'林间漫步全程',file:'grove-walk.mp4',poster:'cs-span',title:'从事务中心到计算机学科楼 · 3 分 21 秒'},
   east:{key:'walk/east',label:'东门漫步全程',file:'east-walk.mp4',poster:'east-gate',title:'从东门取餐柜到快递服务中心 · 92.1 秒'},
   third:{key:'ride/third',label:'环骑南三全程',file:'third-ride.mp4',poster:'third-south',title:'环骑南三食堂 · 77.1 秒'},
   night:{key:'walk/meilan',label:'梅兰夜行全程',file:'meilan-night.mp4',poster:'burger-corner',title:'从南二经梅兰一条街到南一 · 74.4 秒'},
@@ -16,6 +17,7 @@ const tours={
   campus:{file:'dingxin-tour.mp4',poster:'dx-ride',title:'鼎新大道与校园外景'}
 }
 function tourFor(item){
+  if(clips.get(item.clip)?.series===6)return tours.grove
   if(clips.get(item.clip)?.series===5)return tours.east
   if(item.id.startsWith('third-'))return tours.third
   if(item.night)return tours.night
@@ -41,10 +43,11 @@ for(const [series,name] of titles.entries()){
 }
 filter.value='set0'
 groups[2]=byFilm(filter.value)
-filter.onchange=()=>{
+function filterRides(){
   groups[2]=byFilm(filter.value)
   show(2,0)
 }
+filter.onchange=filterRides
 // References open on demand. No photo or script is fetched from the web.
 const sources=[
   ['crest crest-top crest-lit crest-pass exhibit-seal fascia-seal first-sign gate-shield','查看提供的校徽原图','../assets/njupt.png'],
@@ -89,7 +92,7 @@ function mode(){
   scene.classList.toggle('single',single)
   el('switchView').querySelector('span').textContent=single?'前后对照':'看新版全图'
   const sameSeason=item.clip&&(clips.get(item.clip).series===0||tourFor(item)===tours.third||tourFor(item)===tours.east)
-  const compare=sameSeason?'拖动分界线对照同一机位。左侧为本段更新前，右侧为更新后，两侧的季节和时段相同。':'拖动分界线对照同一机位。左侧为更新前的花季，右侧为按视频还原的冬季。'
+  const compare=tourFor(item)===tours.grove?'左右拖动看更新前后。两边的地图位置、朝向、季节和时段相同，视点高度跟随各自的地面。':sameSeason?'拖动分界线对照同一机位。左侧为本段更新前，右侧为更新后，两侧的季节和时段相同。':'拖动分界线对照同一机位。左侧为更新前的花季，右侧为按视频还原的冬季。'
   el('helper').textContent=item.clip
     ?single?item.night?'点「到这里漫游」从当前机位出发，或选「梅兰夜行全程」自动走到南一。':'用左右方向键切换机位。点「到这里漫游」可从画面中的位置出发。':compare
     :single?'用左右方向键切换照片。选择「到这里漫游」可以从照片附近出发。':hint
@@ -201,7 +204,7 @@ el('playFilm').onclick=()=>{
   if(cue!==undefined){
     const clock=num(Math.floor(cue/60))+':'+num(Math.floor(cue%60))
     cueButton.textContent='定位到 '+clock
-    cueButton.title='在实机'+(night?'夜行':tour===tours.east?'漫步':'骑行')+'中找到「'+title+'」附近'
+    cueButton.title='在实机'+(night?'夜行':tour===tours.east||tour===tours.grove?'漫步':'骑行')+'中找到「'+title+'」附近'
     cueButton.onclick=()=>{
       video.currentTime=cue
       video.play().catch(()=>{})
@@ -243,6 +246,11 @@ document.addEventListener('fullscreenchange',expandState)
 window.addEventListener('resize',divide)
 new ResizeObserver(reveal).observe(list)
 function start(){
+  // Open the full route even if the user previously selected a single clip.
+  if(location.hash==='#grove'){
+    filter.value='set6'
+    return filterRides()
+  }
   const item=walkFrames.find(x=>x.id===location.hash.slice(1))||walkFrames[0]
   const group=item.clip?2:item.compare?0:1
   if(group===2&&!groups[2].includes(item)){

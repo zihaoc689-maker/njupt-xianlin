@@ -41,6 +41,9 @@ export const films=[
   ['389fecf8','战邮路和自行车',5],
   ['0fc9362a','邮局和红篷',5],
   ['1f57b915','快递区与林间路',5],
+  ['771cb334','学生事务服务中心南侧',6],
+  ['997834f8','林间小路和文科楼',6],
+  ['f3169dfa','计算机学科楼南侧',6],
 ]
 
 // A camera can be in open space now but completely obstructed in the
@@ -52,6 +55,12 @@ export const all=[...rideStops,...pairs,...extras]
 // Video seeking belongs to the album only. Daytime view stops must
 // not advance the evening crowd clock when a player visits them.
 const rideCue={
+  'service-start':0,'service-lot':7.4,'service-fins':13.1,'service-red':22.4,'service-turn':34.7,
+  'grove-entry':43,'grove-water':45.4,'grove-lamp':49.4,'grove-bend':57.1,'grove-field':66.2,
+  'grove-straight':75.2,'grove-row':82.2,'grove-materials':85.8,'grove-end':96.5,'arts-square':100.1,
+  'arts-stair':105.6,'arts-west':112.5,'arts-bays':115.4,'police-way':121.8,'police-room':126.5,
+  'police-bike':136.4,'police-trees':141.4,'cs-bridge':154.9,'cs-span':156.5,'cs-lane':161.6,
+  'cs-vine':167.6,'cs-tower':178.4,'cs-cross':185.4,'cs-glass':188.6,'cs-south':193.6,
   'east-gate':33.4,'east-shade':3.4,'east-notice':5.3,'east-lockers':12,'east-readers':22.7,
   'east-boxes':37.4,'east-trike':42,'east-stall':46.8,'east-sign':53.3,'east-bikes':57,
   'east-post':68.3,'east-lane':74.5,'east-truck':78.6,'east-parcels':84.4,'east-sort':89,

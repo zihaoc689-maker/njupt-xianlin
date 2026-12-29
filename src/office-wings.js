@@ -19,12 +19,23 @@ function bay(b,g,wide=false){
 }
 
 function finBay(b,g){
-  for(let h of [3.996,8.236,12.481])b.cub(g,0,h,.582,4.578,.46,1.221,clad,M.smallTile)
+  // Each blade is set back from the tile lip. The dark return and the
+  // light folded front edge separate the blades even along the facade.
+  for(let h of [3.996,8.236,12.481]){
+    b.cub(g,0,h,.582,4.573,.46,1.221,clad,M.smallTile)
+    b.cub(g,0,h-.236,.692,4.573,.025,.85,0x807d77,M.soffit)
+    b.cub(g,0,h+.212,1.161,4.573,.083,.103,0xb0aea8,M.curb)
+  }
   for(let j=0;j<4;j++){
-    const x=-2.151+j*.351
-    b.cub(g,x,8.437,.771,.069,7.917,1.119,0xc6c8c6,M.metal)
-    b.cub(g,x,8.446,1.361,.052,8.006,.081,ivory,M.metal)
-    b.cub(g,x,8.446,1.387,.008,8.011,.049,alloy,M.metal)
+    const x=-2.151+j*.409
+    for(const y of [6.116,10.356]){
+      b.cub(g,x,y,.781,.079,3.777,.66,j%2?0x828582:0x949693,M.metal)
+      b.cub(g,x,y,1.127,.097,3.777,.043,0xebeae2,M.metal)
+      for(const s of [-1,1]){
+        b.cub(g,x,y+s*1.811,.367,.055,.064,.669,alloy,M.metal)
+        b.cub(g,x,y+s*1.754,1.152,.034,.048,.017,dark,M.metal)
+      }
+    }
   }
   for(let y of [4.319,8.539]){
     curtain(b,g,.137,y+.331,.137,2.938,2.954,3,[.391,2.224],glaze,frame,.056)
@@ -37,11 +48,12 @@ function grilleWing(ctx,g){
   for(let j=0;j<8;j++){
     const a=g.sub(-1.613+(j+.5)*4.573,.028),c=j>=5?0x959494:ivory
     place(ctx,'clinic:blades',a,0,finBay,215)
-    b.cub(a,-1.878,1.871,.436,.848,3.941,1.017,c,M.smallTile)
-    b.cub(a,0,3.586,.445,4.582,.528,1.012,c,M.smallTile)
+    b.cub(a,-1.776,1.871,.509,1.028,3.941,1.218,c,M.smallTile)
+    b.cub(a,0,3.586,.515,4.573,.528,1.203,c,M.smallTile)
+    b.cub(a,.518,3.311,.681,3.512,.047,.851,0x797775,M.soffit)
     b.cub(a,.423,.592,.056,3.733,1.594,.149,c,M.smallTile)
     b.cub(a,.416,1.029,.161,3.692,.234,.376,c,M.concrete)
-    site.block(...a(-1.878,.462),.832,1.061,g.a,'column',3.957)
+    site.block(...a(-1.776,.509),1.028,1.218,g.a,'column',3.957)
     place(ctx,'clinic:screen',a.sub(.326,.109),1.351,(b,f)=>bay(b,f,true),165,1,.808,1)
     if(j!==3){
       const q=a.sub(-.399,.411)
@@ -64,24 +76,53 @@ function security(ctx,g){
   const door=g.sub(-7.457,.328)
   const h=.362
   b.cub(door,0,1.996,-.079,6.151,4.138,.619,ivory,M.smallTile)
-  glazing(ctx,door.sub(0,.247),4.837,h,3.422,6,3,2,0x617078,alloy)
+  // Two separate door banks, each with a transom and stainless pulls.
+  // A narrow pier clad in the same small tiles separates the two pairs.
+  b.cub(door,0,2.088,.315,.417,3.465,.265,clad,M.smallTile)
+  for(let s of [-1,1]){
+    const q=door.sub(s*1.388,.287)
+    curtain(b,q,0,h,.032,2.319,3.103,4,[.177,2.294],0x5d666a,0x68645b,.049)
+    b.cub(q,0,h+.922,.094,2.275,.053,.023,0x28394e,M.panel)
+    for(let a of [-1,1]){
+      b.post(...q(a*.104,.239),h+.691,h+1.779,.022,alloy,8,.022,M.metal)
+      for(let y of [h+.751,h+1.711])b.cub(q,a*.104,y,.162,.031,.041,.154,alloy,M.metal)
+    }
+    b.cub(q,0,3.632,.106,2.366,.327,.193,0x867961,M.panel)
+    for(let i=0;i<4;i++)b.cub(q,0,3.516+.075*i,.206,2.347,.012,.02,0x4b4339,M.metal)
+  }
+  b.face(g,-2.928,6.547,1.309,2.479,12.933,0x8a8683,M.flutedMetal,58,4)
   b.cub(door,0,.088,1.196,6.179,.549,2.245,0xbbbdbe,M.granite)
   site.platform(...door(0,1.196),6.213,2.253,door.a,h)
   site.block(...door(),6.186,.837,door.a,'wall',3.98)
   stoneSteps(ctx,door.sub(0,2.835),6.154,1.062,h+.047,3,-.047)
   const width=6.792
-  ctx.clear.cub(door,0,4.001,1.829,width,.047,3.631,0x7695a2,M.canopyGlass)
+  ctx.clear.cub(door,0,4.031,1.829,width,.041,3.631,0x9ca09a,M.clear)
+  b.cub(door,0,4.03,3.644,width+.051,.052,.027,0x767772,M.metal)
   for(let j=-3;j<=3;j++){
     b.cub(door,j*1.118,3.874,1.793,.119,.207,3.631,0x858a8c,M.metal)
     b.cub(door,j*1.118,3.985,1.782,.163,.042,3.618,alloy,M.metal)
-    for(let z of [1.837,3.547])b.post(...door(j*1.118,z),4.008,4.122,.036,dark,8,.049,M.metal)
+    b.near(71,()=>{
+      for(let z of [.472,1.837,3.485])for(let s of [-1,1]){
+        if(Math.abs(j*1.118+s*.131)>3.358)continue
+        const x=j*1.118+s*.131
+        b.rod(point(door,j*1.118,3.931,z),point(door,x,4.001,z),.021,dark,6,.019,M.metal)
+        b.post(...door(x,z),3.965,4.081,.022,dark,8,.024,M.metal)
+        b.post(...door(x,z),3.992,4.014,.044,alloy,8,.045,M.metal)
+        b.post(...door(x,z),4.045,4.063,.043,dark,8,.042,M.metal)
+      }
+    })
   }
   for(let s of [-1,1]){
-    place(ctx,'lantern',door.sub(s*1.689,2.214),3.316,lantern,97,1.305,.934,1.299)
+    const glow=door.sub(s*1.689,2.214,.267)
+    place(ctx,'lantern',glow,3.316,lantern,97,1.578,1.033,1.561)
+    for(const sign of [-1,1]){
+      const ribbon=glow.sub(0,0,sign*.37)
+      b.label(ribbon,0,3.342,.428,.173,.168,sign<0?'平':'安','#f2c971',{size:32,bold:600})
+    }
     b.cub(door,s*2.781,1.927,.233,.573,3.854,.354,clad,M.smallTile)
   }
   site.block(...door(0,1.796),width,3.617,door.a,'canopy',4.106,3.753)
-  const plaque=door.sub(2.872,.531)
+  const plaque=door.sub(2.872,.56,.182)
   b.cub(plaque,0,3.137,0,.593,.59,.136,0xe5dbb9,M.metal)
   b.face(plaque,0,2.997,.077,.536,.279,0x243452,M.panel)
   b.label(plaque,0,3.049,.086,.455,.125,'保卫处',0xebeae6,{size:29,space:.09})

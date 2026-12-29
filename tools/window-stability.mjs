@@ -3,6 +3,7 @@
 // follow the sky, trees and different rooms as the camera rotates.
 import assert from 'node:assert/strict'
 import {launch} from './browser.mjs'
+import {groveWindows} from './grove-windows.mjs'
 import {anchors} from './window-samples.mjs'
 
 const {page,browser,errors,requests}=await launch({w:1120,h:630,source:process.argv[2]})
@@ -57,6 +58,7 @@ try{
       assert.equal(p.max>110,results[0].panes[i].max>110,'Room changed illumination with quality')
     }
   }
+  await groveWindows(page)
   assert.deepEqual(errors,[])
   assert.deepEqual(requests,[])
 }finally{await browser.close()}

@@ -28,6 +28,11 @@ import {southTraffic} from './road-marks.js'
 import {routeGrove} from './route-grove.js'
 import {bikePads,rackFleet} from './route-parking.js'
 import {activityGrove} from './activity-grove.js'
+import {undergrowth} from './grove-understory.js'
+import {groveStreet} from './grove-street.js'
+import {trellis} from './grove-trellis.js'
+import {groveCourt} from './grove-court.js'
+import {grovePlanting} from './grove-planting.js'
 import {serviceTrees} from './service-garden.js'
 import {taoGrove} from './tao-grove.js'
 import {serviceYard} from './tao-service.js'
@@ -97,6 +102,11 @@ export function layout(){
   museumShore(ctx)
   activityGrove(ctx)
   serviceTrees(ctx)
+  grovePlanting(ctx)
+  groveCourt(ctx)
+  trellis(ctx)
+  groveStreet(ctx)
+  undergrowth(ctx)
   taoGrove(ctx)
   rackFleet(ctx)
   campusWall(ctx)

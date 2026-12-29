@@ -21,7 +21,8 @@ export function traffic(ctx){
       if(cycle){
         wheels++
         assert(site.canRide(x,z,yaw),'Blocked cyclist '+loc(x,z))
-        assert(Math.abs(site.floor(x,z))<.024,'Cyclist on verge '+loc(x,z))
+        const onGrove=actor.grove&&site.roadAt(x,z)===site.grove.walk
+        assert(Math.abs(site.floor(x,z))<.024||onGrove&&Math.abs(site.floor(x,z)+.036)<.001,'Cyclist on verge '+loc(x,z))
         for(const offset of [-.529,.522]){
           const u=x+offset*Math.sin(yaw),v=z+offset*Math.cos(yaw)
           const road=site.roads.at(u,v).some(g=>!['trail','path'].includes(g.road.type)&&
@@ -33,7 +34,9 @@ export function traffic(ctx){
             inRect(u,v,porch,-.047)||inRect(u,v,drive,.025)&&drive.profile(u,v)>0||
             inRect(u,v,drive,.354)&&site.roads.at(u,v).some(g=>g.road===site.southRide.main&&segmentDistance(u,v,g)<=g.road.width*.5)
           )
-          assert(road||court,'Wheel leaves lane '+loc(u,v))
+          const grove=actor.grove&&site.roads.at(u,v).some(g=>g.road===site.grove.walk&&
+            segmentDistance(u,v,g)<g.road.width/2-.35)
+          assert(road||court||grove,'Wheel leaves lane '+loc(u,v))
         }
         assert(Number.isFinite(probe.bank)&&Math.abs(probe.bank)<.381)
       }else{

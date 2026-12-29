@@ -67,7 +67,7 @@ try{
    assert((await text('#clipName')).includes(id))
    const night=stops[0][3][4]===2
    assert.equal((await text('#clipName')).includes('冬夜'),night)
-   assert.equal(await p.locator('#depart').getAttribute('href'),'../index.html'+(night?'#walk/meilan':stops[0][0].startsWith('third-')?'#ride/third':series===4?'#ride/dingshan':series===5?'#walk/east':''))
+   assert.equal(await p.locator('#depart').getAttribute('href'),'../index.html'+(night?'#walk/meilan':stops[0][0].startsWith('third-')?'#ride/third':series===4?'#ride/dingshan':series===5?'#walk/east':series===6?'#walk/grove':''))
    assert(await p.locator('#reference').isHidden())
    await click('#prev')
    assert.equal(await text('#title'),stops.at(-1)[1])
@@ -137,12 +137,28 @@ try{
      assert.equal(p.url(),url+'#'+id)
    }
  }
- if(!process.argv.includes('--ui')&&!process.argv.includes('--links'))for(const mode of ['#pairs','#rides','#third','#east','#night']){
+ if(!process.argv.includes('--ui')&&!process.argv.includes('--links'))for(const mode of ['#pairs','#rides','#third','#east','#grove','#night']){
  if(mode==='#night'){
    await p.selectOption('#runFilter','37e2371b')
    const [,name]=rideStops.find(([id])=>id==='crest-pass')
    await p.locator('#list').getByRole('button',{name,exact:true}).click()
    assert.equal(p.url(),url+'#crest-pass')
+ }
+ else if(mode==='#grove'){
+   await p.goto(url+'#grove')
+   await p.waitForURL(url+'#service-start')
+   assert.equal(await p.inputValue('#runFilter'),'set6')
+   assert.equal(await text('#total'),'30')
+   await p.locator('#list').getByRole('button',{name:'计算机学科楼连廊',exact:true}).click()
+   assert.equal(p.url(),url+'#cs-span')
+   assert.equal(await p.locator('#depart').getAttribute('href'),'../index.html#walk/grove')
+   await click('#switchView')
+   assert((await text('#helper')).includes('视点高度跟随各自的地面'))
+   await shot('-grove')
+   await checkSize(390,844)
+   await shot('-grove-mobile')
+   await checkSize(1440,900)
+   await click('#switchView')
  }
  else if(mode==='#east'){
    await p.selectOption('#runFilter','set5')
@@ -171,7 +187,7 @@ try{
  const info=await p.locator('video').evaluate(v=>[v.videoWidth,v.videoHeight,v.duration])
  console.log('MP4',info)
  assert.deepEqual(info.slice(0,2),[1280,720])
- assert.equal(info[2],({'#pairs':60,'#night':74.4,'#east':92.1,'#third':77.1,'#rides':180})[mode])
+ assert.equal(info[2],({'#pairs':60,'#night':74.4,'#east':92.1,'#grove':200.7,'#third':77.1,'#rides':180})[mode])
  assert.equal(await p.locator('#seekFilm').isVisible(),mode!=='#pairs')
  if(mode==='#rides'){
    assert.equal(await text('#seekFilm'),'定位到 00:15')
@@ -179,6 +195,14 @@ try{
    await p.waitForFunction(()=>{
      const v=document.querySelector('video')
      return !v.seeking&&v.currentTime>=15&&v.currentTime<18&&!v.paused
+   })
+ }
+ if(mode==='#grove'){
+   assert.equal(await text('#seekFilm'),'定位到 02:36')
+   await click('#seekFilm')
+   await p.waitForFunction(()=>{
+     const v=document.querySelector('video')
+     return !v.seeking&&v.currentTime>=156.49&&v.currentTime<160&&!v.paused
    })
  }
  if(mode==='#east'){
@@ -223,7 +247,7 @@ try{
  assert.equal(await text('#title'),extras[1][1])
  await click('#prev')
  await checkSize(1320,744)
- if(!process.argv.includes('--ui')&&!process.argv.includes('--media'))for(const id of ['evening-start','burger-corner','cargo-bike','divider-lane','crest-lit','first-lit','third-east','third-side','third-west','gate-shield','spirit','lawn-lights','wenyuan-bus','flags-near','crest','bronze','wend','low-stand','return-stair','library-rainbow','services-sunset','lion-dance','zhanyou-front','dingxin','wisteria','dx-ride','southcourt','basket','ride','approach','east','east-gate','east-post','east-shade','east-parcels','theatre']){
+ if(!process.argv.includes('--ui')&&!process.argv.includes('--media'))for(const id of ['evening-start','burger-corner','cargo-bike','divider-lane','crest-lit','first-lit','third-east','third-side','third-west','gate-shield','spirit','lawn-lights','wenyuan-bus','flags-near','crest','bronze','wend','low-stand','return-stair','library-rainbow','services-sunset','lion-dance','zhanyou-front','dingxin','wisteria','dx-ride','southcourt','basket','ride','approach','east','east-gate','east-post','east-shade','east-parcels','service-start','grove-bend','grove-field','grove-row','arts-stair','police-room','cs-span','cs-vine','cs-glass','theatre']){
    await p.goto(url+'#'+id)
    await p.waitForFunction(href=>document.querySelector('#visit').href===href,game+id)
    await click('#visit')
@@ -241,6 +265,12 @@ try{
    if(id==='wisteria'||id==='dx-ride')assert.match(here,/长廊/)
    if(id==='approach'||id==='east')assert.equal(here,'鼎山东路')
    if(id==='east-gate')assert.equal(here,'战邮路')
+   if(id==='service-start')assert.equal(here,'学生事务服务中心')
+   if(['grove-bend','grove-field','grove-row'].includes(id))assert.equal(here,'林间小路')
+   if(id==='arts-stair')assert.equal(here,'文科楼东侧广场')
+   if(id==='police-room')assert.equal(here,'仙林大学城中心警务室')
+   if(id==='cs-vine')assert.equal(here,'学科楼花架')
+   if(['cs-span','cs-glass'].includes(id))assert.equal(here,'计算机学科楼南侧')
    if(id==='east-post')assert.equal(here,'南邮仙林邮局')
    if(id==='east-shade')assert.equal(here,'东门取餐柜')
    if(id==='east-parcels')assert.equal(here,'快递服务中心')
