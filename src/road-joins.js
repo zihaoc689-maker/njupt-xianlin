@@ -93,7 +93,7 @@ export function carriageway(b,parts,y,tint,mode){
     const m=typeof mode==='function'?mode(...at):mode
     const c=m===M.roadSlab?0xbab9b7:typeof tint==='function'?tint(...at):tint
     const width=m===M.asphalt?1:r.width
-    const v=p=>[p[0],y,p[1]],tex=p=>[p[2]*width,p[3]]
+    const v=p=>[p[0],y+(r.rise?.(p[0],p[1])??0),p[1]],tex=p=>[p[2]*width,p[3]]
     for(const poly of polys){
       if(poly.length===4)b.quad(...poly.map(v),c,m,poly.flatMap(tex))
       else for(let j=2;j<poly.length;j++){

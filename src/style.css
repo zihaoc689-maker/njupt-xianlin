@@ -399,11 +399,8 @@ body.looking .altHelp {color:var(--sun)}
 .shareTitle,.address,.updateButtons,.updateFoot a,.updateHead a {display:flex;align-items:center;gap:8px}
 .shareTitle {font-size:15px;letter-spacing:.04em;font-weight:650}
 .shareTitle i {color:var(--sun)}
-.starts {display:grid;grid-template-columns:repeat(6,1fr);gap:5px;border-radius:11px;padding:4px;background:#02182861;margin:15px 0 12px}
-@media(max-width:570px){
-  .starts{grid-template-columns:repeat(3,1fr)}
-}
-.starts button {border-radius:8px;min-height:33px;font-size:13px;color:#e2eeef}
+.starts {display:flex;flex-wrap:wrap;gap:5px;border-radius:11px;padding:4px;background:#02182861;margin:15px 0 12px}
+.starts button {flex:1 1 calc(25% - 4px);border-radius:8px;min-height:35px;font-size:13px;white-space:nowrap;color:#e2eeef}
 .starts button:hover {background:#ffffff20}
 .starts [aria-pressed="true"],.starts [aria-pressed="true"]:hover {background:var(--sun);color:#342e25;font-weight:660}
 .address {border-radius:10px;padding:4px 4px 4px 12px;background:#fff}

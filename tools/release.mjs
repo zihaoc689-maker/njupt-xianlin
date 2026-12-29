@@ -82,8 +82,12 @@ try{
  await p.keyboard.up('w')
  await key('b')
  await visible('#speed',false)
- for(const [query,id,title] of [
+ for(const [query,id,title,arrival=title] of [
    ['南区球场','court1','南区网球场'],
+   ['南区排球场','volley1','南区排球场'],
+   ['南操健身区','fitness','南操健身区'],
+   ['寄存柜','trackside','南操东看台','南操 · 补给点'],
+   ['南操','track1','南区运动场'],
    ['南区篮球场','basket1','南区篮球场'],
    ['北区球场','court2','北区篮球场'],
    ['北区网球场','tennis2','北区网球场'],
@@ -98,11 +102,18 @@ try{
        await visible('#list [data-place="dingxin"]')
      }
    }
+   if(id==='trackside'){
+     for(const word of ['饮料机','储物柜','南操补给点']){
+       await button('#find').fill(word)
+       await visible('#list [data-place="trackside"]')
+     }
+   }
    await search(query,id)
    await assertText('#placeName',title)
+   if(['fitness','trackside','track1','volley1','basket1','court1'].includes(id))await visible('#trackWalk')
    await click('#direct')
    await visible('#atlas',false)
-   await assertText('#here',title)
+   await assertText('#here',arrival)
    await wait(278)
    await shot('release-'+id)
  }
@@ -120,7 +131,7 @@ try{
  await click('#direct')
  await visible('#atlas',false)
  assert.match(await txt('#here'),/交通车站/)
- console.log('Direct travel to all 5 court locations, 鼎山东路, 鼎新大道东侧步道, 紫藤长廊, riding and shuttle stop OK')
+ console.log('Direct travel to 9 sports locations, 鼎山东路, 鼎新大道东侧步道, 紫藤长廊, riding and shuttle stop OK')
  await key('o')
  await visible('#config')
  await click('#openSharing')

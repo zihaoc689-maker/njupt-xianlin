@@ -334,7 +334,7 @@ function eastVerge(ctx){
     routeLamp(ctx,f,side,site.floor(...f()),d>299)
   }
   for(let d of [244.11,272.47,307.211,332.219,353.168,377.497,402.637,418.522,461.114,
-    486.199,514.831,539.963,566.445,591.463,616.197,639.552,664.772,690.412,717.738,742.976,766.48,790.749,814.919,837.51]){
+    486.199,514.831,539.963,566.445,591.463,616.197,639.552,664.772,690.412,721.948,742.976,766.48,790.749,814.919,837.51]){
     fixed(d,inBay(d)?8.162:5.713)
   }
   for(const d of [293.417,409.222,477.635,521.627,558.627,754.116,806.653])fixed(d,-8.094,-1)
@@ -414,7 +414,9 @@ function stadiumTrees(ctx){
   }
   for(let i=0;i<2;i++)for(let d=716+i*1.734;d<838;d+=4.885){
     if(d>783&&d<790)continue
-    const g=east(d,10.835+i*4.847+r(-.316,.309))
+    // A gap in the inner row leads out beside the fire cabinet.
+    const shift=i===1&&d>722&&d<723?1.973:0
+    const g=east(d+shift,10.835+i*4.847+r(-.316,.309))
     if(i===0&&d<721)continue
     if(!vacant(g,.796))continue
     bareTree(ctx,g.sub(0,0,r(0,TAU)),r(1.111,1.457))
@@ -498,7 +500,7 @@ function fieldPlanting(ctx){
   }
   for(let x of [39.021,65.183,93.765,120.142,144.891]){
     const g=fieldRoad(x,5.847)
-    if(open(g,.396))routeLamp(ctx,g,1,-.109,true)
+    if(open(g,.396))routeLamp(ctx,g,1,site.floor(...g()),true)
   }
   for(let x of [135.917,143.325,152.102]){
     const g=fieldRoad(x,-7.154)

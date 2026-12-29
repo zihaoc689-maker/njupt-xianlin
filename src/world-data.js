@@ -25,6 +25,7 @@ import {peachGarden} from './peach-garden.js'
 import {westGrove} from './west-grove.js'
 import {westTraffic} from './west-route.js'
 import {southTraffic} from './road-marks.js'
+import {trackLitter} from './track-exit.js'
 import {routeGrove} from './route-grove.js'
 import {bikePads,rackFleet} from './route-parking.js'
 import {activityGrove} from './activity-grove.js'
@@ -84,6 +85,7 @@ export function layout(){
   deckDetails(ctx)
   roadSigns(ctx)
   routeGrove(ctx)
+  trackLitter(ctx)
   heTrees(ctx)
   woodsTrees(ctx)
   standDrive(ctx)

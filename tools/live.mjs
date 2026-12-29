@@ -62,7 +62,7 @@ try{
     await shot('share')
     assert.equal(requests.filter(u=>u.includes('version.json?')).length,1)
     assert.equal(downloads.length,0)
-    for(const [key,label] of [['walk/meilan','冬夜'],['ride/dingshan','冬日'],['ride/third','冬日'],['walk/east','冬日'],['walk/grove','冬日']]){
+    for(const [key,label] of [['walk/meilan','冬夜'],['ride/dingshan','冬日'],['ride/third','冬日'],['walk/east','冬日'],['walk/grove','冬日'],['walk/track','冬日']]){
       if(!await page.locator('#sharing').isVisible()){
         await page.keyboard.press('o')
         await page.locator('#openSharing').click()
@@ -76,6 +76,7 @@ try{
       assert.equal(await page.locator('#speed').isVisible(),key.startsWith('ride'))
       if(key==='walk/east')assert.equal(await text('#routeName'),'东门漫步 · 快递服务中心')
       if(key==='walk/grove')assert.equal(await text('#routeName'),'林间漫步 · 计算机学科楼南侧')
+      if(key==='walk/track')assert.equal(await text('#routeName'),'南操漫步 · 微型消防站')
       console.log('Joined',key,'at',await text('#here'))
       await shot(key.split('/')[1])
     }

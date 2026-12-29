@@ -2,7 +2,7 @@ import * as T from 'three'
 import {frame,dist,middle,TAU,gridKey,clamp} from './math.js'
 
 export const M={simple:0, clad:1, asphalt:2, grass:3, tile:4, window:5, glass:6, wood:7, sign:8, light:9, rock:10, track:11, brick:12, wire:13, gold:14, field:15, flag:16, bark:17, foliage:18, stripe:19, gravel:20, screen:21, water:22, matte:23, wall:24, step:25, limewash:26, crown:27, blade:28, curb:29, paving:30, drain:31, hatch:32, gutter:33, path:34, fan:35, metal:36, panel:37, soffit:38, canvas:39, pane:40, clear:41, slate:42, mosaic:43, granite:44, gilded:45, ceramic:46, ice:47, mural:48, bronze:49, limestone:50, standingSeam:51, acoustic:52, willow:53, floret:54, shoot:55, paint:56, windshield:57, roof:58,promenade:59,planeBark:60,lantern:61,vine:62,leaflet:63,bank:64,monument:65,lakeGlass:66,forecourt:67,trellis:68,wing:69,avenue:70,perforated:71,poplar:72,sand:73,libraryCourt:74,concrete:75,hedge:76,glassBrick:77,curtain:78,marble:79,plazaStone:80,canopyGlass:81,terraceGrass:82,meadowStone:83,herringbone:84,westPaving:85,smallTile:86,portico:87,verdigris:88,polishedGranite:89,slopeMesh:90,frostStone:91,cutStone:92,oldSteps:93,roadSlab:94,resinWalk:95,grassGrid:96,winterSward:97,clearcoat:98,cobalt:99,drape:100,gateSquare:101,blueGranite:102,signal:103,busGlass:104,
-  litSign:105,lightBox:106,firstSign:107,arcadeStone:108,louvre:109,stripCurtain:110,barber:111,awningMirror:112,wornPaint:113,curtainedGlass:114,greenChecks:115,campusName:116,footworn:117,paddedDoor:118,trailStone:119,frostLite:120,quilt:121,arcadeTile:122,arcadePane:123,vinylFlap:124,flutedMetal:125,groveWalk:126,courtBrick:127}
+  litSign:105,lightBox:106,firstSign:107,arcadeStone:108,louvre:109,stripCurtain:110,barber:111,awningMirror:112,wornPaint:113,curtainedGlass:114,greenChecks:115,campusName:116,footworn:117,paddedDoor:118,trailStone:119,frostLite:120,quilt:121,arcadeTile:122,arcadePane:123,vinylFlap:124,flutedMetal:125,groveWalk:126,courtBrick:127,sportBrick:128,sportTile:129,oldTrack:130,laneWhite:131,trackVerge:132,trackBank:133}
 const palette=new Map()
 function colorOf(c) {
   let col=palette.get(c)
@@ -109,7 +109,7 @@ export class Atlas{
     if(!this.bitmap)return
     // Keep full-resolution lettering and a four-pixel bleed around every
     // panel. WebGL2 canvas textures may have non-power-of-two dimensions.
-    this.bitmap.width=4096;this.bitmap.height=5376
+    this.bitmap.width=4096;this.bitmap.height=5632
     this.ctx=this.bitmap.getContext('2d',{willReadFrequently:true})
     this.cache=new Map()
     this.freeRects=[{x:0,y:0,w:this.bitmap.width,h:this.bitmap.height}]

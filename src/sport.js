@@ -5,13 +5,19 @@ import {hall} from './architecture.js'
 import {gyms} from './arena.js'
 import {hoop,tennisNet,pennant,goal,longJump} from './athletics.js'
 import {southBallGames,matchLights,courtBenches} from './ballgames.js'
+import {trackExit} from './track-exit.js'
+import {trackTerrace} from './track-terrace.js'
+import {trackTraining} from './track-training.js'
+import {courtApproach} from './track-path.js'
+import {track} from './track-plan.js'
+import {trackShoulders,trackSectors,laneMarks} from './track-rubber.js'
 import {southPitch} from './south-pitch.js'
 import {practiceGear} from './north-pitch.js'
 import {practiceLawn} from './practice-lawn.js'
 import {grandstand} from './stands.js'
 import {athletics,courtBlock} from './blocks.js'
 
-const chalk=0xf8f9ed,turf=0x477e38,sage=0x83a53c,trackColor=0xc36758,postGreen=0x28624f
+const chalk=0xf8f9ed,turf=0x477e38,sage=0x83a53c,trackColor=0xbe6355,postGreen=0x28624f
 const rot=28.65*DEG
 function path(b,points,y,w,color=chalk){
   for(let i=1;i<points.length;i++){
@@ -63,10 +69,11 @@ function stadium(ctx,f,north) {
   const top=q=>[q[0],level,q[1]],low=q=>[q[0],base,q[1]]
   for(let j=1;j<rim.length;j++){
     const a=inside[j-1],d=inside[j]
-    b.quad(low(a),low(d),low(rim[j]),low(rim[j-1]),north?0xa8655f:trackColor,M.track)
+    b.quad(low(a),low(d),low(rim[j]),low(rim[j-1]),north?0xa8655f:trackColor,north?M.track:M.oldTrack)
     b.quad(low(a),top(a),top(d),low(d),0x968575,M.curb)
   }
-  trackDrain(b,oval,base)
+  if(north)trackDrain(b,oval,base)
+  else trackShoulders(ctx,oval,base)
   const W=34.5355,D=53.065
   const cuts=[[f(-W,-D),f(W,-D),f(W,D),f(-W,D)]]
   if(north){
@@ -84,11 +91,12 @@ function stadium(ctx,f,north) {
       path(b,[corner,...rim,corner],base+.034,.061,0xcead96)
     }
   }
+  else trackSectors(ctx,cuts,level)
   const boundary=inside.slice(0,-1)
   const vertices=[...boundary,...cuts.flat()].map(top)
   const vec=points=>points.map(([x,z])=>new Vector2(x,z))
   for(const [i,j,k] of ShapeUtils.triangulateShape(vec(boundary),cuts.map(vec))){
-    b.tri(vertices[i],vertices[k],vertices[j],north?0xad553f:0x59865a,M.track)
+    b.tri(vertices[i],vertices[k],vertices[j],north?0xad553f:0xb76256,north?M.track:M.oldTrack)
   }
   for(const s of [-1,1]){
     stmt(s*(34+W)*.5,0,W-34,2*D,turf,level)
@@ -120,7 +128,8 @@ function stadium(ctx,f,north) {
   }
   line(0,0,68,.124);dot(0,0)
   path(b,arc(f.x,f.z,9.15,68),base+.035,.122)
-  for(let j=0;j<9;j++){
+  if(!north)laneMarks(ctx,oval,base)
+  else for(let j=0;j<9;j++){
     path(b,oval(36.5+j*1.22),base+.029,j===0?.109:.065)
     if(j===8)continue
     const r=36.5+(j+.5)*1.22
@@ -146,21 +155,22 @@ function stadium(ctx,f,north) {
   }
 }
 
-function court(ctx,f,type='basketball',limit=30.7){
+function court(ctx,f,type='basketball',limit=30.7,y0=0,south=false){
   const {b,site}=ctx,tennis=type==='tennis',hand=type==='handball'
   const width=tennis?14:hand?20:16.7,depth=tennis?30:hand?40:limit
   const w=tennis?10.97:hand?18.28:15,d=tennis?23.77:hand?37.2:28
   site.reserve(f.x,f.z,width,depth,f.a)
-  site.platform(f.x,f.z,width,depth,f.a,.022)
-  site.tracks.push({f,w:width,d:depth,type})
-  const floor=(x,z,w,d,c,y=.026,mat=M.track)=>{
+  site.platform(f.x,f.z,width,depth,f.a,y0+.022)
+  site.tracks.push({f,w:width,d:depth,type,south})
+  const matCourt=south&&!tennis?M.sportTile:M.track
+  const floor=(x,z,w,d,c,y=.026,mat=matCourt)=>{
     const p=f(x,z)
-    b.floor(p[0],y,p[1],w,d,c,f.a,mat)
+    b.floor(p[0],y+y0,p[1],w,d,c,f.a,mat)
   }
   const line=(x,z,w,d)=>floor(x,z,w,d,chalk,.034,M.stripe)
   const trace=(ff,x,z,r,from=0,to=TAU,t=.074,count=40)=>path(b,arc(x,z,r,count,from,to).map(p=>ff(...p)),.038,t)
-  floor(0,0,width,depth,tennis?0x7e9d9f:hand?0x328b9a:0xc35f53,.012)
-  floor(0,0,w,d,tennis?0x6592b6:hand?0x508876:0x699780,.018)
+  floor(0,0,width,depth,south?(tennis?0x6b878a:0x315599):tennis?0x7e9d9f:hand?0x328b9a:0xc35f53,.012)
+  floor(0,0,w,d,south?(tennis?0x536eac:0x38a583):tennis?0x6592b6:hand?0x508876:0x699780,.018)
   if(!tennis)line(0,0,w,.077)
   for(let s of [-1,1]){
     line(s*w*.5,0,.077,d)
@@ -172,7 +182,7 @@ function court(ctx,f,type='basketball',limit=30.7){
       line(0,s*11.782,.059,.162)
     }else if(!hand){
       const ff=f.sub(0,s*12.425,s<0?Math.PI:0)
-      floor(0,s*11.092,4.9,5.793,0xcb6253)
+      floor(0,s*11.092,4.9,5.793,south?0xcf454e:0xcb6253)
       line(0,s*8.2,4.9,.078)
       const angle=Math.acos(6.602/6.75)
       for(let v of [-1,1]){
@@ -185,7 +195,7 @@ function court(ctx,f,type='basketball',limit=30.7){
       trace(ff,0,0,1.25,Math.PI,TAU,.073,19)
       trace(ff,0,-4.225,1.792,Math.PI,TAU,.072,28)
       for(let k=0;k<6;k++)trace(ff,0,-4.225,1.792,k*Math.PI/6,(k+.575)*Math.PI/6,.066,4)
-      hoop(ctx,ff)
+      hoop(ctx,ff,south)
     }else{
       const ff=f.sub(0,s*d*.5,s<0?Math.PI:0)
       goal(ctx,ff,true)
@@ -205,10 +215,10 @@ function court(ctx,f,type='basketball',limit=30.7){
       for(let j=-3;j<=3;j++)line(j*.446,s*(d/2-9),.229,.074)
     }
   }
-  if(tennis)tennisNet(ctx,f)
+  if(tennis)tennisNet(ctx,f,y0)
   else if(!hand){
     const ring=arc(0,0,1.795,48).map(([x,z])=>{const q=f(x,z);return [q[0],.027,q[1]]})
-    for(let i=1;i<ring.length;i++)b.tri([f.x,.027,f.z],ring[i],ring[i-1],0xc65446,M.track)
+    for(let i=1;i<ring.length;i++)b.tri([f.x,.027,f.z],ring[i],ring[i-1],south?0xc6454f:0xc65446,matCourt)
     trace(f,0,0,1.8,0,TAU,.081,48)
   }
 }
@@ -249,15 +259,19 @@ function fence(ctx,f,w,d){
 
 export function sports(ctx) {
   const {site,b}=ctx
-  stadium(ctx,frame(...pt(1581,1633)),false)
+  stadium(ctx,track,false)
   stadium(ctx,athletics,true)
   const north=courtBlock
   for(let j=-3;j<=3;j++)court(ctx,north.sub(j*16.1,-34.54),'tennis')
   for(let j=-3;j<=3;j++)for(let k of [0,1])court(ctx,north.sub(j*17.68,1.44+32.82*k))
   fence(ctx,north,124.9,103.1)
+  courtApproach(ctx)
   southBallGames(ctx,court)
   matchLights(ctx)
   courtBenches(ctx)
+  trackTraining(ctx)
+  trackTerrace(ctx)
+  trackExit(ctx)
   const hand=frame(...pt(1565,1400),rot+Math.PI/2)
   for(let s of [-1,1])court(ctx,hand.sub(0,s*23.77),'handball')
   hall(ctx,frame(...pt(1305,704),rot+Math.PI/2),74,15,2,'admin',{door:0,title:'运动服务中心'})

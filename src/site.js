@@ -184,7 +184,9 @@ export class Site {
         if(z<=seg.z&&z>=seg.z+seg.dz)surface=Math.max(surface,road.promenade.level)
       }
       else if(road.type==='trail')surface=Math.max(surface,hill-.036)
-      else if(road.type==='path')surface=Math.max(surface,-.036)
+      // A descending path crosses ground zero before its paving meets
+      // the lower walk. Preserve the last few centimetres of the slope.
+      else if(road.type==='path')surface=Math.max(surface,-.036+(road.rise?.(x,z)??0))
       else surface=Math.max(surface,edge> -road.walk?walkHeight(this.ramps,x,z):.006)
     }
     return surface

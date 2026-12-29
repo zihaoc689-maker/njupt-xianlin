@@ -1,4 +1,6 @@
 import {M} from './mesh.js'
+import {decal} from './identity.js'
+import {TAU} from './math.js'
 import {side} from './architecture.js'
 import {point,shades} from './route-facade.js'
 
@@ -44,6 +46,31 @@ function equipment(b,f){
   b.rod(point(f,1.098,.097,.369),point(f,1.091,1.892,-.015),.023,0xb4a475,8)
   b.cub(f,.972,.158,.372,.318,.161,.049,red,M.panel)
 }
+function badge(b,g){
+  // Crossed fire tools, dark shield and laurel sprays on the red case.
+  const uv=b.atlas.draw('track:fire-badge',128,128,c=>{
+    c.translate(64,64)
+    c.beginPath();c.moveTo(0,-56)
+    for(const [x,y] of [[34,-44],[39,-28],[33,15],[0,43],[-33,15],[-39,-28],[-34,-44]])c.lineTo(x,y)
+    c.closePath();c.fillStyle='#27435b';c.fill()
+    c.strokeStyle='#f9e3ba';c.lineWidth=4;c.stroke()
+    c.fillStyle='#bd2330';c.beginPath();c.arc(0,-7,29,0,TAU);c.fill()
+    c.fillStyle='#fff2d4'
+    for(let s of [-1,1]){
+      c.save();c.rotate(s*.79);c.fillRect(-2.6,-28,5.2,47)
+      c.beginPath();c.moveTo(-10,-28);c.lineTo(11,-31);c.lineTo(12,-20);c.lineTo(-9,-24);c.fill()
+      c.restore()
+      for(let i=0;i<13;i++){
+        const a=-.73+i*.176
+        c.beginPath();c.ellipse(s*51*Math.cos(a),53*Math.sin(a),5,10,a*s+.41*s,0,TAU);c.fill()
+      }
+    }
+    c.font='bold 12px Microsoft YaHei';c.textAlign='center';c.fillText('消防',0,-39)
+    c.fillStyle='#f2deb8';c.fillRect(-17,41,34,9)
+  })
+  b.face(g,-.734,2.757,.159,.403,.406,0xffffff,M.sign,1,1,uv)
+}
+
 function fascia(b,g,k,w){
   const r=.398,c=w/2-.274,t=-.274
   const bands=[[2.459,2.505,chalk],[2.505,3.004,red],[3.004,3.046,chalk]]
@@ -61,11 +88,10 @@ function fascia(b,g,k,w){
   if(k%2){
     b.label(g,0,2.754,.132,.747,.321,'南 邮',chalk,{size:52,bold:700})
   }else{
-    b.rod(point(g,-.716,2.754,.122),point(g,-.716,2.754,.144),.184,chalk,16,.184,M.paint)
-    b.rod(point(g,-.716,2.754,.144),point(g,-.716,2.754,.158),.133,red,16,.133,M.paint)
-    b.label(g,-.716,2.752,.163,.177,.177,'灭',chalk,{size:26})
-    b.label(g,.176,2.822,.132,1.315,.252,'微型消防站',chalk,{size:44,bold:800})
-    b.label(g,.18,2.62,.133,1.149,.122,'FIRE SERVICES',chalk,{size:21,bold:600})
+    badge(b,g)
+    b.label(g,.228,2.846,.156,1.416,.253,'微型消防站',0x712637,{size:44,bold:800})
+    b.label(g,.214,2.859,.17,1.416,.253,'微型消防站',chalk,{size:44,bold:800})
+    b.label(g,.208,2.641,.161,1.268,.147,'FIRE SERVICES',chalk,{size:24,bold:700})
   }
 }
 export function fireStation(ctx){
@@ -86,14 +112,33 @@ export function fireStation(ctx){
     for(let i=0;i<n;i++)b.cub(g,span*(i/n-.5),1.226,0,.078,2.365,.089,chalk,M.metal)
     for(let y of [.141,2.037,2.373])b.cub(g,0,y,0,span+.055,.078,.083,chalk,M.metal)
   }
-  const p=f.sub(-.872,d/2)
-  b.cub(p,0,.481,.021,.822,.741,.053,0xc4bfae,M.panel)
-  shades(b,p,0,.211,.046,.784,11,.061,.074,chalk)
-  for(let x of [-.181,.181])b.cub(p,x,1.46,.021,.036,1.054,.059,chalk,M.metal)
-  for(let y of [.867,1.919])b.cub(p,0,y,.021,.842,.071,.078,chalk,M.metal)
-  b.cub(f,0,1.169,d/2+.04,.812,.068,.026,0x69afcc,M.panel)
-  b.cub(f,-.321,1.164,d/2+.094,.039,.373,.061,steel,M.metal)
-  b.cub(p,.396,2.082,.231,1.968,.057,.667,steel,M.metal)
-  b.near(63,()=>equipment(b,f))
+  const p=f.sub(-.516,d/2)
+  for(let side of [-1,1]){
+    const s=f.sub(0,0,side<0?Math.PI:0).sub(-.516,d/2)
+    b.cub(s,0,.556,.067,1.389,.832,.048,0x898779,M.panel)
+    shades(b,s,0,.183,.102,1.357,12,.066,.081,chalk)
+    for(let x of [-.679,0,.679])b.cub(s,x,1.593,.078,.056,1.234,.074,chalk,M.metal)
+    for(let y of [.921,2.194])b.cub(s,0,y,.078,1.426,.076,.076,chalk,M.metal)
+    b.cub(s,.691,.581,.107,.063,.77,.066,chalk,M.metal)
+  }
+  const door=f.sub(.716,d/2)
+  b.cub(door,0,1.169,.079,.944,.104,.022,0x2388b3,M.paint)
+  decal(b,door,-.366,1.169,.093,.095)
+  b.label(door,.079,1.169,.096,.616,.077,'南京邮电大学',0xe6f2f5,{size:21,space:.267})
+  for(let y of [.928,1.311])b.cub(door,-.375,y,.106,.038,.044,.178,steel,M.metal)
+  b.cub(door,-.375,1.121,.186,.039,.414,.04,steel,M.metal)
+  for(let x of [-.463,.466])b.cub(door,x,1.201,.053,.051,2.17,.062,chalk,M.metal)
+  b.cub(p,.569,2.358,.242,2.438,.061,.624,0x93908b,M.metal)
+  for(let x of [-.605,1.736])b.rod(point(p,x,2.246,.058),point(p,x,2.349,.53),.018,steel,6)
+  b.cub(p,.556,2.314,.51,2.438,.103,.043,chalk,M.metal)
+  b.near(63,()=>{
+    equipment(b,f)
+    for(let i=0;i<3;i++){
+      const g=f.sub(-.896+i*.529,-.583,i*.081)
+      b.cub(g,0,.414,0,.428,.452,.313,0xb6572f,M.canvas)
+      b.cub(g,0,.596,0,.431,.054,.317,0x6e4235,M.canvas)
+      for(let s of [-1,1])b.cub(g,.13*s,.42,-.163,.039,.442,.019,hi,M.canvas)
+    }
+  })
   for(let j=0;j<4;j++)b.cub(f,-.243,-.088,1.187+.509*j,1.46,.101,.483,0xbdbab0,M.granite)
 }

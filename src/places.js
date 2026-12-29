@@ -1,4 +1,5 @@
 import {serviceCenter as service,stageEntry,clubEntry,arena,oldHall,diningOne,diningThree,thirdEntry,courtBlock,southCourts,courtPlan} from './blocks.js'
+import {track} from './track-plan.js'
 import {E,checkpoint} from './east-plan.js'
 import {pt,X,Z,frame,DEG,dist} from './math.js'
 import {yiban} from './library-east.js'
@@ -98,18 +99,21 @@ export function places(ctx){
     '沿事务中心南侧的水泥路前行，灰色瓷砖旁的小雨棚下就是保卫处入口。',{radius:17,pitch:.202})
   for(const [id,name,u,v,yaw] of [['track1','南区运动场',1581,1633,0],['track2','北区运动场',901,879,rot]]){
     const field=frame(...pt(u,v),yaw)
-    add(id,name,'运动',field(),field(11.5,81.1),yaw+.14,'踏上红色跑道，穿过草足球场，或者沿着跑道慢跑一圈。',{alias:'操场 足球场 田径场 跑道',radius:56})
+    add(id,name,'运动',field(),field(11.5,81.1),yaw+.14,'踏上红色跑道，穿过草足球场，或者沿着跑道慢跑一圈。',{alias:'操场 足球场 田径场 跑道 '+(id==='track1'?'南操 南操场 南操漫步':'北操 北操场'),radius:56})
   }
   add('gym','主体育馆','运动',pt(940,1116),arena(14.5,37.8),rot+.16,'沿折线窗带找到中庭，穿过主场馆与训练馆之间的通道就是北区运动场。',{alias:'新体育馆 训练馆 南门 二号门 2号门',pitch:.246})
   add('gym2','体育馆','运动',pt(1116,1008),oldHall(10,47.22),rot,'沿鼎山北路前往体育馆，向南望去可以看到青春剧场。',{pitch:.208})
   const {left,tennisBay,tennisPitch,tennisStart,first,bay,pitch}=courtPlan
   const tennis=southCourts.sub(left+1.5*tennisBay,tennisStart+tennisPitch*.5)
   const ball=southCourts.sub(left+bay*1.5,first+pitch*2.5)
-  add('court1','南区网球场','运动',southCourts(2,-1.7),tennis(0,9.31),0,'从西侧绿网进场。南侧围网外的休息区有五张木椅，隔着小路是篮球场。',{alias:'南区球场 南网球场 南操场网球场',pitch:.045})
-  add('basket1','南区篮球场','运动',ball(),ball(2.36,4.72),.154,'从南区运动场东侧的石板路进入。顺着球场边缘往南走就是鼎山东路。',{alias:'南区球场 南篮球场 南操场篮球场'})
+  add('court1','南区网球场','运动',southCourts(2,tennisStart+tennisPitch*.5),tennis(0,9.31),0,'从战邮路上台阶，穿过第一道绿网门就是五片蓝色网球场。沿西侧砖路下坡可到排球场。',{alias:'南区球场 南网球场 南操网球场 南操场网球场',pitch:.045})
+  add('volley1','南区排球场','运动',southCourts(2.75,tennisStart+tennisPitch*1.5+.923),track(58.4,-83.61),-1.83,'白色高网立在蓝色网柱之间。出西门，沿着南操往南走，能看到两排弧形顶棚。',{alias:'南排球场 南操排球场 南操场排球场 排球网',pitch:.035})
+  add('fitness','南操健身区','运动',track(32,-107),track(47.937,-113.84),1.854,'网球场对面有一片树荫，林下排着黄紫相间的健身器材。',{radius:13,alias:'南操场 健身器材 单杠 双杠 单双杠 爬梯',pitch:-.057})
+  add('trackside','南操东看台','运动',track(50.89,17),track(53.34,16),Math.PI/2,'旗杆南边的弧形棚下有饮料机和蓝色寄存柜。走到木椅旁按 E 坐下，能看到整条直道。',{radius:9,alias:'南操场 南操看台 雨棚 遮阳棚 南操补给点 饮料机 自动售货机 寄存柜 储物柜',pitch:-.109})
+  add('basket1','南区篮球场','运动',ball(),ball(2.36,4.72),.154,'南操东侧的蓝绿球场紧挨着看台。沿球场西边往南走，上台阶就是菊苑 21 栋。',{alias:'南区球场 南篮球场 南操篮球场 南操场篮球场'})
   add('court2','北区篮球场','运动',courtBlock(0,14.32),courtBlock(0,8),rot,'从球场西侧的出入口穿过鼎山北路，可到北区运动场。',{alias:'北区球场 北篮球场 北操场篮球场'})
   add('tennis2','北区网球场','运动',courtBlock(0,-34.54),courtBlock(0,-25.48),rot,'从篮球场向北，隔网相对的是一排网球场。夜间可沿步道灯返回东看台。',{alias:'北区球场 北网球场 北操场网球场',pitch:.035})
-  area('handball','手球场','运动',1565,1400,rot+Math.PI/2,22.96,'战邮路北侧，两块场地上立着红白相间的球门柱。',{alias:'南区手球场 学鼎路手球场'})
+  area('handball','手球场','运动',1565,1400,rot+Math.PI/2,22.96,'战邮路北侧，两块场地上立着红白相间的球门柱。',{alias:'南区手球场 战邮路手球场 学鼎路手球场'})
   area('south1','南一食堂','生活',1524,2674,west+.286,42,'红色雨棚下是第一食堂。夜里，门前的铺砖上会亮起盾形校徽投影。',{alias:'仙林湾 一食堂 校徽投影 梅兰夜行',pitch:.068})
   add('south2','南二食堂','生活',pt(1463,2099),[127.3,Z(2099)],west,'穿过树荫下的铺石广场，从银色玻璃幕墙下走进餐厅，能看到五个餐饮窗口。',{alias:'二食堂 餐厅',pitch:.052})
   add('south3','南三食堂','生活',diningThree(5,-3),thirdEntry(0,20.98),thirdEntry.a,
@@ -163,7 +167,7 @@ export function places(ctx){
   // painted surface to the closest matching venue, once at load time.
   for(const [type,ids] of Object.entries({
     track:['track1','track2'],tennis:['court1','tennis2'],
-    basketball:['basket1','court2'],handball:['handball']
+    volleyball:['volley1'],basketball:['basket1','court2'],handball:['handball']
   })){
     const venues=ids.map(id=>all.find(p=>p.id===id))
     for(const p of venues)p.fields=[]

@@ -1908,6 +1908,40 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
     ground=true;
     break;
   }
+  case 129: {
+    // Interlocking outdoor tiles. Suppress the perforations before they
+    // become smaller than one pixel. The larger seams survive longer.
+    vec2 q=pos*3.2;
+    vec2 a=fwidth(q);
+    float nearTile=1.-smoothstep(.005,.046,length(a));
+    float joint=lineGrid(q,vec2(.005))*(1.-smoothstep(.12,.74,length(a)));
+    float holes=lineGrid(q*23.,vec2(.154));
+    float relief=.32*nearTile*(holes-.48);
+    float granule=texture2D(uRoad,pos*1.82).g;
+    float randTile=hash(floor(q))-.51;
+    c*=(.79+.332*mottles(pos*.197)+1.94*granule+.069*randTile*(1.-smoothstep(.2,.99,length(a))))*(1.-joint*.451+relief);
+    ground=true;
+    break;
+  }
+  case 130: case 131: {
+    // The chalk has worn down to flecks along the straight. Use the
+    // same speckle in the line and the rubber under it, in world space.
+    vec2 grit=texture2D(uRoad,pos*1.616).rg;
+    float dust=texture2D(uRoad,pos*.326).g;
+    float broad=texture2D(uGrass,pos*.093).r;
+    float fade=grainNoise(pos*.271+grit*.143);
+    float wear=.36*broad+.56*fade+.65*dust+grit.g;
+    vec3 base=k==131?vec3(.527,.144,.105):c;
+    c=base*(.493+2.95*grit.r+1.65*dust+.389*broad+.173*fade);
+    c+=vec3(.094,.079,.068)*smoothstep(.095,.155,grit.r);
+    if(k==131){
+      float pigment=1.-smoothstep(.384,.693,wear);
+      float worn=.13+.49*pigment+.141*(fade-.5);
+      c=mix(c,vec3(.912,.862,.744)*(.747+3.75*grit.g),worn);
+    }
+    ground=true;
+    break;
+  }
   case 11: case 95: {
     float grit=texture2D(uRoad,st*1.42).r;
     float abrasion=texture2D(uRoad,st/3.2).g;
@@ -1951,10 +1985,29 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
     ground=true;
     break;
   }
-  case 127: {
+  case 133: {
+    // Diagonal concrete lattice above the south bend. Vertical UV is
+    // measured from toe to crest even where the bank gets steeper.
+    vec2 p=vec2(uv.x,uv.y*2.957);
+    vec2 q=vec2(p.x+p.y,p.x-p.y)*2.18;
+    float grit=texture2D(uRoad,p*.961).g;
+    float earth=texture2D(uGrass,p*.48).g;
+    float spot=grainNoise(p*6.7);
+    float open=1.-lineGrid(q,vec2(.108+.041*(spot-.45)));
+    float bar=lineGrid(q+.094,vec2(.041));
+    float rim=1.-smoothstep(.026,.052,min(uv.y,1.-uv.y));
+    float weed=smoothstep(.667,.921,earth*1.08+.774*spot);
+    vec3 pit=mix(vec3(.083,.069,.044),vec3(.106,.134,.046),weed);
+    c=mix(c*(.817+1.604*grit+spot*.437+.237*bar),pit*(.423+earth*2.16),open*(1.-rim));
+    c*=.704+.316*smoothstep(.0,.246,uv.y);
+    ground=true;
+    break;
+  }
+  case 128: case 127: {
     // The walk and the wider parking aprons share the running bond.
     vec2 p=mat2(.877571,.479446,-.479446,.877571)*pos;
-    vec2 q=p/vec2(.117,.234);
+    if(k==128)p=pos.yx;
+    vec2 q=p/(k==128?vec2(.108,.216):vec2(.117,.234));
     q.y+=.5*mod(floor(q.x),2.);
     float face=hash(floor(q));
     float grain=texture2D(uRoad,p*.737).g;
@@ -1966,6 +2019,14 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
     c*=vec3(1.02,.971,.928)+vec3(-.097,.072,.098)*(face-.55)*amount;
     c*=.615+.942*grain+.621*grit+.284*wet+(.228*(face-.5)-(.47+.256*moss)*joint)*amount;
     c=mix(c,c*vec3(.522,.571,.418),smoothstep(.724,.871,moss)*joint*amount);
+    if(k==128){
+      float rim=1.-smoothstep(.02,.348,min(uv.x,3.923-uv.x)+.13*(moss-.65));
+      float scuff=grainNoise(.66*pos+.18*grit);
+      float chips=smoothstep(.71,.919,grainNoise(pos*28.)+.44*grit);
+      c=mix(c,c*vec3(.643,.747,.561),rim*(.41+.574*scuff));
+      c*=.837+.289*scuff+.289*chips*amount;
+      c=mix(c,vec3(.187,.148,.12),smoothstep(.69,.923,.424*moss+.634*scuff+grit*.396)*.79);
+    }
     ground=true;
     break;
   }
@@ -2004,6 +2065,24 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
     c*=.291+1.14*dust+3.256*grit+.415*soilNoise+.211*crumb;
     c+=pebble*vec3(.128,.112,.082);
     c=mix(turf*(.21+dust*2.14),c,smoothstep(.01,.614,rim+.642*(soilNoise-.47)));
+    ground=true;
+    break;
+  }
+  case 132: {
+    // Worn earth between the bend and the whitewashed poplars. The
+    // first UV measures signed distance from the footpath centreline.
+    vec2 grit=texture2D(uRoad,pos*.81).rg;
+    vec2 hay=texture2D(uGrass,pos*.37).rg;
+    float fleck=texture2D(uGrass,pos*1.66).g;
+    float fine=grainNoise(pos*1.953);
+    float blotch=grainNoise(pos*.587+hay.r*.211);
+    float soil=1.-smoothstep(.387,1.564,abs(uv.x)+.91*(fine-.5)+.73*hay.g+.772*(blotch-.5));
+    float patchy=smoothstep(.412,.786,hay.r*.537+hay.g+.386*fleck+.29*blotch);
+    vec3 dry=c*mix(vec3(.481,.842,.621),vec3(1.117,1.163,1.216),smoothstep(.27,.624,blotch));
+    vec3 lawn=mix(vec3(.156,.266,.071),dry,uWinter)*(.321+1.032*hay.r+1.498*fleck);
+    vec3 dirt=vec3(.249,.177,.122)*(.194+.56*fine+4.244*grit.r+3.156*grit.g+1.537*fleck);
+    c=mix(lawn,dirt,max(soil,.776*patchy));
+    c+=vec3(.134,.113,.073)*smoothstep(.241,.39,fleck)*(.47+.53*uWinter);
     ground=true;
     break;
   }

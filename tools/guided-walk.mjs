@@ -40,10 +40,25 @@ export async function walkTest({id,goal,point,search,length,views,end}){
       await page.locator('#find').fill(search)
       await page.locator('[data-place="'+point+'"]').click()
       assert(await page.locator('#'+id+'Walk').isVisible())
-      for(const other of ['dayRide','nightWalk','thirdRide','eastWalk','groveWalk'])
-        if(other!==id+'Walk')assert(await page.locator('#'+other).isHidden())
+      for(const other of ['dayRide','nightWalk','thirdRide','eastWalk','groveWalk','trackWalk']){
+        const shown=other===id+'Walk'||point==='east'&&other==='trackWalk'
+        assert.equal(await page.locator('#'+other).isVisible(),shown,other)
+      }
     }
     await select()
+    if(id==='track'){
+      const labels=await page.evaluate(()=>{
+        const map=testGame.map,c=map.canvas.getContext('2d'),names=[]
+        const draw=c.fillText
+        c.fillText=function(text,...rest){
+          names.push(text.replaceAll(' ',''))
+          draw.call(this,text,...rest)
+        }
+        try{map.draw()}finally{c.fillText=draw}
+        return names
+      })
+      assert(labels.includes('战邮路')&&!labels.includes('学鼎路'),'East gate map disagrees with the road sign')
+    }
     await shot(id+'-map')
     await page.locator('#'+id+'Walk').click()
     started(await status())

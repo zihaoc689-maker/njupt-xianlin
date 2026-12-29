@@ -22,6 +22,7 @@ import {gatewayRoute} from './gateway-route.mjs'
 import {westRoute} from './west-route.mjs'
 import {libraryRoute} from './library-route.mjs'
 import {groveRoute} from './grove-route.mjs'
+import {trackRoute} from './track-route.mjs'
 import {activityRoute} from './activity-route.mjs'
 import {films} from './gallery-data.mjs'
 import {thirdCanteen} from './third-canteen.mjs'
@@ -63,7 +64,7 @@ for(const o of ctx.site.objects)if(o.kind==='tree'){
 console.log(crowns,'seasonal crowns aligned and clear approach at the scholar stone.')
 const points=places(ctx)
 assert.equal(new Set(points.map(p=>p.id)).size,points.length)
-assert.equal(points.length,174)
+assert.equal(points.length,177)
 assert.equal(points.filter(p=>p.stamp).length,16)
 assert.equal(points.filter(p=>p.indoor).length,6)
 assert.equal(ctx.site.pads.length,81)
@@ -142,7 +143,7 @@ for(const p of points){
 }
 for(const step of [1/12,1/30,1/120])assert.equal(walkAll(ctx,[],step).length,0)
 console.log('\n• Exterior route tests')
-for(let test of [meilan,southGate,eastGate,traffic,southRide,gatewayRoute,westRoute,libraryRoute,activityRoute,groveRoute,northRoute])test(ctx)
+for(let test of [meilan,southGate,eastGate,traffic,southRide,gatewayRoute,westRoute,libraryRoute,activityRoute,groveRoute,trackRoute,northRoute])test(ctx)
 thirdCanteen(ctx,points)
 script('frame-pacing')
 script('draw-culling')
@@ -157,6 +158,6 @@ script('auto')
 if(!process.argv.includes('--cpu')){
   script('build')
   script('build','--test')
-  for(const task of ['lock','mouse','controls','ride','quality','season','rooms','scenery','paving-stability','avenue-play','window-stability','night-walk','day-ride','third-ride','east-walk','grove-walk','touch','release','updates','invitations'])script(task)
+  for(const task of ['lock','mouse','controls','ride','quality','season','rooms','scenery','paving-stability','avenue-play','window-stability','night-walk','day-ride','third-ride','east-walk','grove-walk','track-walk','touch','release','updates','invitations'])script(task)
 }
 console.log('\nAll checks passed.')

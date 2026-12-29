@@ -1,4 +1,5 @@
 import {E,checkpoint,readerLine} from './east-plan.js'
+import {track,coverRuns,axis} from './track-plan.js'
 import {wenyuan,streetProfile} from './perimeter.js'
 import {walkBoundary as boundary,lakes,inLake} from './site.js'
 import {X,Z,pt,TAU,clamp,contains,dist,frame,rng} from './math.js'
@@ -98,21 +99,24 @@ function makePaper(ctx){
     line(c,[[dx.left,edge[0][1]],...edge,[dx.left,edge.at(-1)[1]]],'#f5e3cb')
     line(c,edge,'#f9faf5',.78)
   }
-  for(const {f,w,d,type} of site.tracks){
+  for(const {f,w,d,type,south} of site.tracks){
     if(type==='track'){
       c.save();c.translate(f.x,f.z);c.rotate(-f.a)
       c.beginPath();c.roundRect(-w/2,-d/2,w,d,w/2);c.fillStyle='#d7977d';c.fill()
+      if(f.x===track.x)for(const s of [-1,1])c.fillRect(s*42-5.75,-65,11.5,130)
       c.beginPath();c.roundRect(-w/2+10,-d/2+10,w-20,d-20,w/2-10)
       c.fillStyle='#84c39a';c.fill();c.strokeStyle='#fff7da';c.lineWidth=1.3;c.stroke()
       c.strokeRect(-33,-52,66,104);c.strokeRect(-33,-.5,66,1)
       circle(c,0,0,9,null,'#faf8ee')
       c.restore()
     }else{
-      const tennis=type==='tennis',hand=type==='handball'
-      rect(c,...f(),w/2,d/2,f.a,tennis?'#a2c4c9':hand?'#80bac5':'#db9786','#fcf7df')
-      rect(c,...f(),tennis?5.485:hand?9.14:7.5,tennis?11.885:hand?18.6:14,f.a,tennis?'#7faebe':'#8dbe97','#fff9e9')
+      const tennis=type==='tennis',hand=type==='handball',volley=type==='volleyball'
+      rect(c,...f(),w/2,d/2,f.a,tennis?'#a2c4c9':volley?'#84ac9d':hand?'#80bac5':south?'#6486b9':'#db9786','#fcf7df')
+      rect(c,...f(),tennis?5.485:volley?4.5:hand?9.14:7.5,tennis?11.885:volley?9:hand?18.6:14,f.a,tennis?'#7faebe':volley?'#c69ea6':'#8dbe97','#fff9e9')
       line(c,[f(-w*.44,0),f(w*.44,0)],'#fff9e9',.56)
-      if(tennis){
+      if(volley){
+        for(const s of [-1,1])line(c,[f(-4.5,s*3),f(4.5,s*3)],'#fff9e9',.53)
+      }else if(tennis){
         rect(c,...f(),4.12,6.4,f.a,'#ffffff06','#fff9e9',.5)
         line(c,[f(0,-6.4),f(0,6.4)],'#fff9e9',.55)
       }else{
@@ -121,6 +125,7 @@ function makePaper(ctx){
       }
     }
   }
+  for(const [z,n,d] of coverRuns)rect(c,...track(axis,z+n*d/2),1.87,n*d/2,0,'#438d91','#f5f4ea',.62)
   for(const o of site.objects)if(o.kind==='island'&&o.radius)circle(c,o.x,o.z,o.radius,'#7eae76','#f4eee0',1.6)
   for(const f of site.eastGate.lockers)rect(c,...f(),.89,.713,f.a,'#517e93')
   for(let i=0;i<5;i++)rect(c,...E(checkpoint,readerLine(i)),.99,.283,E.a,'#65808b')
@@ -274,6 +279,7 @@ export class CampusMap{
     get('#thirdRide').hidden=p.id!=='south3'&&p.id!=='dining3'
     get('#groveWalk').hidden=!['clinic','security','outpatient','grove','arts','police','cs-vines','computer','computer-south','training'].includes(p.id)
     get('#eastWalk').hidden=!['east','post','mail','east-lockers','east-boxes'].includes(p.id)
+    get('#trackWalk').hidden=!['east','track1','fitness','court1','volley1','basket1','trackside','dorm21','fire-station'].includes(p.id)
     get('#nightWalk').hidden=!['meilan','mei-coffee','street','south1','south2'].includes(p.id)
     get('#placeKind').textContent=p.indoor?'室内':p.kind
     get('#placeKind').style.color=c
@@ -407,7 +413,7 @@ export class CampusMap{
       (a===selected?-1:b===selected?1:(a.stamp||a.flat&&70||35)-(b.stamp||b.flat&&70||35)))
     if(selected?.id==='point')byOrder.unshift(selected)
     if(k>.59){
-      for(const [u,v,name,angle] of [[1140,3150,'文 鼎 路',-.31],[1180,2530,'鼎 新 大 道',Math.PI*.5],[1084,2189,'鼎 山 南 路',0],[1375,2320,'鼎 山 东 路',Math.PI*.5],[835,2520,'鼎 山 西 路',Math.PI*.5],[988,1190,'鼎 山 北 路',-.51],[1630,1434,'学 鼎 路',-.51],[773,1064,'鼎 峰 路',1.07]]){
+      for(const [u,v,name,angle] of [[1140,3150,'文 鼎 路',-.31],[1180,2530,'鼎 新 大 道',Math.PI*.5],[1084,2189,'鼎 山 南 路',0],[1375,2320,'鼎 山 东 路',Math.PI*.5],[835,2520,'鼎 山 西 路',Math.PI*.5],[988,1190,'鼎 山 北 路',-.51],[1630,1434,this.site.eastGate.main.name.split('').join(' '),-.51],[773,1064,'鼎 峰 路',1.07]]){
         const p=project(pt(u,v))
         c.save();c.translate(...p);c.rotate(angle);smallLabel(c,name,0,0,10,'#84928e');c.restore()
       }

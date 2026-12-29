@@ -1,4 +1,4 @@
-window.walkFilms = [["37e2371b","梅兰一条街夜行",0],["72280ce7","门廊与校风墙",1],["e924c796","文苑路对街回望",1],["f3bd300d","旗台与校门外广场",1],["155918","南门与校史馆",2],["155810","中博湖圆楼岸线",2],["155535","咖啡亭与栗子山",2],["161255","文鼎路至鼎山北路",2],["162426","北操场西看台",2],["162539","桂苑至看台车道",2],["162747","足球场与东看台",2],["164251","新体育馆",2],["164204","事务中心与门诊部",2],["164219","青春剧场与活动中心",2],["88a6d926","环骑南三食堂",3],["145158","桃苑内街",3],["145340","桃苑宿舍",3],["145536","桃苑西侧草地",3],["145810","战邮广场",3],["150139","南区运动场",3],["150338","微型消防站",3],["150453","菊苑门前",3],["150612","南二食堂北侧",3],["150834","档案馆与校友之家",3],["150939","图书馆西门",3],["151145","图书馆南侧",3],["151335","鼎新大道西侧",3],["151751","教学楼架空层",3],["141809","南门至南一食堂",4],["cc7c657d","南一至南二食堂",4],["8f928f6d","南二食堂至战邮广场",4],["f227efb5","东门内外",5],["1d2a4b05","取餐小道",5],["389fecf8","战邮路和自行车",5],["0fc9362a","邮局和红篷",5],["1f57b915","快递区与林间路",5],["771cb334","学生事务服务中心南侧",6],["997834f8","林间小路和文科楼",6],["f3169dfa","计算机学科楼南侧",6]]
+window.walkFilms = [["37e2371b","梅兰一条街夜行",0],["72280ce7","门廊与校风墙",1],["e924c796","文苑路对街回望",1],["f3bd300d","旗台与校门外广场",1],["155918","南门与校史馆",2],["155810","中博湖圆楼岸线",2],["155535","咖啡亭与栗子山",2],["161255","文鼎路至鼎山北路",2],["162426","北操场西看台",2],["162539","桂苑至看台车道",2],["162747","足球场与东看台",2],["164251","新体育馆",2],["164204","事务中心与门诊部",2],["164219","青春剧场与活动中心",2],["88a6d926","环骑南三食堂",3],["145158","桃苑内街",3],["145340","桃苑宿舍",3],["145536","桃苑西侧草地",3],["145810","战邮广场",3],["150139","南区运动场",3],["150338","微型消防站",3],["150453","菊苑门前",3],["150612","南二食堂北侧",3],["150834","档案馆与校友之家",3],["150939","图书馆西门",3],["151145","图书馆南侧",3],["151335","鼎新大道西侧",3],["151751","教学楼架空层",3],["141809","南门至南一食堂",4],["cc7c657d","南一至南二食堂",4],["8f928f6d","南二食堂至战邮广场",4],["f227efb5","东门内外",5],["1d2a4b05","取餐小道",5],["389fecf8","战邮路和自行车",5],["0fc9362a","邮局和红篷",5],["1f57b915","快递区与林间路",5],["771cb334","学生事务服务中心南侧",6],["997834f8","林间小路和文科楼",6],["f3169dfa","计算机学科楼南侧",6],["6cf00b68","东门内的战邮路",7],["baa2828b","宣传栏和北台阶",7],["9d8d521c","网球场与林下健身区",7],["9f69eab8","排球场西侧",7],["0715ed95","篮球场和看台北端",7],["b12e5fbd","从看台到直道",7],["61609585","旗杆、饮料机与寄存柜",7],["6c435ea8","看台南端和菊苑",7],["00ccf299","起跑线与弯道",7],["d687b09c","南弯道至微型消防站",7]]
 window.walkFrames = [
   {
     "id": "evening-start",
@@ -3026,6 +3026,578 @@ window.walkFrames = [
     "night": false
   },
   {
+    "id": "track-post",
+    "title": "东门内的单车",
+    "text": "从东门向西走，树下的一排单车旁，蓝红两色的灯杆旗沿战邮路伸向远处。",
+    "cue": 5.3,
+    "compare": true,
+    "clip": "6cf00b68",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-hump",
+    "title": "减速带前",
+    "text": "黑黄相间的橡胶块横跨路面，前面就是通往邮局一侧的斑马线。",
+    "cue": 9.4,
+    "compare": true,
+    "clip": "6cf00b68",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-cams",
+    "title": "路边的弯臂灯",
+    "text": "灯杆上还伸出一根短臂，下面悬着白色球机。分类垃圾桶背后是一列刷白的树干。",
+    "cue": 14.2,
+    "compare": true,
+    "clip": "6cf00b68",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-cross",
+    "title": "手球场路口",
+    "text": "过了邮局西侧的小路，前面的斑马线通向手球场。",
+    "cue": 20.7,
+    "compare": true,
+    "clip": "6cf00b68",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-give",
+    "title": "车让人",
+    "text": "停止线旁的白漆有些斑驳，直行和转弯箭头画在减速带的另一侧。",
+    "cue": 26.3,
+    "compare": true,
+    "clip": "6cf00b68",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-curb",
+    "title": "上坡前的街沿",
+    "text": "菱形预告标线出现在脚下，宣传栏就在左侧人行道上。",
+    "cue": 28.6,
+    "compare": true,
+    "clip": "6cf00b68",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-safety",
+    "title": "宣传栏和台阶",
+    "text": "从灯杆旗下望去，深蓝色的宣传栏旁能看到通往南操的台阶。",
+    "cue": 34.2,
+    "compare": true,
+    "clip": "6cf00b68",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-panel",
+    "title": "反诈宣传栏",
+    "text": "蓝底灯箱里画着红色公交车，顶上写着“转账不急，多方核实”。",
+    "cue": 35.9,
+    "compare": true,
+    "clip": "baa2828b",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-slope",
+    "title": "从战邮路转弯",
+    "text": "沿人行道转到宣传栏背后，砖铺的小平台接着宽台阶。",
+    "cue": 38.1,
+    "compare": true,
+    "clip": "baa2828b",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-stairs",
+    "title": "南操北台阶",
+    "text": "左边是网球练习墙和斜铺的石块，右边是行道树和一排健身器材。",
+    "cue": 39.9,
+    "compare": true,
+    "clip": "baa2828b",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-nosings",
+    "title": "台阶边的落叶",
+    "text": "踏步边沿有深浅不一的缺口，走完十二级就能看见红色直道。",
+    "cue": 41.7,
+    "compare": true,
+    "clip": "baa2828b",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-wall",
+    "title": "练习墙转角",
+    "text": "浅色墙身在转角收住，墙边的蓝桶和蓝色网球场隔着菱形铁网。",
+    "cue": 42.2,
+    "compare": true,
+    "clip": "9d8d521c",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-poster",
+    "title": "砖路旁的小广告",
+    "text": "红黄相间的海报贴在两根细杆撑起的展板上，低杠向后排开。",
+    "cue": 45.1,
+    "compare": true,
+    "clip": "9d8d521c",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-tennis",
+    "title": "网球场入口",
+    "text": "两扇绿网门向里推开，透过门洞能看到蓝色场地和成排的球网。",
+    "cue": 50.4,
+    "compare": true,
+    "clip": "9d8d521c",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-gym",
+    "title": "林下的爬梯",
+    "text": "黄色横档架在紫色立柱之间，旁边的一排低杠与战邮路平行。",
+    "cue": 57.9,
+    "compare": true,
+    "clip": "9d8d521c",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-gym2",
+    "title": "回看健身区",
+    "text": "从坡下回望，树干和爬梯交错，练习区比脚下的砖路高出一截。",
+    "cue": 61.3,
+    "compare": true,
+    "clip": "9f69eab8",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-door",
+    "title": "排球场网门",
+    "text": "右边的网门只开了一半。从门轴旁看进去，蓝色网柱撑着白边高网。",
+    "cue": 69.6,
+    "compare": true,
+    "clip": "9f69eab8",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-rules",
+    "title": "围网上的须知",
+    "text": "绿色横杆和菱形铁网之间挂着浅色告示，后面是灰绿和藕红相间的场地。",
+    "cue": 72.8,
+    "compare": true,
+    "clip": "9f69eab8",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-descent",
+    "title": "步道尽头的顶棚",
+    "text": "走出围网之间的下坡路，两道通道从银色立柱旁分别通往球场和跑道。",
+    "cue": 77.1,
+    "compare": true,
+    "clip": "9f69eab8",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-shelter",
+    "title": "南操东看台",
+    "text": "从北端进入第一段弧形雨棚。看台一侧是蓝绿色的篮球场，另一侧是红色跑道。",
+    "cue": 81.2,
+    "compare": true,
+    "clip": "0715ed95",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-basket",
+    "title": "篮球场西侧",
+    "text": "这里没有拦住步道的围网。越过蓝色边带就到了绿色球场，浅绿篮架下是红色禁区。",
+    "cue": 86.5,
+    "compare": true,
+    "clip": "0715ed95",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-bin",
+    "title": "看台下的蓝桶",
+    "text": "带轮的蓝色垃圾桶穿插在几段金属长凳之间，有的还开着盖子。",
+    "cue": 87.4,
+    "compare": true,
+    "clip": "0715ed95",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-edge",
+    "title": "第八道旁",
+    "text": "红色直道和褐色小砖之间隔着一排灰色路缘石，白色高杆灯立在砖路一侧。",
+    "cue": 93.5,
+    "compare": true,
+    "clip": "0715ed95",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-tiers",
+    "title": "三层金属长凳",
+    "text": "从跑道边能看到长凳下的角钢支架和横向脚踏板。靠近座位可以坐下。",
+    "cue": 95.7,
+    "compare": true,
+    "clip": "b12e5fbd",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-straight",
+    "title": "直道望向菊苑",
+    "text": "沿着跑道外沿向南望，远处宿舍楼的两座楼梯间正对着直道。",
+    "cue": 99.8,
+    "compare": true,
+    "clip": "b12e5fbd",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-grass",
+    "title": "横看足球场",
+    "text": "目光越过八条分道线和深浅相间的草皮，能望见远处的山坡。",
+    "cue": 104.7,
+    "compare": true,
+    "clip": "61609585",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-flag",
+    "title": "两段雨棚之间",
+    "text": "从跑道边抬头，能看到红旗和旁边环形排列的投光灯。",
+    "cue": 108.3,
+    "compare": true,
+    "clip": "61609585",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-kiosk",
+    "title": "第二段雨棚",
+    "text": "旗杆以南，白色柜体靠在棚下。绕到篮球场一侧就能看到正面。",
+    "cue": 114.7,
+    "compare": true,
+    "clip": "61609585",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-cold",
+    "title": "看台下的饮料机",
+    "text": "“中粮良品荟”灯箱下并排摆着三台玻璃门饮料机，瓶装饮品分六层陈列。",
+    "cue": 121.2,
+    "compare": true,
+    "clip": "61609585",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-lock",
+    "title": "蓝色寄存柜",
+    "text": "机柜旁有四列编号小门。键盘、显示屏和使用说明夹在柜门之间。",
+    "cue": 123.1,
+    "compare": true,
+    "clip": "61609585",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-seat",
+    "title": "面向球场的木椅",
+    "text": "镂空的弧形扶手绕到椅脚，椅背后面是红色跑道和绿茵场。",
+    "cue": 125.8,
+    "compare": true,
+    "clip": "61609585",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-tile",
+    "title": "球场边带",
+    "text": "绿色拼装面层在白线外换成了深蓝色，沿着浅色砖边走就能回到看台。",
+    "cue": 129.2,
+    "compare": true,
+    "clip": "61609585",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-truss",
+    "title": "仰看弧形棚架",
+    "text": "银色斜撑托起一榀榀弧形棚架，阳光透过青色顶板落在座椅旁。",
+    "cue": 130.3,
+    "compare": true,
+    "clip": "61609585",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-bench",
+    "title": "棚下的两种座椅",
+    "text": "三层金属凳和木条长椅交替排开，棚柱把靠球场和靠跑道的通道分开。",
+    "cue": 135.9,
+    "compare": true,
+    "clip": "6c435ea8",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-light",
+    "title": "南端的天光",
+    "text": "走到最后几跨顶棚下，抬头能看清交叉支撑和菊苑楼顶的红字。",
+    "cue": 138.5,
+    "compare": true,
+    "clip": "6c435ea8",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-end",
+    "title": "直道的尽头",
+    "text": "蓝色场地继续向南，红色直道在草地前收住，白线沿弯道绕向西侧。",
+    "cue": 142.8,
+    "compare": true,
+    "clip": "6c435ea8",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-dorm",
+    "title": "菊苑21舍",
+    "text": "砖路尽头的七级台阶连着鼎山东路。对面楼梯间有红色竖排标语和蓝色围布。",
+    "cue": 144.4,
+    "compare": true,
+    "clip": "6c435ea8",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-guy",
+    "title": "草地上的拉索",
+    "text": "绿色立柱旁压着浅色垫片，细拉索斜着牵到草地上的地钉。",
+    "cue": 145.4,
+    "compare": true,
+    "clip": "6c435ea8",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-numbers",
+    "title": "起跑线上的数字",
+    "text": "回头望向北端，白色道次号已磨掉了一部分，短划线和折角标记散在旁边。",
+    "cue": 154.3,
+    "compare": true,
+    "clip": "00ccf299",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-nets",
+    "title": "球网旁的弯道",
+    "text": "顺着拉索和绿杆望过去，菊苑的阳台和开敞连廊排在护坡上方。",
+    "cue": 160.3,
+    "compare": true,
+    "clip": "00ccf299",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-bend",
+    "title": "转入南弯道",
+    "text": "直线和弧线在这里分开。贴着内侧分道线走，能看见排水槽的细缝。",
+    "cue": 164.4,
+    "compare": true,
+    "clip": "00ccf299",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-line",
+    "title": "弯道内侧",
+    "text": "弧形排水槽沿着边线排开，往场内能看到白色球门和深浅相间的草皮。",
+    "cue": 166.8,
+    "compare": true,
+    "clip": "00ccf299",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-sectors",
+    "title": "两片扇形草地",
+    "text": "弯道里侧留了两块草地，中间是一条通往足球场的红色通道。",
+    "cue": 171.8,
+    "compare": true,
+    "clip": "d687b09c",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-drain",
+    "title": "排水槽检修盖",
+    "text": "低头能看到嵌在塑胶里的长条形开口和带两处提孔的方形盖板。",
+    "cue": 179.2,
+    "compare": true,
+    "clip": "d687b09c",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-marks",
+    "title": "西侧弧线",
+    "text": "细白线向北转去，西南角的草地从外圈慢慢展开。",
+    "cue": 184.6,
+    "compare": true,
+    "clip": "d687b09c",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-grove",
+    "title": "离开塑胶跑道",
+    "text": "踏过灰色边石，脚下从红色塑胶变成了草地和一条踩出来的土路。",
+    "cue": 189.4,
+    "compare": true,
+    "clip": "d687b09c",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-poplar",
+    "title": "杨树林里的近路",
+    "text": "前面的树干刷了一段白漆，透过树间空隙可以看到消防站的红色顶牌。",
+    "cue": 192.7,
+    "compare": true,
+    "clip": "d687b09c",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-rail",
+    "title": "收起的跨栏架",
+    "text": "几组跨栏架叠放在路边，浅色横板下能看到银灰色的脚架和斜撑。",
+    "cue": 195.8,
+    "compare": true,
+    "clip": "d687b09c",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-dorm2",
+    "title": "回看菊苑",
+    "text": "隔着树干回望运动场，红字下的楼梯间与一排阳台沿街展开。",
+    "cue": 202.1,
+    "compare": true,
+    "clip": "d687b09c",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-trail",
+    "title": "林下土坡",
+    "text": "土路从露出地面的树根旁拐下去，右前方是微型消防站。",
+    "cue": 203.2,
+    "compare": true,
+    "clip": "d687b09c",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-turn",
+    "title": "绕到玻璃柜侧面",
+    "text": "从小站侧面能看到消防服上的反光条、红色灭火器和街边的灯杆旗。",
+    "cue": 212.35,
+    "compare": true,
+    "clip": "d687b09c",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
+    "id": "track-fire",
+    "title": "微型消防站",
+    "text": "红色弧角顶牌下面是百叶柜门和玻璃门。里面挂着消防服，下层放着头盔。",
+    "cue": 215.4,
+    "compare": true,
+    "clip": "d687b09c",
+    "cycling": false,
+    "dusk": false,
+    "night": false
+  },
+  {
     "id": "dingxin",
     "title": "鼎新大道东侧步道",
     "text": "从教三对面往北看。法桐和绿支架在左手边，沿着暖色砖面一直走就到紫藤花架。",
@@ -3160,7 +3732,7 @@ window.walkFrames = [
   {
     "id": "southcourt",
     "title": "南区操场和球场",
-    "text": "沿跑道东边的小路往北走，篮球场和网球场之间有一排长椅。进入游戏时落在南区网球场。",
+    "text": "从菊苑往北，篮球场沿看台排开。越过长椅，先到排球场，再上坡到网球场。进入游戏时落在南区网球场。",
     "compare": true
   },
   {
@@ -3172,7 +3744,7 @@ window.walkFrames = [
   {
     "id": "basket",
     "title": "南区篮球场",
-    "text": "沿场边看篮架的弯臂和透明篮板，转身可以沿红色通道走向操场。",
+    "text": "沿场边看篮架的弯臂和透明篮板，穿过蓝色边带就能走到看台和跑道。",
     "compare": true
   },
   {

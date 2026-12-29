@@ -1,4 +1,4 @@
-import {eastCrossing} from './east-plan.js'
+import {E,eastCrossing} from './east-plan.js'
 import {M} from './mesh.js'
 import {pt,frame,DEG,S,Grid,offset,along,dist,lerp,clamp,smooth,segmentDistance,rng} from './math.js'
 import {athletics,courtPortals,tilt,courtCrossings} from './blocks.js'
@@ -14,7 +14,7 @@ const crossings=[
   [1468,1574,10,5],[1370,1289,10,29],[1262,1093,10,29],
   [1201,1061,10,119],[992,1176,10,119],[850,1203,11,29],[662,865,11,29],[835,2816,10],[796,2089,11,90],
   [1180+eastCrossing[0]/S,3000+eastCrossing[1]/S,11,119],[1396,1995,10,-13],[1469,1782,10,-9],
-  ...courtCrossings.map(([x,z],i)=>[1180+x/S,3000+z/S,i?7.3:11,i?90:119]),
+  ...[E(-61.636,0),courtCrossings[1]].map(([x,z],i)=>[1180+x/S,3000+z/S,i?7.3:11,i?90:119]),
   ...courtPortals.map(p=>{
     const [x,z]=athletics(136.31,athletics.local(...p)[1])
     return [1180+x/S,3000+z/S,8,tilt/DEG]
@@ -83,6 +83,7 @@ export function layPavements(site){
           const a=shift?rimPoint.map((x,k)=>lerp(x,b[k],shift/r.walk)):rimPoint
           const t=Math.min(level(...a),level(...b),level((a[0]+b[0])*.5,(a[1]+b[1])*.5))
           const q={a,b,level:t,h:lerp(apron,.088+(r.coping?.(...a)||0),t),l:length+d*j/steps,shift}
+          if(r.rise)q.rise=r.rise(...a)
           if(r.recess)q.rim=rimPoint
           if(prev&&(prev.shift||shift)){
             const road=k=>({a:k.rim,b:k.a,h:.006})
@@ -130,14 +131,16 @@ export function walkHeight(ramps,x,z){
 export function markCrossings(b,site){
   for(const {f,r} of site.crossings){
     const {southRide:R}=site
+    const lift=r.rise?.(...f())??0
     const canteen=r===R.main&&Math.abs(R.east.project(f.x,f.z)-111.33)<1
+    const faded=r===site.eastGate.main&&E.local(...f())[0]<-21
     const w=r.width-.22,n=Math.round(w/.94),spacing=w/n
     // Continue the zebra from the street into the dropped curb of the
     // entrance forecourt. Stop at the outer edge of the school crest.
     for(let i=0;i<n+(canteen?5:0);i++){
       const [x,z]=f((i+.5-n/2)*spacing,0)
       if(r.type==='axis')b.floor(x,.021,z,spacing*.55,4.15,0x87888a,f.a,M.granite)
-      else b.floor(x,.021,z,spacing*(canteen?.475:.55),canteen?3.636:4.15,0xfbf8e8,f.a,canteen?M.wornPaint:M.stripe)
+      else b.floor(x,.021+lift,z,spacing*(canteen?.475:.55),canteen?3.636:4.15,0xfbf8e8,f.a,canteen||faded?M.wornPaint:M.stripe)
     }
     if(r.type==='axis')continue
     for(const sign of [-1,1]){
@@ -146,7 +149,7 @@ export function markCrossings(b,site){
         if(Math.abs(t-109)<9&&sign*(t-109)>0)continue
       }
       const [x,z]=f(sign*w/4,sign*3.12)
-      b.floor(x,.022,z,w/2-.31,.295,0xf4f0da,f.a,M.stripe)
+      b.floor(x,.022+lift,z,w/2-.31,.295,0xf4f0da,f.a,M.stripe)
     }
   }
 }
@@ -154,7 +157,7 @@ export function markCrossings(b,site){
 function between(q,offset,w,lift=0,h=q.h){
   const ratio=offset/(w-(q.shift||0))
   const x=lerp(q.a[0],q.b[0],ratio),z=lerp(q.a[1],q.b[1],ratio)
-  return [x,h+lift,z]
+  return [x,h+lift+(q.rise||0),z]
 }
 // The broad avenue has a two-row colonnade at the south entrance.
 // Ease the guidance strip inwards past the footings, then back into line.
@@ -290,7 +293,7 @@ function ironwork(site,r){
 export function utilities(b,site,r){
   const {path,width:w,type}=r
   for(const {x,z,a,w,d,drain} of r.fittings){
-    b.floor(x,drain?.016:.008,z,w,d,drain?0x5f6464:0x595b5b,a,drain?M.drain:M.hatch,[0,0,1,0,1,1,0,1])
+    b.floor(x,(drain?.016:.008)+(r.rise?.(x,z)||0),z,w,d,drain?0x5f6464:0x595b5b,a,drain?M.drain:M.hatch,[0,0,1,0,1,1,0,1])
   }
   if(type==='bridge'||w<8.8)return
   const glyph=b.atlas.draw('lane:cycle',128,256,(c,w,h)=>{

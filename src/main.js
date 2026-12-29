@@ -3,6 +3,7 @@ import {shadowProjector} from './projector.js'
 import {Player} from './player.js'
 import {Controls} from './input.js'
 import {marketTrip} from './meilan-walk.js'
+import {trackTrip} from './track-walk.js'
 import {groveTrip} from './grove-walk.js'
 import {eastTrip} from './east-walk.js'
 import {thirdTrip} from './third-ride.js'
@@ -246,9 +247,9 @@ async function start(){
     refresh()
   }
   function recordedTrip(trip,startup=false){
-    const grove=trip==='groveWalk',third=trip==='thirdRide',east=trip==='eastWalk',cycling=third||trip==='dayRide'
+    const track=trip==='trackWalk',grove=trip==='groveWalk',third=trip==='thirdRide',east=trip==='eastWalk',cycling=third||trip==='dayRide'
     if(orbit.active)endOrbit()
-    const goal=grove?groveTrip(get('computer-south')):east?eastTrip(get('post')):third?thirdTrip(get('south3')):cycling?dingshanTrip(site,get('square')):marketTrip(site,get('south1'))
+    const goal=track?trackTrip(get('fire-station')):grove?groveTrip(get('computer-south')):east?eastTrip(get('post')):third?thirdTrip(get('south3')):cycling?dingshanTrip(site,get('square')):marketTrip(site,get('south1'))
     nav.cancel()
     player.spawn(...goal.route[0],goal.initialYaw,goal.initialPitch)
     player.first=true
@@ -264,9 +265,9 @@ async function start(){
     player.pose(t,1)
     if(!startup)map.mini(t,true)
     refresh()
-    const tour=grove?'林间漫步':east?'东门漫步':third?'环骑南三':cycling?'鼎山骑行':'梅兰夜行'
+    const tour=track?'南操漫步':grove?'林间漫步':east?'东门漫步':third?'环骑南三':cycling?'鼎山骑行':'梅兰夜行'
     notify(tour+(touch?' · 推动摇杆接管':' · G 暂停或继续，WASD 接管'))
-    return grove?'学生事务服务中心':east?'东门':third?'南三食堂':cycling?'南门':'梅兰一条街'
+    return track?'东门':grove?'学生事务服务中心':east?'东门':third?'南三食堂':cycling?'南门':'梅兰一条街'
   }
   function startGuide(){
     const p=map.focus
@@ -314,7 +315,7 @@ async function start(){
     if(cmd==='home'){travel(points[0]);return}
     if(cmd==='direct'||(cmd==='enter'&&modal==='atlas')){travel(map.focus);return}
     if(cmd==='route'){startGuide();return}
-    if(cmd==='nightWalk'||cmd==='dayRide'||cmd==='thirdRide'||cmd==='eastWalk'||cmd==='groveWalk'){recordedTrip(cmd);return}
+    if(cmd==='nightWalk'||cmd==='dayRide'||cmd==='thirdRide'||cmd==='eastWalk'||cmd==='groveWalk'||cmd==='trackWalk'){recordedTrip(cmd);return}
     if(cmd==='near'){map.near();return}
     if(cmd==='fit'){map.fitAll();return}
     if(cmd==='plus'||cmd==='minus'){map.scaleBy(cmd==='plus'?1.46:1/1.46);return}
@@ -524,7 +525,8 @@ async function start(){
     control.reset();last=performance.now()
     audio.pause(document.hidden)
   })
-  const visit=location.hash==='#walk/grove'?recordedTrip('groveWalk',true):
+  const visit=location.hash==='#walk/track'?recordedTrip('trackWalk',true):
+    location.hash==='#walk/grove'?recordedTrip('groveWalk',true):
     location.hash==='#walk/east'?recordedTrip('eastWalk',true):
     location.hash==='#walk/meilan'?recordedTrip('nightWalk',true):
     location.hash==='#ride/dingshan'?recordedTrip('dayRide',true):

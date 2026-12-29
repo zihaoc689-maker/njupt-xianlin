@@ -5,7 +5,7 @@ import {writeFile} from 'node:fs/promises'
 import {launch} from './browser.mjs'
 
 const cases=process.argv.slice(2)
-if(!cases.length)cases.push('walk','bike','thirdRide','nightWalk','eastWalk','groveWalk')
+if(!cases.length)cases.push('walk','bike','thirdRide','nightWalk','eastWalk','groveWalk','trackWalk')
 const {browser,page,readyMs,bootMs,errors}=await launch({
   offline:true,source:process.env.PROFILE_SOURCE,w:+process.env.W||3120,h:+process.env.H||2080
 })

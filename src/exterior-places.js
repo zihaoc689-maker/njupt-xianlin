@@ -1,4 +1,5 @@
 import {E,lockerWall} from './east-plan.js'
+import {track,foot,landing,west as courtWest,east as courtEast,juFoot,juEdge,coverRuns} from './track-plan.js'
 import {cornerU} from './grove-plan.js'
 import {arena,diningThree} from './blocks.js'
 import {wenyuan,streetLimits,streetProfile} from './perimeter.js'
@@ -67,6 +68,22 @@ export function exteriorLabel(site,x,y,z,local,street){
   const inside=(f,l,r,b,t)=>{
     const [u,v]=f.local(x,z)
     return u>=l&&u<=r&&v>=b&&v<=t
+  }
+  if(y<4&&inside(track,-72,55,-132,juEdge)){
+    const [u,v]=track.local(x,z)
+    if(u>=courtWest&&u<=courtEast){
+      if(v>=foot&&v<landing)return '南操北台阶'
+      if(v>=landing&&v< -94.5)return '南区网球场'
+      if(v>=-94.5&&v< -62)return '南区排球场'
+      if(v>=juFoot)return '南操南台阶'
+    }
+    if(v>14&&v<20.3&&u>49&&u<54.64)return '南操 · 补给点'
+    if(u>=47.755&&u<=courtEast){
+      if(coverRuns.some(([a,n,d])=>v>=a&&v<=a+n*d))return '南操东看台'
+      if(v>=-62&&v<juFoot)return '南操东侧步道'
+    }
+    if(u>=-47.755&&u<=47.755&&(Math.abs(v)<=65.27||Math.hypot(u,Math.abs(v)-42.2)<=47.28))return '南区运动场'
+    if(u< -44&&u> -65&&v>75&&v<90&&!street)return '南操西南角'
   }
   if(y<3&&x>305&&z< -996&&z> -1165){
     const [u,v]=E.local(x,z)

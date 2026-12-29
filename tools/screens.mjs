@@ -60,6 +60,17 @@ try{
    await go('reading')
    await snap('reading')
  }
+ await p.evaluate(()=>{
+   const g=testGame
+   g.action('trackWalk');g.step(.02);g.action('map')
+ })
+ await p.fill('#find','南操')
+ await p.click('#list [data-place="track1"]')
+ await p.evaluate(()=>{
+   const map=testGame.map
+   map.center=[291,-917];map.zoom=2.08;map.draw()
+ })
+ await snap('track-map')
  assert.deepEqual(errors,[])
  assert.deepEqual(requests,[])
 }finally{await browser.close()}

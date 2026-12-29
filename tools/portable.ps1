@@ -21,6 +21,7 @@ $files = [ordered]@{
     'cards/Third.jpg' = Join-Path $root 'docs/invite/third.jpg'
     'cards/East.jpg' = Join-Path $root 'docs/invite/east.jpg'
     'cards/Grove.jpg' = Join-Path $root 'docs/invite/grove.jpg'
+    'cards/Track.jpg' = Join-Path $root 'docs/invite/track.jpg'
     'cards/Dingshan.jpg' = Join-Path $root 'docs/invite/dingshan.jpg'
 }
 $instructions = @"
@@ -34,12 +35,13 @@ $instructions = @"
 WASD 移动，Shift 加速，B 骑车或下车，骑行时空格刹车。
 M 打开地图，G 暂停或继续引导，T 切换时段，P 保存照片，O 打开设置。
 在地图里搜索「林间小路」，选择「林间漫步」可从学生事务服务中心经文科楼、警务室走到计算机学科楼南侧。
+在地图里搜索「南操」，选择「南操漫步」可从东门沿战邮路上台阶，经过看台和南弯道，走到微型消防站。
 在地图里搜索「东门」，选择「东门漫步」可从取餐柜经战邮路和邮局走到快递点。
 在地图里搜索「南三食堂」，选中后点「环骑南三」，可用约 77 秒绕食堂一周。
 
 分享游戏
 https://zihaoc689-maker.github.io/njupt-xianlin/
-可将 cards 里的南门出发、梅兰夜行、鼎山骑行、环骑南三、东门漫步或林间漫步邀请卡发给朋友。
+可将 cards 里的南门出发、梅兰夜行、鼎山骑行、环骑南三、东门漫步、林间漫步或南操漫步邀请卡发给朋友。
 游戏内进入「漫游设置」的「分享与更新」，可复制链接或用眼前的画面生成新卡片。
 
 更新游戏

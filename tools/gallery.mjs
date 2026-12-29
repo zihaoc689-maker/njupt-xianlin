@@ -4,6 +4,7 @@ import {launch} from './browser.mjs'
 import {rideStops,pairs,extras,outdoorPairs} from '../src/visits.js'
 import {eastViews} from '../src/east-views.js'
 import {groveViews} from '../src/grove-views.js'
+import {trackViews} from '../src/track-views.js'
 import {all,paired,photoIndex} from './gallery-data.mjs'
 import {pt,DEG} from '../src/math.js'
 
@@ -24,7 +25,8 @@ const batches=old?[
   [filtered.filter(([id])=>id.startsWith('third-')),process.env.THIRD_BASELINE||'.test/before-third-ride/game.html'],
   [filtered.filter(item=>eastViews.includes(item)),process.env.EAST_BASELINE||'.test/before-east/game.html'],
   [filtered.filter(item=>groveViews.includes(item)),process.env.GROVE_BASELINE||'.test/before-grove/game.html'],
-  [filtered.filter(item=>rideStops.includes(item)&&!groveViews.includes(item)&&!eastViews.includes(item)&&!item[0].startsWith('third-')&&item[4]!=='37e2371b'),'.test/before-south-video/game.html'],
+  [filtered.filter(item=>trackViews.includes(item)),process.env.TRACK_BASELINE||'.test/before-track/game.html'],
+  [filtered.filter(item=>rideStops.includes(item)&&!trackViews.includes(item)&&!groveViews.includes(item)&&!eastViews.includes(item)&&!item[0].startsWith('third-')&&item[4]!=='37e2371b'),'.test/before-south-video/game.html'],
   [filtered.filter(item=>outdoorPairs.includes(item)),'.test/before-walkway/game.html'],
   [filtered.filter(item=>pairs.includes(item)&&!outdoorPairs.includes(item)),'.test/before/game.html']
 ]:[[filtered,undefined]]
@@ -43,16 +45,17 @@ for(const [shots,source] of batches){
     })
     let count=0,quiet=false
     const clearView=new Set(['east-stall','east-trike','east-readers','e-bikes','lab-path','crest-top','first-approach','gate-shield','westward','wheel-mark','tea-poster','fruit-south','crest-lit','print-shop','print-box','column-bike','lychee-poster','mobile-notices','second-lit','print-flaps','lan-privet','vent-wall','grove-mouth','bulletin-bend','canopy-lane'])
-    for(const [id] of groveViews)clearView.add(id)
+    const terrainViews=new Set([...groveViews,...trackViews].map(([id])=>id))
+    for(const id of terrainViews)clearView.add(id)
     for(const [id,label,,pose,clip,cue] of shots){
       const [u,v,yaw=0,pitch=0,time=0,third=0,bike=0,lift=0,fov=0,under=0,winter=0]=typeof pose==='string'?[]:pose
       if(clearView.has(id)!==quiet){
         quiet=!quiet
         await page.evaluate(()=>testGame.action('crowd'))
       }
-      // The grove was a hillside in v1.2.4. Keep the same map coordinates,
+      // Both routes change height. Keep the same map coordinates,
       // heading and lens, but let each version place the eye above its ground.
-      const followGround=groveViews.some(view=>view[0]===id)
+      const followGround=terrainViews.has(id)
       const previous=clip&&old&&!followGround?eyes[id]:null
       if(old&&clip&&!followGround)assert(previous,'Capture the current view of '+id+' before its baseline')
       const {offset,eye,mounted}=await page.evaluate(([id,poi,x,z,yaw,pitch,mode,third,bike,lift,fov,under,winter,previous,cue])=>{
@@ -82,7 +85,7 @@ for(const [shots,source] of batches){
       },[id,typeof pose==='string'?pose:null,...pt(u??0,v??0),yaw*DEG,pitch*DEG,time,third,bike,lift,fov,under,winter,previous,cue])
       if(clip&&!old)eyes[id]=eye
       if(bike&&!mounted)console.log('Missing bike',id)
-      if(followGround)assert(offset<.02,'Grove view shifted '+id+' by '+offset)
+      if(followGround)assert(offset<.02,'Walking view shifted '+id+' by '+offset)
       if(offset>.02)console.log('Adjusted eye',id,offset.toFixed(2))
       await page.screenshot({path:base+'/'+id+(old?'-old':'')+'.jpg',quality:sample?90:94})
       count++

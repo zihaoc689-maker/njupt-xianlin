@@ -35,7 +35,7 @@ export function diamond(b,f){
   for(const x of [-1,1])for(const v of [-1,1])
     stripe(b,f(x*1.372,0),f(0,.722*v),.119)
 }
-function caution(b,f){
+export function caution(b,f){
   const uv=b.atlas.text('车让人',{size:47,space:.48,bold:800})
   b.floor(f.x,.018,f.z,3.91,1.192,white,f.a-Math.PI/2,M.sign,uv)
 }

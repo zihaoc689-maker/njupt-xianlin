@@ -41,11 +41,11 @@ export const diningTwo=frame(...pt(1463,2099),-.5*Math.PI)
 export const diningOne=frame(...pt(1524,2674),-.5*Math.PI+.286)
 
 // The south field, the stepped court boundary and both kerb ramps use
-// the same local frame. The campus map shows two rows of tennis at the
-// top and the basketball enclosure losing a bay at each east setback.
+// the same local frame. The two northern rows share a grid. Tennis is
+// on the high side and volleyball on the lower side by the basketball courts.
 export const southCourts=frame(...pt(1720,1488))
 export const courtPlan={
-  left:-35.55,walk:4.30,edging:.32,tennisStart:-33.35,tennisBay:15.32,tennisPitch:31.65,
+  left:-35.55,walk:4.30,edging:.32,tennisStart:-31.024,tennisBay:15.32,tennisPitch:30.487,
   first:32.77,bay:17.42,pitch:30.44,rows:[4,3,3,2,2]
 }
 export const courtAxis=courtPlan.left-courtPlan.walk/2-courtPlan.edging

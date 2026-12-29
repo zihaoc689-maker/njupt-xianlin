@@ -3,6 +3,7 @@
 import {launch} from './browser.mjs'
 import {E} from '../src/east-plan.js'
 import {groveTrip} from '../src/grove-walk.js'
+import {trackTrip} from '../src/track-walk.js'
 import {thirdSouth} from '../src/blocks.js'
 import {checkFilmWindows,windowDetail} from './window-samples.mjs'
 import {mkdir,writeFile,copyFile,stat} from 'node:fs/promises'
@@ -13,35 +14,51 @@ import assert from 'node:assert/strict'
 
 const sample=process.argv.includes('--samples'),night=process.argv.includes('--night')
 const third=process.argv.includes('--third'),east=process.argv.includes('--east')
-const grove=process.argv.includes('--grove')
-if([night,third,east,grove].filter(Boolean).length>1)throw Error('Choose one tour')
-const id=grove?'grove-walk':east?'east-walk':night?'meilan-night':third?'third-ride':'dingshan-ride'
+const grove=process.argv.includes('--grove'),track=process.argv.includes('--track')
+if([night,third,east,grove,track].filter(Boolean).length>1)throw Error('Choose one tour')
+const id=track?'track-walk':grove?'grove-walk':east?'east-walk':night?'meilan-night':third?'third-ride':'dingshan-ride'
 const w=sample?960:1920,h=w*9/16,fps=30,folder='.test/'+id
 const executable='.test/encoder/node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe'
 const ffmpeg=process.env.FFMPEG||(existsSync(executable)?executable:'ffmpeg')
 const file='.test/'+id+'.mp4'
 await mkdir(folder,{recursive:true})
-process.env.BENCH=grove?'walk/grove':east?'walk/east':night?'walk/meilan':third?'ride/third':'ride/dingshan'
+process.env.BENCH=track?'walk/track':grove?'walk/grove':east?'walk/east':night?'walk/meilan':third?'ride/third':'ride/dingshan'
 const {page,browser,errors,requests}=await launch({w,h})
 let enc
 try{
-  const frames=await page.evaluate(({w,h,fps,night,third,east,grove})=>{
+  const frames=await page.evaluate(({w,h,fps,night,third,east,grove,track})=>{
     const g=testGame,q=g.player,{weather,life}=g.world,screen=g.renderer.domElement
     g.manual()
-    if(!g.nav.auto||!q.first||!weather.winter||q.riding===(night||east||grove)||weather.mode!==(night?2:0))throw Error('Broken guide link')
+    const walk=night||east||grove||track
+    if(!g.nav.auto||!q.first||!weather.winter||q.riding===walk||weather.mode!==(night?2:0))throw Error('Broken guide link')
     g.action('quality2')
     g.action('hud')
     g.control.reset()
     for(const a of life.actors){a.side=0;a.rotation=null}
     g.rewind()
-    g.action(grove?'groveWalk':east?'eastWalk':night?'nightWalk':third?'thirdRide':'dayRide')
+    g.action(track?'trackWalk':grove?'groveWalk':east?'eastWalk':night?'nightWalk':third?'thirdRide':'dayRide')
     const canvas=document.createElement('canvas')
     canvas.width=w;canvas.height=h
     const c=canvas.getContext('2d',{alpha:false})
     c.imageSmoothingQuality='high'
     let last=-1
-    const count=Math.round((grove?200.7:east?92.1:night?74.4:third?77.1:180)*fps)
-    const captions=grove?[
+    const count=Math.round((track?216.6:grove?200.7:east?92.1:night?74.4:third?77.1:180)*fps)
+    const captions=track?[
+      [0,6,'南操漫步','南京邮电大学  ·  仙林校区'],
+      [13,18.5,'战邮路','从东门向西，经过邮局和手球场'],
+      [38,43.5,'南操北台阶','从路边的宣传栏向南上十二级台阶'],
+      [46.7,51.6,'南区网球场','围网内是五片蓝色场地'],
+      [56.7,62.4,'健身区','树下的爬梯和低杠'],
+      [67.7,73.3,'南区排球场','从坡下的第二道门往里看'],
+      [80.7,86.2,'南操东看台','弧形顶棚旁是蓝绿相间的篮球场'],
+      [101.4,106.6,'南区运动场','从八道外沿望向足球场'],
+      [118.9,124.5,'看台下的补给点','三台饮料机和蓝色寄存柜'],
+      [139.7,145.5,'菊苑 21 舍','七级台阶通往鼎山东路'],
+      [150.4,155.4,'起跑线','直道上的数字和短划线'],
+      [174.1,179.6,'南弯道','沿排水槽穿过内圈'],
+      [191.9,197.1,'南操西南角','越过草地，从跨栏架之间走进树林'],
+      [211.7,216.6,'微型消防站','南操漫步  ·  约 449 米']
+    ]:grove?[
       [0,6,'林间漫步','南京邮电大学  ·  仙林校区'],
       [13,18,'学生事务服务中心','灰砖立面与竖向遮阳板'],
       [22.9,28.3,'保卫处','玻璃雨棚下的双扇门'],
@@ -107,7 +124,7 @@ try{
       if(n!==last+1)throw Error('Broken time sequence')
       last=n
       if(n)g.step(1/fps,false)
-      if(q.riding===(night||east||grove)||g.indoor||(!g.nav.auto&&n<count-(night?4:9)))throw Error('Unexpected stop '+n+' '+g.here)
+      if(q.riding===walk||g.indoor||(!g.nav.auto&&n<count-(night?4:9)))throw Error('Unexpected stop '+n+' '+g.here)
       if(!draw){
         if(n%3===0)life.update(q,g.t,3/fps,true,weather.mode,weather.winter)
         return
@@ -123,7 +140,7 @@ try{
       ]
     }
     return count
-  },{w,h,fps,night,third,east,grove})
+  },{w,h,fps,night,third,east,grove,track})
   console.log(id,w,h,frames,'frames')
   let exit
   if(!sample){
@@ -160,6 +177,10 @@ try{
     testGame.step(.16,false)
     if(testGame.nav.goal||!testGame.here.includes('南一'))throw Error('Missed first canteen')
   })
+  else if(track)await page.evaluate(([x,z])=>{
+    const {nav,player,here}=testGame
+    if(nav.goal||player.riding||Math.hypot(player.pos.x-x,player.pos.z-z)>1.32||here!=='微型消防站')throw Error('Missed south track finish')
+  },trackTrip({}).target)
   else if(grove)await page.evaluate(([x,z])=>{
     const {nav,player,here}=testGame
     if(nav.goal||player.riding||Math.hypot(player.pos.x-x,player.pos.z-z)>1.32||here!=='计算机学科楼南侧')throw Error('Missed Computer Science finish')

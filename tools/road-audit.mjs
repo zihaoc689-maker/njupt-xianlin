@@ -40,6 +40,20 @@ function cut(list,a,b){
   return out
 }
 const height=(t,x,z)=>t.y+(x-t.x)*t.gx+(z-t.z)*t.gz
+// Coplanar clipping returns points even along a shared boundary. Two
+// different cuts of a rotated edge can also differ by one Float32 step.
+// Compare twice the overlap area to its perimeter at that precision.
+function sharedEdge(poly){
+  const [x,,z]=poly[0]
+  let twice=0,perimeter=0,prev=poly.at(-1)
+  for(const p of poly){
+    const dx=p[0]-prev[0],dz=p[2]-prev[2]
+    twice+=(prev[0]-x)*dz-(prev[2]-z)*dx
+    perimeter+=Math.hypot(dx,dz)
+    prev=p
+  }
+  return Math.abs(twice)<=perimeter*2**(Math.floor(Math.log2(Math.max(1,Math.abs(x),Math.abs(z))))-23)
+}
 const {site,b:scenery}=layout()
 const overlaps=new Set()
 let sportsFaces=0
@@ -50,7 +64,7 @@ for(const buf of scenery.buffers.values()){
   const get=i=>{const j=3*buf.idx[i];return [buf.p[j],buf.p[j+1],buf.p[j+2]]}
   for(let i=0;i<buf.i;i+=3){
     const mat=buf.s[buf.idx[i]]
-    if(mat!==M.track&&mat!==M.field&&mat!==M.sand)continue
+    if(mat!==M.track&&mat!==M.oldTrack&&mat!==M.sportTile&&mat!==M.field&&mat!==M.sand)continue
     const t=triangle(get(i),get(i+1),get(i+2))
     if(!t)continue
     t.sport=true
@@ -79,7 +93,10 @@ assert(Number.isFinite(base))
 const rows=[],create=(label,type,idx)=>{let row={label,type,idx,faces:0,worst:-Infinity};rows.push(row);return row}
 let active
 function compare(a,b,c){
-  const road=triangle(a,b,c)
+  // The track tangents and the court aprons touch the walk. Their
+  // positions above come from Float32 vertex buffers. Use the same
+  // coordinates on this side of the seam, including the kerb corners.
+  const road=triangle(a.map(Math.fround),b.map(Math.fround),c.map(Math.fround))
   if(!road||!active)return
   active.faces++;serial++
   function update(x,z,value){
@@ -99,6 +116,7 @@ function compare(a,b,c){
       for(let i=0;i<3&&poly.length;i++)poly=cut(poly,road.poly[i],road.poly[(i+1)%3])
       if(!poly.length)continue
       if(t.sport){
+        if(sharedEdge(poly))continue
         const id=active.label+' #'+active.idx
         if(!overlaps.has(id)){
           overlaps.add(id)
@@ -116,7 +134,7 @@ function compare(a,b,c){
 // mesh buffers, or counting unrelated vertical faces of the fence and lights.
 class Paving extends Batch{
   tri(a,b,c,tint,m){if(m===M.curb&&Math.min(a[1],b[1],c[1])<-.1)return
-    if([M.asphalt,M.footworn,M.trailStone,M.greenChecks,M.winterSward,M.arcadeStone,M.groveWalk,M.courtBrick,M.roadSlab,M.grassGrid,M.resinWalk,M.gravel,M.tile,M.paving,M.herringbone,M.plazaStone,M.westPaving,M.cutStone,M.gateSquare,M.forecourt,M.libraryCourt,M.avenue,M.promenade,M.path,M.meadowStone,M.curb,M.step,M.gutter].includes(m))compare(a,b,c)}
+    if([M.asphalt,M.footworn,M.trailStone,M.greenChecks,M.winterSward,M.arcadeStone,M.groveWalk,M.courtBrick,M.sportBrick,M.roadSlab,M.grassGrid,M.resinWalk,M.gravel,M.tile,M.paving,M.herringbone,M.plazaStone,M.westPaving,M.cutStone,M.gateSquare,M.forecourt,M.libraryCourt,M.avenue,M.promenade,M.path,M.meadowStone,M.curb,M.step,M.gutter].includes(m))compare(a,b,c)}
   quad(a,b,c,d,tint,m){this.tri(a,b,c,tint,m);this.tri(a,c,d,tint,m)}
   box(){}
   post(){}

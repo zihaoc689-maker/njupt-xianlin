@@ -52,7 +52,10 @@ function courtyard(ctx,f,numbers,name,w=99,d=92) {
     const extra=westward[no]||terrace[no]||0
     if(no===27)z-=6.238
     if(no===25)z-=1.824
-    flat(ctx,f.sub(x-extra/2,z),width+extra,no,name)
+    // The east end of Ju 21 is the backdrop to the whole straight.
+    // Its stair tower lines up just inside lane eight, past the flight.
+    const east=no===21?22.776:0
+    flat(ctx,f.sub(x+(east-extra)/2,z),width+extra+east,no,name)
   }
   row(0,h,w,numbers[0])
   row(0,-h,w,numbers[5])

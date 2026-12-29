@@ -19,7 +19,8 @@ try{
     ['ride/dingshan','bridge-cross','dingshan'],
     ['ride/third','third-south','third'],
     ['walk/east','east-gate','east'],
-    ['walk/grove','cs-span','grove']
+    ['walk/grove','cs-span','grove'],
+    ['walk/track','track-shelter','track']
   ]){
     if(exportCards&&process.argv.length>3&&!process.argv.slice(3).includes(name))continue
     if(visit){

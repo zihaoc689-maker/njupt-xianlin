@@ -105,3 +105,22 @@ export function windblown(ctx,g,y,n,scale=1){
   place(ctx,'plane-leaf:'+key,g,y,b=>blade(b,key),27,scale,scale,scale,false)
 }
 
+// Groups of bent blades along the stone edging. Use the existing grass
+// finish so the cut tips dry out in the same season as the lawn.
+function tuft(b){
+  const r=rng(2174)
+  for(let j=0;j<19;j++){
+    const a=r(0,TAU),x=r(-.139,.139),z=r(-.088,.088)
+    const w=r(.006,.017),dx=Math.cos(a),dz=Math.sin(a)
+    const y=r(.034,.138),arc=r(.016,.126)
+    const p=(t,k)=>[x+k*w*dz+arc*dx*t*t,y*(1.71*t-.71*t*t)-.027,z-k*w*dx+arc*dz*t*t]
+    const c=[0x678834,0x96a456,0x98a968,0x889442][j%4]
+    const a1=p(.414,-.581),a2=p(.414,.581)
+    b.quad(p(0,-1),p(0,1),a2,a1,c,M.blade,[0,0,1,0,1,.6,0,.6])
+    b.tri(a1,a2,p(1,0),c,M.blade,1,[0,.6,1,.6,.48,1])
+  }
+}
+export function vergeTuft(ctx,g,y,s=1){
+  place(ctx,'grass:tuft',g,y,tuft,34,s,s,s,false)
+}
+

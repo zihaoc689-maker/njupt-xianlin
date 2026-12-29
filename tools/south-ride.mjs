@@ -107,7 +107,8 @@ export function southRide(ctx){
     if(Math.abs(x)<4)trip(line,{bike:true,finish:false})
   }
   const seats=ctx.seats.filter(q=>q.memorial||q.trackside)
-  assert.equal(seats.length,76)
+  assert.equal(seats.filter(q=>q.memorial).length,60)
+  assert.equal(seats.filter(q=>q.trackside).length,23)
   for(let q of seats){
     const f=frame(q.x,q.z,q.a)
     const ok=[.839,1.19,.656,1.406,-.884,-1.21].some(v=>{

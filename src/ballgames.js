@@ -2,11 +2,13 @@ import {M} from './mesh.js'
 import {middle,dist,along,rng} from './math.js'
 import {place} from './details.js'
 import {southCourts as sf,courtPlan as plan,courtBlock,athletics} from './blocks.js'
+import {track as field,east,terrace,gate1,gate2,pathY,northWall} from './track-plan.js'
+import {volleyball,chainLink,courtDoor,singleCourtLamp} from './track-courts.js'
 import {bench,bollard} from './street-models.js'
 
 const dark=0x1f6455,teal=0x387a69,steel=0x97a9a8,bolt=0xd3d3c4
 const {left,first,pitch,bay,rows,tennisStart,tennisBay,tennisPitch}=plan
-const end=first+pitch*rows.length,right=left+tennisBay*5,gap=tennisStart+2*tennisPitch
+const right=left+tennisBay*5,gap=tennisStart+2*tennisPitch
 
 function joint(b){
   b.post(0,0,-.125,.146,.124,0x68706e,8,.114,M.granite)
@@ -22,90 +24,88 @@ function joint(b){
 // The perimeter follows the bays, including the set-backs on the east. The
 // same openings split the physical rail and the netting. Only the casting
 // of broad rails and posts is needed, so leave the fine mesh in a flat face.
-function panel(ctx,a,z,wall=false){
+function panel(ctx,a,z,y=0,wall=false,lit=false){
   const {site,b}=ctx,len=dist(a,z)
   if(len<.04)return
   const t=middle(a,z),n=Math.ceil(len/3.68),w=len/n
   for(let i=0;i<=n;i++){
     const x=i*w-len*.5,g=t.sub(x,0)
-    place(ctx,'court-clamp',g,0,joint,186)
+    place(ctx,'court-clamp',g,y,joint,186)
+    if(lit&&i%2===1)singleCourtLamp(ctx,g.sub(0,0,Math.PI),y)
     if(i===n)continue
     const mid=x+w*.5
-    b.cub(t,mid,.086,0,w,.267,.145,dark,M.panel)
+    b.cub(t,mid,y+.064,0,w,.167,.105,dark,M.panel)
+    if(y>0)b.cub(t,mid,(y-.11)/2,0,w,y+.298,.202,0xa2998a,M.concrete)
     if(wall){
-      b.cub(t,mid,1.544,0,w-.035,3.196,.269,0xced1c6,M.concrete)
-      b.cub(t,mid,3.16,0,w,.136,.342,0xafb5ac,M.slate)
-      b.cub(t,mid,.176,0,w,.403,.312,0x979f93,M.granite)
-      b.cub(t,x,1.619,0,.227,3.194,.371,0xb8c0b6,M.concrete)
-      b.face(t,mid,3.547,0,w,.664,dark,M.wire,w*9.62,7.43)
+      b.cub(t,mid,y+1.284,0,w-.024,2.648,.262,0xc3beb2,M.concrete)
+      b.cub(t,mid,y+2.612,0,w,.115,.317,0xafa99c,M.slate)
+      b.cub(t,mid,y+.176,0,w,.403,.303,0x958f83,M.granite)
+      b.cub(t,x,y+1.314,0,.208,2.67,.362,0xb8b6ac,M.concrete)
+      chainLink(b,t,mid,y+3.26,0,w,1.235)
     }else{
-      b.face(t,mid,2.018,0,w-.043,3.653,dark,M.wire,w*10.47,38)
-      b.cub(t,mid,1.726,0,w,.055,.064,teal,M.metal)
+      chainLink(b,t,mid,y+1.984,0,w-.043,3.762)
+      b.cub(t,mid,y+2.269,0,w,.051,.055,teal,M.metal)
     }
-    b.cub(t,mid,3.857,0,w,.093,.081,dark,M.metal)
+    b.cub(t,mid,y+3.857,0,w,.071,.067,dark,M.metal)
     if(i%5===1&&!wall){
       const p=t(x,.018),q=t(x+w,.018)
-      b.rod([p[0],.196,p[1]],[q[0],1.738,q[1]],.017,teal,6,.017,M.metal,false)
+      b.rod([p[0],y+.138,p[1]],[q[0],y+2.261,q[1]],.017,teal,6,.017,M.metal,false)
     }
   }
-  site.block(t.x,t.z,len+.115,wall?.361:.158,t.a,'rail',3.94)
+  site.block(t.x,t.z,len+.115,wall?.361:.158,t.a,'rail',y+3.94)
 }
 
-function gate(ctx,z){
-  const {b,site}=ctx
-  for(const s of [-1,1]){
-    const g=sf.sub(left,z+s*1.848,-Math.PI/2)
-    b.cub(g,0,1.975,0,.18,4.021,.194,dark,M.metal)
-    b.cub(g,0,4.003,0,.226,.077,.236,teal,M.metal)
-    for(const y of [.321,2.871]){
-      b.cub(g,0,y,0,.22,.131,.213,steel,M.metal)
-      b.post(...g(-s*.114,.031),y-.1,y+.105,.031,bolt,8)
-    }
-    b.cub(g,0,1.191,.111,.134,.091,.02,0xf5e3ae,M.paint)
-    site.pole(g.x,g.z,.132,'rail',4.058)
-  }
-  site.ballGates.push(sf.sub(left,z,Math.PI/2))
-}
-function west(ctx,start,stop,gates){
-  let v=start
-  for(const z of gates){
-    panel(ctx,sf(left,v),sf(left,z-1.821))
-    gate(ctx,z)
-    v=z+1.821
-  }
-  panel(ctx,sf(left,v),sf(left,stop))
+function enclosure(ctx,start,stop,z,y){
+  const [,v]=sf.local(...field(east,z))
+  panel(ctx,sf(left,start),sf(left,v-1.821),y,false,true)
+  panel(ctx,sf(left,v+1.821),sf(left,stop),y,false,true)
+  panel(ctx,sf(right,start),sf(right,stop),y)
+  courtDoor(ctx,sf.sub(left,v,-Math.PI/2),y,!y)
 }
 
-function apron(ctx,l,r,t,b,tint){
+function apron(ctx,l,r,t,b,tint,y=0,m=M.track){
   const p=sf.sub((l+r)/2,(t+b)/2),w=r-l,d=b-t
   ctx.site.reserve(...p(),w,d,p.a)
-  ctx.site.platform(...p(),w,d,p.a,.004)
-  ctx.b.floor(p.x,.004,p.z,w,d,tint,p.a,M.track)
+  ctx.site.platform(...p(),w,d,p.a,y+.004)
+  ctx.b.floor(p.x,y+.004,p.z,w,d,tint,p.a,m)
 }
 
 export function southBallGames(ctx,court){
-  const {site}=ctx
+  const {site,b}=ctx
   site.ballGates=[]
-  apron(ctx,left,right,tennisStart,gap,0x719399)
-  for(let j=0;j<5;j++)for(let k=0;k<2;k++){
-    const f=sf.sub(left+(j+.5)*tennisBay,tennisStart+(k+.5)*tennisPitch)
-    court(ctx,f,'tennis')
+  const mid=tennisStart+tennisPitch
+  apron(ctx,left,right,tennisStart,mid,0x698687,terrace)
+  apron(ctx,left,right,mid,gap,0x708f83)
+  for(let j=0;j<5;j++){
+    const x=left+(j+.5)*tennisBay
+    court(ctx,sf.sub(x,tennisStart+.5*tennisPitch),'tennis',30,terrace,true)
+    volleyball(ctx,sf.sub(x,mid+.5*tennisPitch+.923))
   }
-  panel(ctx,sf(left,tennisStart),sf(right,tennisStart),true)
-  panel(ctx,sf(right,tennisStart),sf(right,gap))
+  panel(ctx,sf(left,tennisStart),sf(right,tennisStart),terrace,true)
+  panel(ctx,sf(right,mid),sf(left,mid),terrace)
   panel(ctx,sf(right,gap),sf(left,gap))
-  west(ctx,tennisStart,gap,[tennisStart+tennisPitch])
+  enclosure(ctx,tennisStart,mid,gate1,terrace)
+  enclosure(ctx,mid,gap,gate2,0)
+  // Low return beside the sloping walk, masked by the bottom green rail.
+  const seam=northWall+tennisPitch
+  for(let i=0;i<10;i++){
+    const z=seam+i,h=pathY(z)-.015
+    if(h>0)b.cub(field,east+.016,h*.5,z+.5,.152,h,1.001,0x9a9282,M.concrete)
+  }
   site.plaza(...sf((left+right)*.5,(gap+first)*.5),right-left,first-gap-.004,0,'stone')
+  // The basketball apron meets the brick walk without a perimeter mesh.
+  // Only the far boundary and its staggered returns are enclosed.
   panel(ctx,sf(left,first),sf(left+rows[0]*bay,first))
   for(const [j,count] of rows.entries()){
     const z=first+j*pitch,x=left+count*bay
-    apron(ctx,left,x,z,z+pitch,0xb65c52)
-    for(let i=0;i<count;i++)court(ctx,sf.sub(left+bay*(i+.5),z+pitch/2),'basketball',pitch-.022)
+    apron(ctx,left,x,z,z+pitch,0x315599,0,M.sportTile)
+    for(let i=0;i<count;i++)court(ctx,sf.sub(left+bay*(i+.5),z+pitch/2),'basketball',pitch-.022,0,true)
     panel(ctx,sf(x,z),sf(x,z+pitch))
-    const next=left+(rows[j+1]||0)*bay
+    // The last hoop faces an open apron and the Ju 21 steps. The green
+    // return ends one bay short, leaving the car and slope in view.
+    const next=left+(rows[j+1]||1)*bay
     if(x>next)panel(ctx,sf(x,z+pitch),sf(next,z+pitch))
   }
-  west(ctx,first,end,rows.map((_,i)=>first+(i+.5)*pitch))
 }
 
 // Two independently tilted box heads on a narrow green mast, set in the
@@ -137,19 +137,19 @@ function courtLamp(b){
     for(let k=-2;k<=2;k++)b.rod(pos(-.177,k*.069,-.205),pos(.177,k*.069,-.205),.017,back,5)
   }
 }
-function light(ctx,f){
+function light(ctx,f,y=0){
   const {site}=ctx
-  place(ctx,'court-twin',f,0,courtLamp,195)
-  site.pole(f.x,f.z,.187,'light',8.041)
+  place(ctx,'court-twin',f,y,courtLamp,195)
+  site.pole(f.x,f.z,.187,'light',y+8.041)
   const [x,z]=f(0,4.43)
-  const lenses=[-1,1].map(s=>{const p=f(.547*s,.183);return [p[0],7.557,p[1]]})
+  const lenses=[-1,1].map(s=>{const p=f(.547*s,.183);return [p[0],y+7.557,p[1]]})
   site.lights.push({x,z,r:14.7,lenses})
 }
 export function matchLights(ctx){
-  for(let j=0;j<=5;j++)for(let k=0;k<2;k++)for(const side of [-1,1]){
-    const x=left+tennisBay*j+(j===0?.556:j===5?-.556:0)
+  for(let j=1;j<=5;j++)for(let k=0;k<2;k++)for(const side of [-1,1]){
+    const x=left+tennisBay*j+ (j===5?-.556:0)
     const z=tennisStart+tennisPitch*(k+.5)+9.789*side
-    light(ctx,sf.sub(x,z,side<0?0:Math.PI))
+    light(ctx,sf.sub(x,z,side<0?0:Math.PI),k?0:terrace)
   }
   for(let j=-3.5;j<=3.5;j++)for(let s of [-1,1]){
     light(ctx,courtBlock.sub(j*16.1,-34.54+s*9.781,s<0?0:Math.PI))
@@ -245,9 +245,9 @@ export function courtBenches(ctx){
     place(ctx,'court-bin',p,site.floor(...p()),bin,98)
     site.block(p.x,p.z,.605,.59,p.a,'prop',1.035)
   }
-  for(let x of [left+.694,2.747,right-.836]){
+  for(let x of [2.747,right-.836]){
     const g=sf.sub(x,tennisStart+.781)
-    place(ctx,'court-bin',g,.004,bin,98)
-    site.block(g.x,g.z,.605,.59,g.a,'prop',1.035)
+    place(ctx,'court-bin',g,terrace+.004,bin,98)
+    site.block(g.x,g.z,.605,.59,g.a,'prop',terrace+1.035)
   }
 }

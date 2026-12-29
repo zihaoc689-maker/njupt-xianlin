@@ -44,6 +44,16 @@ export const films=[
   ['771cb334','学生事务服务中心南侧',6],
   ['997834f8','林间小路和文科楼',6],
   ['f3169dfa','计算机学科楼南侧',6],
+  ['6cf00b68','东门内的战邮路',7],
+  ['baa2828b','宣传栏和北台阶',7],
+  ['9d8d521c','网球场与林下健身区',7],
+  ['9f69eab8','排球场西侧',7],
+  ['0715ed95','篮球场和看台北端',7],
+  ['b12e5fbd','从看台到直道',7],
+  ['61609585','旗杆、饮料机与寄存柜',7],
+  ['6c435ea8','看台南端和菊苑',7],
+  ['00ccf299','起跑线与弯道',7],
+  ['d687b09c','南弯道至微型消防站',7],
 ]
 
 // A camera can be in open space now but completely obstructed in the
@@ -55,6 +65,19 @@ export const all=[...rideStops,...pairs,...extras]
 // Video seeking belongs to the album only. Daytime view stops must
 // not advance the evening crowd clock when a player visits them.
 const rideCue={
+  'track-post':5.3,'track-hump':9.4,'track-cams':14.2,'track-cross':20.7,
+  'track-give':26.3,'track-curb':28.6,'track-safety':34.2,'track-panel':35.9,
+  'track-slope':38.1,'track-stairs':39.9,'track-nosings':41.7,'track-wall':42.2,
+  'track-poster':45.1,'track-tennis':50.4,'track-gym':57.9,'track-gym2':61.3,
+  'track-door':69.6,'track-rules':72.8,'track-descent':77.1,'track-shelter':81.2,
+  'track-basket':86.5,'track-bin':87.4,'track-edge':93.5,'track-tiers':95.7,
+  'track-straight':99.8,'track-grass':104.7,'track-flag':108.3,'track-kiosk':114.7,
+  'track-cold':121.2,'track-lock':123.1,'track-seat':125.8,'track-tile':129.2,
+  'track-truss':130.3,'track-bench':135.9,'track-light':138.5,'track-end':142.8,
+  'track-dorm':144.4,'track-guy':145.4,'track-numbers':154.3,'track-nets':160.3,
+  'track-bend':164.4,'track-line':166.8,'track-sectors':171.8,'track-drain':179.2,
+  'track-marks':184.6,'track-grove':189.4,'track-poplar':192.7,'track-rail':195.8,
+  'track-dorm2':202.1,'track-trail':203.2,'track-turn':212.35,'track-fire':215.4,
   'service-start':0,'service-lot':7.4,'service-fins':13.1,'service-red':22.4,'service-turn':34.7,
   'grove-entry':43,'grove-water':45.4,'grove-lamp':49.4,'grove-bend':57.1,'grove-field':66.2,
   'grove-straight':75.2,'grove-row':82.2,'grove-materials':85.8,'grove-end':96.5,'arts-square':100.1,

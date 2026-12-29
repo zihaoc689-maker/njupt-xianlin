@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {walker} from './walk-test.mjs'
+import {track,axis as trackAxis} from '../src/track-plan.js'
 import {layout} from '../src/world-data.js'
 import {plant} from '../src/green.js'
 import {outskirts} from '../src/outskirts.js'
@@ -140,6 +141,13 @@ for(const [index,road] of site.streets.entries()){
       // road, on a crossover, or in either of the two moving lanes.
       const marked=road.type==='axis'&&site.axisStops.includes(b)
       let fitted=false
+      if(b&&road===site.southCourtWalk&&road.fittings.has(b)){
+        const [u,v]=track.local(p,q)
+        // The bleachers, flag, lockers and two crown lights occupy the
+        // central strip and the west kerb. Sweep both aisles in court.mjs.
+        fitted=Math.abs(v)<60.2&&(Math.abs(u-trackAxis)<1.11||
+          Math.abs(u-48.501)<.57&&(Math.abs(v+26.007)<.57||Math.abs(v-24.26)<.57))
+      }
       if(b&&road.type==='axis'&&(road.barriers.has(b)||road.parked.has(b))){
         const u=Math.abs(p)
         // The temporary fencing and bikes stay in marked side bays.
@@ -171,6 +179,7 @@ for(const [index,road] of site.streets.entries()){
         // east-gate.mjs sweeps the two traffic lanes and all four readers.
         const gate=site.eastGate
         if(road===gate.main){
+          if(u>=3.16&&site.southCourtWalk.cars.includes(b))fitted=true
           if(gate.rails.includes(b)&&(u<.51||u>4.39))fitted=true
           if(gate.kerb.includes(b)&&u>3.34)fitted=true
           if(b===gate.redTruck&&u>2.97)fitted=true
@@ -282,10 +291,13 @@ for(const road of east)for(const riding of [true,false])for(const reverse of [tr
   let t=0
   for(const point of route.slice(1)){
     while(dist([pl.pos.x,pl.pos.z],point)>.39){
+      const y=pl.pos.y
       pl.tick(t/30,1/30,{x:0,z:0,guide:point,follow:true})
       assert(++t<24000,'stuck on 鼎山东路 at '+loc(pl.pos.x,pl.pos.z))
       assert(pl.riding===riding&&!pl.air,'interrupted on 鼎山东路')
-      assert(Math.abs(pl.pos.y)<.025,'height discontinuity on 鼎山东路 near '+loc(pl.pos.x,pl.pos.z))
+      const grade=road.rise?.(pl.pos.x,pl.pos.z)??0
+      assert(Math.abs(pl.pos.y-grade)<.025&&Math.abs(pl.pos.y-y)<.025,
+        'height discontinuity on 鼎山东路 near '+loc(pl.pos.x,pl.pos.z)+' '+[y,pl.pos.y,grade])
     }
   }
   total+=pl.meters

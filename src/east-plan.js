@@ -11,7 +11,7 @@ export const lockerWall=E.sub(34.86,8.464,-Math.PI/2-E.a)
 export const eastCrossing=E(-29.5,0)
 
 export function eastApproach(road){
-  road.survey=(x,z)=>E.local(x,z)[0]>-80
+  road.survey=(x,z)=>E.local(x,z)[0]>-153
   road.brick=road.survey
   road.walkFinish=(x,z)=>road.survey(x,z)?0xb39781:undefined
   road.dark=true

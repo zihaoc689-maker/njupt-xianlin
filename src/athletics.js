@@ -51,15 +51,26 @@ export function longJump(ctx,field){
   site.platform(...f(),2.683,53.34,f.a,.035)
 }
 
-function basket(b,f){
-  const enamel=0x8ad4bc
+function basket(b,f,paired=false){
+  const enamel=paired?0xb1d987:0x8ad4bc
   const bar=(a,q,r,c=enamel)=>b.rod(a,q,r,c,7,r,M.metal,false)
   b.box(0,.076,2.346,.584,.158,.698,base,0,M.metal)
   b.box(0,.173,2.346,.435,.127,.464,enamel)
+  if(paired){
+    b.box(0,1.967,2.321,.226,3.643,.22,enamel,0,M.paint)
+    b.box(0,3.314,1.407,.17,.168,1.897,enamel,0,M.metal)
+    b.box(0,3.818,2.321,.246,.046,.234,0xddedcc,0,M.metal)
+    for(let s of [-1,1]){
+      bar([s*.064,3.81,2.32],[s*.622,3.929,.477],.032,metal)
+      bar([s*.065,3.276,1.736],[s*.654,3.081,.462],.032,metal)
+      bar([s*.079,2.48,2.267],[s*.079,3.271,1.354],.044)
+    }
+  }else{
   b.box(0,1.159,2.321,.377,2.107,.395,0x64b499,0,M.canvas)
   for(let y of [.311,1.887]){
     b.box(0,y,2.321,.387,.059,.401,base)
     b.box(0,y+.072,2.321,.39,.052,.405,white)
+  }
   }
   for(let s of [-1,1]){
     for(let v of [2.082,2.584])b.post(s*.219,v,.145,.218,.035,metal,6)
@@ -68,12 +79,14 @@ function basket(b,f){
       b.rod([x,y,.365],[x,y,.493],.027,metal,8,.027,M.metal)
       b.rod([x,y,.349],[x,y,.364],.017,base,6,.017,M.metal)
     }
+    if(!paired){
     const p=[[s*.092,2.089,2.316],[s*.092,2.69,2.279],[s*.092,2.988,2.189],
       [s*.092,3.197,2.019],[s*.092,3.359,1.743],[s*.092,3.424,1.374],[s*.092,3.467,.52]]
     sweep(b,p,p.map(()=>.073),enamel,M.metal,8)
     bar([s*.102,2.249,2.311],[s*.092,3.438,.619],.046)
     bar([s*.097,3.396,1.581],[s*.616,3.924,.442],.035)
     bar([s*.097,3.396,1.581],[s*.654,3.087,.442],.035)
+    }
     bar([s*.626,3.07,.458],[s*.626,3.941,.458],.026)
     b.box(s*.881,3.46,.403,.057,1.076,.087,white,0,M.panel)
     b.box(s*.293,3.286,.347,.049,.447,.014,white)
@@ -102,16 +115,16 @@ function basket(b,f){
     bar(knot(i,6),knot(i+1,6),.0049,white)
   }
 }
-export function hoop(ctx,f){
-  place(ctx,'basket-post',f,.021,basket,133)
+export function hoop(ctx,f,paired=false){
+  place(ctx,paired?'track:basket':'basket-post',f,.021,(b,g)=>basket(b,g,paired),133)
   ctx.clear.cub(f,0,3.49,.403,1.757,1.026,.039,0x8db4c5,M.clear)
   ctx.site.block(...f(0,2.318),.465,.522,f.a,'column',3.29)
 }
 
-export function tennisNet(ctx,f){
+export function tennisNet(ctx,f,y0=0){
   const {b,site}=ctx
   const height=x=>.958+.146*(x/6.08)**2
-  const p=(x,y)=>at(f,x,y,0)
+  const p=(x,y)=>at(f,x,y+y0,0)
   const n=28
   for(let i=0;i<n;i++){
     const x=(i/n-.5)*12.18,u=x+12.18/n,y=height(x),v=height(u)
@@ -119,17 +132,17 @@ export function tennisNet(ctx,f){
     b.rod(p(x,y),p(u,v),.024,white,6,.024,M.canvas,false)
     b.quad(p(x,y-.051),p(u,v-.051),p(u,v),p(x,y),white,M.canvas)
   }
-  b.cub(f,0,.5,0,.048,.933,.035,white,M.canvas)
-  b.cub(f,0,.048,0,12.25,.041,.029,navy)
+  b.cub(f,0,y0+.5,0,.048,.933,.035,white,M.canvas)
+  b.cub(f,0,y0+.048,0,12.25,.041,.029,navy)
   for(let s of [-1,1]){
     const [x,z]=f(6.1*s,0)
-    b.post(x,z,.016,1.19,.052,green,10,.052,M.metal)
-    b.post(x,z,.017,.105,.125,base,10,.096,M.metal)
-    b.ball(x,1.19,z,.058,.044,.058,metal,8,4,M.metal)
-    b.cub(f,s*6.15,.748,.069,.089,.174,.096,metal,M.metal)
-    b.cub(f,s*6.166,.674,.116,.038,.135,.131,navy,M.metal)
+    b.post(x,z,y0+.016,y0+1.19,.052,green,10,.052,M.metal)
+    b.post(x,z,y0+.017,y0+.105,.125,base,10,.096,M.metal)
+    b.ball(x,y0+1.19,z,.058,.044,.058,metal,8,4,M.metal)
+    b.cub(f,s*6.15,y0+.748,.069,.089,.174,.096,metal,M.metal)
+    b.cub(f,s*6.166,y0+.674,.116,.038,.135,.131,navy,M.metal)
   }
-  site.block(...f(),12.35,.073,f.a,'rail',1.23)
+  site.block(...f(),12.35,.073,f.a,'rail',1.23+y0)
 }
 
 export function goal(ctx,f,hand=false,portable=false){

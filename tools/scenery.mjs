@@ -1,6 +1,7 @@
 import {exteriorViews} from './exterior-views.mjs'
 import {rideStops} from '../src/visits.js'
 import {groveViews} from '../src/grove-views.js'
+import {trackViews} from '../src/track-views.js'
 import {launch} from './browser.mjs'
 import {pt,DEG} from '../src/math.js'
 import assert from 'node:assert/strict'
@@ -18,7 +19,7 @@ const views=[
   [533,1633,22,-6],[1384,2082,-93,4,2],[694,1317,39,-6]
 ].map(([u,v,a,p,m=0])=>[...pt(u,v),a*DEG,p*DEG,m])
 const winter=['bronze','history','coffee','ascent','trailer','k-front','stadium-flight','low-stand','east-window','arena-stripe','sports-walk','sports-under','return-stair','theatre-front','club-link','lion-dance','clinic-canopy','services-sunset','grass-parking','library-rainbow','ju-garden','zhanyou-front','red-canopy','shops','slope-view']
-for(const id of [...winter,...groveViews.map(([id])=>id)]){
+for(const id of [...winter,...groveViews.map(([id])=>id),...trackViews.map(([id])=>id)]){
   const [u,v,yaw,pitch,mode,,,,,under]=rideStops.find(r=>r[0]===id)[3]
   views.push([...pt(u,v),yaw*DEG,pitch*DEG,mode,true,under])
 }
@@ -30,6 +31,16 @@ try{
     g.manual()
     const atlas=w.ctx.b.atlas
     if(atlas.height>atlas.bitmap.height)throw Error('Sign texture overflow')
+    // A leaked clip from a poster can silently erase every subsequent
+    // label, even when the atlas itself has plenty of free space.
+    const {width:W,height:H}=atlas.bitmap
+    const rgba=atlas.ctx.getImageData(0,0,W,H).data
+    for(const [key,[l,d,r,,,,,t]] of atlas.cache){
+      const x=Math.round(l*W),y=Math.round((1-t)*H),width=Math.round((r-l)*W),height=Math.round((t-d)*H)
+      let ink=false
+      for(let j=0;j<height&&!ink;j++)for(let i=0;i<width&&!ink;i++)ink=rgba[((y+j)*W+x+i)*4+3]>100
+      if(!ink)throw Error('Blank label '+key)
+    }
     const gl=render.getContext(),u=w.update
     const a=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4)
     const b=new Uint8Array(a.length)

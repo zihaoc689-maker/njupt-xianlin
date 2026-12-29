@@ -73,7 +73,7 @@ try{
   })
   await page.goto(pathToFileURL(old).href)
   assert.equal(await page.locator('#githubLink').getAttribute('href'),repo)
-  for(const hash of ['walk/meilan','ride/dingshan','ride/third','walk/east','walk/grove','']){
+  for(const hash of ['walk/meilan','ride/dingshan','ride/third','walk/east','walk/grove','walk/track','']){
     await page.locator('[data-start="'+hash+'"]').click()
     assert.equal(await page.locator('#shareURL').inputValue(),site+(hash?'#'+hash:''))
     assert.equal(await page.locator('[data-start][aria-pressed=true]').count(),1)
@@ -91,6 +91,17 @@ try{
     await page.setViewportSize({width,height})
     await page.waitForTimeout(100)
     assert(await page.locator('#sharing .sheetBody').evaluate(el=>el.scrollWidth<=el.clientWidth))
+    const rows=await page.locator('.starts button').evaluateAll(buttons=>{
+      const lines=new Map()
+      for(const b of buttons){
+        if(b.scrollWidth>b.clientWidth||b.offsetHeight<33)throw Error('Clipped destination '+b.innerText)
+        lines.set(b.offsetTop,(lines.get(b.offsetTop)||0)+1)
+      }
+      return [...lines.values()]
+    })
+    assert.deepEqual(rows,[4,3],'Sharing choices at '+width)
+    await page.locator('[data-start="walk/track"]').click()
+    assert.equal(await page.locator('#shareURL').inputValue(),site+'#walk/track')
     await page.screenshot({path:'.test/sharing-'+width+'.png'})
   }
   await page.setViewportSize({width:1280,height:800})

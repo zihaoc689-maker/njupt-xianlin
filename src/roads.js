@@ -12,6 +12,7 @@ import {layPavements,pave,markCrossings,utilities,serviceEdge} from './pavement.
 import {M} from './mesh.js'
 import {junctions,carriageway} from './road-joins.js'
 import {pt,pts,X,Z,TAU,S,DEG,lerp,clamp,frame,curve,arc,offset,dist,middle,along,segmentDistance,contains,rng} from './math.js'
+import {track,axis as trackAxis,juBack,juToe,juRoadY,juPathY} from './track-plan.js'
 import {faculty,northeast,taoyuan,diningThree,training,opticsWing,opticsA,activities,serviceCenter,arena,labCourt,athletics,fieldGate,courtPortals,libraryEntry,courtCrossings,courtPlan} from './blocks.js'
 
 export const rounds = [[835,2994,10],[1519,2852,10],[1468,1522,10],[1232,1043,9.8],[871,1243,10]]
@@ -67,7 +68,7 @@ export function layRoads(site){
   access.survey=()=>true
   road('鼎山东路',10.4,pts(1232,1043,1365,1280,1426,1407,1468,1522,1482,1626,1470,1744,1436,1848,1397,1963,1374,2057,1374,2189,1374,2396,1396,2520,1440,2651,1519,2852),2.75,'street',2)
   eastApproach(road('战邮路',11,pts(1468,1522,1837,1317),2.75))
-  road('鼎山东路',7.3,pts(1456,1787,1702,1787),1.9)
+  road('鼎山东路',7.3,pts(1456,1787,1575,1787,1629,1787,1702,1787),1.9).rise=juRoadY
   // The south end opens into the first canteen's forecourt, clear of the
   // parallel tree pits and the two groups of shared bikes.
   // The paving between the canteens is one 5.5 m footpath. Separate
@@ -124,7 +125,12 @@ export function layRoads(site){
   path(4.4,1522,2192,1522,2000)
   path(5,1392,2000,1655,2000)
   path(3.3,1420,1906,1672,1906)
-  road('',3.5,[courtCrossings[1],...pts(1655,1828,1655,2000)],0,'path')
+  // Pass around the projecting east wing of Ju 21, then rejoin the
+  // existing inner walk. Retain the original crossing opposite the steps.
+  site.juTrackPath=road('',3.5,[courtCrossings[1],track(trackAxis,juBack),track(trackAxis,105.4),
+    track(52.48,107.1),track(60.8,112.5),track(64,113.44),track(64,juToe),
+    ...pts(1681,1816,1681,1849,1655,1875,1655,2000)],0,'path')
+  site.juTrackPath.rise=juPathY
   path(3.7,1506,2003,1506,2189)
   // The library fronts the lawn to the west.
   site.archiveLane=road('',5,pts(1180,1973,1337,1973,1393,2000),0,'path')
@@ -277,15 +283,9 @@ export function layRoads(site){
   })
   site.northSportsWalks.push(road('',3.572,[westEntry(),pt(757,801)],0,'path'))
   site.southCourtWalk=road('',courtPlan.walk,courtCrossings,0,'path')
-  // Flush along the entire fence. No gravel beyond the kerb, which
-  // would otherwise be covered by the acrylic playing surface.
+  // The brick footway, landings and flight are built with the courts.
+  // Keep one centreline for the survey and the map.
   site.southCourtWalk.edging=courtPlan.edging
-  site.southCourtWalk.draw=b=>{
-    const [[x,z],[,v]]=courtCrossings
-    const {walk,edging}=courtPlan
-    b.floor(x,-.036,(z+v)/2,walk,v-z,0xccc8bd,0,M.paving)
-    for(const s of [-1,1])b.floor(x+s*(walk+edging)*.5,-.036,(z+v)/2,edging-.004,v-z,0x9a9d94,0,M.curb)
-  }
   // The paving ends at the two benches behind the parking bays. There
   // is open grass between them and the first bend of the grove walk.
   site.services.lawn=road('',1.634,blocks(serviceCenter,[-45.416,-14.267],[-65.663,-14.267]),0,'path')
@@ -355,7 +355,7 @@ function band(batch,points,w,height,tint,mode=0,land=null,margin=0){
       land.drape([[...a,0,l],[...b,w,l],[...c,w,end],[...d,0,end]],height,
         (p,q,r,uv)=>batch.tri(p,q,r,tint,mode,1,uv))
     }else{
-      const v=p=>[p[0],height,p[1]]
+      const v=p=>[p[0],typeof height==='function'?height(...p):height,p[1]]
       const material=typeof mode==='function'?mode(...points[i-1]):mode
       const width=material===M.asphalt?1:w
       const tone=material===M.roadSlab?0xbab9b7:typeof tint==='function'?tint(...points[i-1]):tint
@@ -406,16 +406,17 @@ export function renderRoads(b,site){
       promenadePaving(b,r,M)
       continue
     }
+    const at=h=>r.rise?(x,z)=>h+r.rise(x,z):h
     if(trail||sidewalk){
       if(r===site.peach.route)band(b,path,w,-.037+height,0xb8b6ad,M.cutStone,site.land)
       else if(trail)band(b,path,w+.24,(r.running?-.047:-.037)+height,r.running?0xc97f67:0xd0b792,M.path,site.land)
       else {
-        band(b,path,w+.24,-.046+height,0xafa295,M.gravel)
+        band(b,path,w+.24,at(-.046+height),0xafa295,M.gravel)
         if(r===site.teachingWalk)band(b,path,w,-.037+height,0xb6afa3,M.westPaving)
         else if(r===site.canteenGrove)band(b,path,w,-.037+height,0xaca390,M.cutStone)
         else if(r.finish==='service')band(b,path,w,-.037+height,0xa8a7a5,M.asphalt)
         else if(r.name==='青春广场')band(b,path,w,-.037+height,0xc8c6be,M.libraryCourt)
-        else band(b,path,w,-.037+height,0xd5cbbd,M.paving)
+        else band(b,path,w,at(-.037+height),0xd5cbbd,M.paving)
       }
       continue
     }
@@ -428,7 +429,7 @@ export function renderRoads(b,site){
       r.slabs?M.roadSlab:axis?M.avenue:M.asphalt
     if(walk){
       const gate=r===site.northeastRide.gateRoad
-      band(b,path,w+walk*2,-.026+height,gate?0x595d66:0xd5cdc1,poured||r===site.northeastRide.qingchun?mode:gate?M.asphalt:M.tile)
+      band(b,path,w+walk*2,at(-.026+height),gate?0x595d66:0xd5cdc1,poured||r===site.northeastRide.qingchun?mode:gate?M.asphalt:M.tile)
     }
     carriageway(b,joins.get(r),roadY,axis?0xcfc5b4:r.dark?0x5f6266:r===site.northeastRide.gateRoad?0x595d66:asphalt,mode)
     if(walk)pave(b,r,roadId-1)

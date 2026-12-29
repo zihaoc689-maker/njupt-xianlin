@@ -33,7 +33,7 @@ function detailShadow(uniform){
       program.fragmentShader.replace('#include <alphatest_fragment>',
         `if ((signStyle==8. || signStyle==16. || signStyle==45. || signStyle==105.) && texture2D(uLetters,signUV).a<.36) discard;
          if (signStyle==116. && texture2D(uLetters,signUV).g>.45) discard;
-         if (signStyle==11. || signStyle==15. || signStyle==19.) discard;
+         if (signStyle==11. || signStyle==15. || signStyle==19. || signStyle==129. || signStyle==130. || signStyle==131.) discard;
          if (signStyle==13. && all(greaterThan(abs(fract(signUV-.5)-.5),vec2(.071,.086)))) discard;`)
   }
   return depth
@@ -95,7 +95,7 @@ export async function makeWorld(renderer,progress){
   // Classify once per shared geometry. Solid objects skip fetching UVs
   // and testing the lettering and wire masks in every shadow pass.
   const masks=new Map()
-  const masked=new Set([M.sign,M.flag,M.gilded,M.litSign,M.campusName,M.track,M.field,M.stripe,M.wire])
+  const masked=new Set([M.sign,M.flag,M.gilded,M.litSign,M.campusName,M.track,M.oldTrack,M.sportTile,M.laneWhite,M.field,M.stripe,M.wire])
   for(const {mesh} of parts)if(mesh.customDepthMaterial===signDepth){
     const g=mesh.geometry
     if(!masks.has(g))masks.set(g,g.attributes.styleId.array.some(k=>masked.has(k)))

@@ -5,6 +5,7 @@ import {E} from './east-plan.js'
 import {steel,iron,blue,point,notice,utilityCover} from './east-props.js'
 import {arrow,diamond,studs,stripe,speedPad} from './road-marks.js'
 import {routeLamp} from './route-light.js'
+import {trackStreet} from './track-street.js'
 import {eastVerge} from './east-verge.js'
 import {crossing} from './wayfinding.js'
 import {sharedCycle} from './shared-cycles.js'
@@ -118,6 +119,7 @@ export function zhanyouStreet(ctx){
   noticeBoards(ctx)
   avenueLamps(ctx)
   waste(ctx)
+  trackStreet(ctx)
 }
 
 
@@ -165,11 +167,11 @@ function waste(ctx){
 }
 function avenueLamps(ctx){
   const {site,b}=ctx
-  for(let [x,z] of [[-12.61,5.943],[-37.258,5.953],[-68.441,5.914],[-55.582,-5.943],
+  for(let [x,z] of [[-12.61,5.943],[-37.258,5.953],[-76.634,5.914],[-101.836,5.932],[-127.033,5.92],[-147.66,5.961],[-91.172,-5.983],[-120.58,-5.944],[-55.582,-5.943],
     [-23.456,-5.957],[10.528,-5.922],[25.479,5.92]]){
     const g=E.sub(x,z),y=site.floor(...g())
     routeLamp(ctx,g,Math.sign(z),y)
-    if(x!==-12.61&&x!==25.479)continue
+    if(x!==-12.61&&x!==25.479&&x!==-37.258)continue
     const p=(d,h)=>point(g,0,y+h,-d)
     b.rod(p(0,4.798),p(2.726,4.798),.037,steel,9,.033,M.metal)
     b.rod(p(0,4.248),p(1.867,4.782),.018,steel,7)
