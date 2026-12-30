@@ -8,6 +8,7 @@ const rides=walkFrames.filter(x=>x.clip)
 const groups=[true,false].map(c=>walkFrames.filter(x=>!x.clip&&x.compare===c))
 const titles=['梅兰一条街夜行','南门内外','校园风景视频合集','校园风景照片合集','鼎山东路骑行','东门与战邮路','事务中心至计算机学科楼','从东门穿过南操','教学楼一层与连廊']
 const clips=new Map(walkFilms.map(([id,title,series,key])=>[id,{title,series,key}]))
+const teachingShort={file:'teaching-minute.mp4',poster:'t1-portland',title:'教学楼夜游 · 1 分钟'}
 const tours={
   track:{key:'walk/track',label:'南操漫步全程',file:'track-walk.mp4',poster:'track-shelter',title:'从东门穿过南操到微型消防站 · 3 分 37 秒'},
   grove:{key:'walk/grove',label:'林间漫步全程',file:'grove-walk.mp4',poster:'cs-span',title:'从事务中心到计算机学科楼 · 3 分 21 秒'},
@@ -21,7 +22,7 @@ function tourFor(item){
   const clip=clips.get(item.clip)
   if(clip?.series===8){
     const label=clip.key==='link'?'连廊夜行':'教'+' 一二三四'[clip.key.at(-1)]+'夜游'
-    return {key:'walk/'+clip.key,label,file:'teaching-night.mp4',poster:'t1-crest',title:'教学楼一层与连廊 · 夜游选段 · 8 分 35 秒'}
+    return {key:'walk/'+clip.key,label,file:'teaching-night.mp4',poster:'t1-crest',title:'教学楼与连廊 · 8 分 42 秒',short:teachingShort}
   }
   if(clips.get(item.clip)?.series===7)return tours.track
   if(clips.get(item.clip)?.series===6)return tours.grove
@@ -123,7 +124,8 @@ function select(n){
   const guide=tour.key&&(tour!==tours.ride||clips.get(item.clip)?.series===4)
   el('depart').href='../index.html'+(guide?'#'+tour.key:'')
   el('depart').querySelector('span').textContent=guide?tour.label:'从南门出发'
-  el('playFilm').title='播放实机视频 · '+tour.title
+  el('playFilm').title='播放实机视频 · '+(tour.short||tour).title
+  el('playFilm').querySelector('span').textContent=tour.short?'一分钟集锦':'实机视频'
   if(item.clip){
     const time=item.night?'冬夜':item.dusk?'冬暮':'冬日'
     el('clipName').textContent=time+' · '+(item.cycling?'骑行':'步行')+'　参考视频 '+item.clip
@@ -205,37 +207,57 @@ el('pairs').onclick=()=>{full[0]=false;show(0)}
 el('extras').onclick=()=>show(1)
 el('prev').onclick=()=>select(number-1)
 el('next').onclick=()=>select(number+1)
+function startFilm(tour,at=null){
+  const high=location.protocol==='file:'&&new URLSearchParams(location.search).has('hd')
+  const {file,poster,title}=tour
+  const web='web/'+file
+  const url=high?file:web
+  const source=path=>{
+    video.poster='photos/'+poster+'.jpg'
+    video.src=path
+    video.querySelector('a').href=path
+  }
+  // A seek during HAVE_NOTHING becomes the initial playback position.
+  // Apply the same point again if the optional high-bitrate copy is absent.
+  video.onerror=high?()=>{
+    video.onerror=null
+    source(web)
+    if(at!==null)video.currentTime=at
+    if(film.open)video.play().catch(()=>{})
+  }:null
+  if(video.getAttribute('src')!==url)source(url)
+  film.querySelector('strong').textContent=title
+  if(!film.open)film.showModal()
+  if(at!==null)video.currentTime=at
+  video.play().catch(()=>{})
+}
 el('playFilm').onclick=()=>{
   const item=groups[gallery][number],{night,cue,title}=item
   const tour=tourFor(item)
-  const cueButton=el('seekFilm')
-  cueButton.hidden=cue===undefined
+  const button=el('seekFilm')
+  button.hidden=cue===undefined
+  button.onclick=null
   if(cue!==undefined){
     const clock=num(Math.floor(cue/60))+':'+num(Math.floor(cue%60))
-    cueButton.textContent='定位到 '+clock
-    cueButton.title='在实机'+(night?'夜行':tour.key?.startsWith('walk/')?'漫步':'骑行')+'中找到「'+title+'」附近'
-    cueButton.onclick=()=>{
+    if(tour.short){
+      // Only load the long film when the visitor asks for this location.
+      const choose=long=>{
+        button.textContent=long?'返回短片':'长片 · '+clock
+        button.title=long?'从头播放一分钟集锦':'在长片中定位到「'+title+'」'
+        button.onclick=()=>choose(!long)
+        startFilm(long?tour:tour.short,long?cue:0)
+      }
+      choose(false)
+      return
+    }
+    button.textContent='定位到 '+clock
+    button.title='在实机'+(night?'夜行':tour.key?.startsWith('walk/')?'漫步':'骑行')+'中找到「'+title+'」附近'
+    button.onclick=()=>{
       video.currentTime=cue
       video.play().catch(()=>{})
     }
   }
-  const file=tour.file
-  const high=location.protocol==='file:'&&new URLSearchParams(location.search).has('hd')
-  const url=high?file:'web/'+file
-  if(video.getAttribute('src')!==url){
-    video.poster='photos/'+tour.poster+'.jpg'
-    video.onerror=high?()=>{
-      video.onerror=null
-      video.src='web/'+file
-      video.querySelector('a').href='web/'+file
-      if(film.open)video.play().catch(()=>{})
-    }:null
-    video.src=url
-    video.querySelector('a').href=url
-    film.querySelector('strong').textContent=tour.title+' · 实机视频'
-  }
-  film.showModal()
-  video.play().catch(()=>{})
+  startFilm(tour)
 }
 el('hideFilm').onclick=()=>film.close()
 film.onclose=()=>video.pause()

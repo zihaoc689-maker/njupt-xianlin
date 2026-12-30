@@ -1,4 +1,4 @@
-import {hall100,lectureDoors,courtDoors,halls,annexRooms,eastCore,westCore,terracePortal} from '../src/teaching-plan.js'
+import {hall100,lectureDoors,courtDoors,halls,northRooms,greenEntry,annexRooms,fourthOpening,fourthBay,eastCore,westCore,terracePortal} from '../src/teaching-plan.js'
 import {launch} from './browser.mjs'
 import assert from 'node:assert/strict'
 
@@ -52,9 +52,9 @@ try{
   await action('quality2')
   for(const [key,id,search,times] of [
     ['teach1','teach1','第一教学楼',[[6,'旗厅'],[22,'北廊'],[36,'西厅'],[50,'南廊'],[72]]],
-    ['teach2','teach2','知行楼',[[7,'东厅'],[21,'北廊'],[56,'北廊'],[59,'西梯厅'],[88,'西厅'],[127,'露台'],[160,'东厅'],[174]]],
-    ['teach3','class','阶梯教室',[[7,'东厅'],[43,'露台'],[79,'西厅'],[93,'南廊'],[167]]],
-    ['teach4','gym4','教学楼四',[[10,'东厅'],[43,'健身厅'],[50,'健身厅'],[57,'北廊'],[84,'西厅'],[111,'西梯厅'],[113,'西梯厅'],[119,'露台'],[139,'梯厅'],[146,'南廊'],[169]]],
+    ['teach2','teach2','知行楼',[[7,'东厅'],[21,'北廊'],[56,'北廊'],[59,'西梯厅'],[88,'西厅'],[127,'露台'],[160,'东厅'],[175]]],
+    ['teach3','class','阶梯教室',[[7,'东厅'],[43,'露台'],[79,'西厅'],[93,'南廊'],[168]]],
+    ['teach4','gym4','教学楼四',[[10,'东厅'],[43,'健身厅'],[50,'健身厅'],[57,'北廊'],[63,'西梯厅'],[66,'西梯厅'],[88,'西厅'],[115,'西梯厅'],[117,'西梯厅'],[123,'露台'],[143,'梯厅'],[150,'南廊'],[173]]],
     ['link','between23','教二教三',[[13],[34],[38],[41],[44],[54],[62],[68],[76],[129]]]
   ]){
     await choose(id,search)
@@ -216,14 +216,17 @@ try{
     const leave=await state()
     assert(!leave.inside&&leave.xy[1]>courtDoors.g.z+.5,JSON.stringify(leave))
   }
-  for(const v of [14.467,15.196]){
-    const xy=halls[4].f(-82.658,v)
+  for(const v of [14.467,15.338]){
+    const xy=halls[4].f(-82.783,v)
     await inspect(xy,-90)
     await page.keyboard.press('e');await step(.31)
-    assert(await page.evaluate(()=>testGame.player.bench?.club))
+    const {z:seatZ,seatDrop}=await page.evaluate(()=>testGame.player.bench||{})
+    assert(Math.abs(seatZ-xy[1])<.032&&seatDrop>0)
+    await shot(v<15?'night-teach4-seat':'night-teach4-low-seat')
     await page.keyboard.press('e');await step(.19)
-    const [x,z]= (await state()).xy
-    assert(Math.hypot(x-xy[0],z-xy[1])<.012)
+    const back=await state()
+    assert(!await page.evaluate(()=>!!testGame.player.bench))
+    assert(Math.hypot(back.xy[0]-xy[0],back.xy[1]-xy[1])<.012)
   }
   for(const {leaves,extra,h} of annexRooms){
     const yaw=leaves.g.a*180/Math.PI
@@ -286,6 +289,17 @@ try{
     await page.keyboard.up('w')
     return state()
   }
+  for(const [i,room] of northRooms.entries()){
+    const inside=await forward(room.entry,0,1.457)
+    assert(inside.inside&&inside.here.includes(room.label)&&inside.xy[1]<room.door.z-1.135,JSON.stringify(inside))
+    await shot('night-teach2-class-'+(i+1))
+    const back=await forward(inside.xy,180,1.405)
+    assert(back.inside&&back.here.includes('北廊')&&!back.here.includes('教室')&&back.xy[1]>room.door.z+1.03)
+  }
+  const landing=await forward(greenEntry(-.514,1.873),0,1.403)
+  assert(landing.inside&&landing.here.includes('西梯厅'),JSON.stringify(landing))
+  const through=await forward(landing.xy,90,1.422)
+  assert(through.inside&&through.xy[0]< -130.081,JSON.stringify(through))
   for(const h of halls.slice(2))for(const x of [eastCore,westCore]){
     const s=x===eastCore?-1:1
     for(const k of [terracePortal,11.091]){
@@ -302,12 +316,23 @@ try{
     const back=await forward(enter.xy,h.side===1?0:180,1.468)
     assert(back.inside&&Math.abs(back.xy[1]-h.z)<11.67,h.name+' stair turn '+[back.here,...back.xy])
   }
-  await inspect(halls[4].f(-82.658,14.467),-90)
-  await page.keyboard.press('e');await step(.28)
-  assert(await page.evaluate(()=>testGame.player.bench?.club))
-  await shot('night-teach4-seat')
-  await page.keyboard.press('e');await step(.28)
-  assert(!await page.evaluate(()=>!!testGame.player.bench))
+  const threshold=halls[4].z+fourthOpening.z
+  const alcove=await forward(halls[4].f(fourthOpening.x,-11.12),180,1.62)
+  assert(alcove.inside&&alcove.here.includes('北廊')&&alcove.xy[1]>threshold+.891&&
+    alcove.xy[1]<threshold+fourthOpening.depth-.269,'Fourth bright doorway '+JSON.stringify(alcove))
+  const return4=await forward(alcove.xy,0,1.26)
+  assert(return4.inside&&Math.abs(return4.xy[1]-halls[4].z+11.12)<.47,JSON.stringify(return4))
+  // The recess glimpsed at 34.5 s in 4 runs north to a closed pair.
+  // Walk up to the glass and back down the same unobstructed strip.
+  const axis=fourthBay.left+fourthBay.width/2
+  const stop=halls[4].z+fourthBay.front-fourthBay.depth
+  const recess=await forward(halls[4].f(axis,-11.12),0,3.54)
+  assert(recess.inside&&recess.here.includes('侧廊')&&recess.xy[1]>stop+.27&&recess.xy[1]<stop+.53,
+    'Fourth side passage '+JSON.stringify(recess))
+  await shot('night-teach4-glass')
+  const crossing=await forward(recess.xy,180,2.76)
+  assert(crossing.inside&&crossing.here.includes('西梯厅')&&Math.abs(crossing.xy[1]-halls[4].z+11.12)<.502,
+    'Fourth side passage return '+JSON.stringify(crossing))
   const stairWindow=async(quality,angle,dist)=>page.evaluate(([quality,angle,dist])=>{
     const g=testGame,p=g.player,q=g.world.site.fourthWindow.frame
     g.action('quality'+quality);g.action('first')

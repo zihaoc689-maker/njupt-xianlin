@@ -114,7 +114,7 @@ const openAir=new Set([
   't1-portland','t1-entry','t1-columns',
   't2-entry','t2-parking','t2-reverse','t2-shrubs','t2-tower','t2-low','t2-apron',
   't3-entry','t3-north','t3-deck','t3-racks','t3-landing',
-  't4-entry','t4-desks','t4-parking','t4-lookback','t4-court','t4-deck','t4-eastern'
+  't4-entry','t4-desks','t4-parking','t4-lookback','t4-court','t4-deck','t4-eastern','t4-avenue'
 ])
 const indoorViews=new Set(teachingViews.map(row=>row[0]).filter(id=>!id.startsWith('link-')&&!openAir.has(id)))
 assert(indoorViews.size>=100)
@@ -136,6 +136,11 @@ for(const [id,title,,pose] of stops){
     assert.equal(!!ctx.site.roomAt(x,z),false,'Outdoor video entered a room at '+id)
     const area=exteriorLabel(ctx.site,x,y,z,nearest(outdoor,x,z),ctx.site.roadAt(x,z,1.46))
     assert(area,'Missing area at '+id)
+    if(id==='t4-avenue'){
+      // End the shot between the entrance columns, beyond the door to Hall 4.
+      const h=halls[4],[u,v]=h.f.local(x,z)
+      assert(u>h.front&&u<h.front+3&&Math.abs(v)<3&&student.first&&weather.mode===2,id)
+    }
     const expected={'east-boards':'战邮路 · 宣传栏','east-post':'南邮仙林邮局','east-shade':'东门取餐柜','east-readers':'东门 · 人行自行车通道','east-parcels':'快递服务中心',bronze:'后母戊鼎','low-stand':'西看台下停车道','east-window':'北区运动场东看台','sports-under':'新体育馆中庭','clinic-canopy':'门诊部','return-stair':'新体育馆 1 号门'}
     if(expected[id])assert.equal(area,expected[id],id)
   }

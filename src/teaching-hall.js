@@ -12,7 +12,7 @@ import {china,west,partition,slab,skirting,canopy,pool,luminaire,vents} from './
 // At 18.8 s in 6178eb23 the front door looks up the rake, towards blue
 // panels at the rear. The two front entrances share one continuous floor.
 const {g,w,d,level:y,doors}=room
-const half=1.136,lintel=2.548,ceiling=4.739,blue=0x335fae,steel=0x59616a
+const half=1.136,lintel=2.548,ceiling=4.739,blue=0x367acd,steel=0x59616a
 const seatPitch=.594,bank=5.758,rows=16,pitch=1.313,rise=.087
 const distance=j=>4.714+j*pitch+(j>=8?1.616:0)
 const level=j=>y+Math.max(0,j-1)*rise
@@ -34,23 +34,36 @@ function entrance(ctx,u){
     b.rod(point(q,-1.946,y+2.615,.002),point(q,-1.946,y+2.615,.081),.131,0x962c31,18)
     b.cub(q,-1.933,y+1.471,.057,.187,.154,.109,0xae3934,M.metal)
     b.face(q,-1.933,y+1.477,.117,.091,.055,0xf1e4d1)
-    const box=q.sub(-2.927,0)
+    const box=q.sub(-3.313,0)
     b.cub(box,0,y+1.113,.044,.774,1.837,.089,alloy,M.metal)
-    for(const v of [.663,1.541])b.cub(box,0,y+v,.092,.695,.807,.014,0x323b41,M.glass)
-    b.cub(box,.279,y+1.118,.119,.036,.128,.054,0x4b5356,M.metal)
+    b.cub(box,0,y+.545,.092,.654,.545,.017,0x303739,M.glass)
+    b.cub(box,0,y+1.402,.092,.654,1.014,.017,0x212a2c,M.glass)
+    b.cub(box,0,y+.853,.113,.715,.036,.036,0x95978d,M.metal)
+    b.cub(box,-.339,y+1.312,.119,.036,.128,.054,0x4b5356,M.metal)
+    b.cub(box,0,y+1.961,.096,.221,.043,.014,0xecefe6,M.panel)
+    // Another small dark bundle is visible at the left edge of the
+    // lower steps. Keep it against the return, clear of the tread.
+    const folded=q.sub(-5.144,.24,.153)
+    b.cub(folded,0,.342,0,.381,.183,.323,0x272a30,M.canvas)
+    b.cub(folded,.043,.414,.059,.344,.116,.268,0x1c222c,M.canvas)
+    b.rod(point(folded,-.194,.388,.132),point(folded,.182,.456,.177),.012,0xaba799,7)
+    ctx.site.block(...folded(),.414,.391,folded.a,'prop',.47)
     // A folded umbrella and a dark bag at the foot of the tiled wall.
-    b.cub(q,2.874,y+.172,.255,.448,.342,.329,0x222d3c,M.canvas,-.108)
-    b.cub(q,2.915,y+.133,.402,.347,.189,.106,0x2a3542,M.canvas)
-    b.cub(q,2.873,y+.348,.251,.137,.046,.04,0x1c222c)
+    b.cub(q,2.874,y+.108,.255,.424,.209,.302,0x27303e,M.canvas,-.108)
+    b.cub(q,2.915,y+.092,.415,.342,.141,.094,0x31394a,M.canvas)
+    b.cub(q,2.866,y+.221,.251,.269,.057,.235,0x222d3c,M.canvas,.241)
+    b.cub(q,2.879,y+.254,.273,.144,.032,.056,0x1c222c)
     b.rod(point(q,2.339,y+.071,.355),point(q,2.766,y+.069,.296),.058,0x233245,7,.083)
-    ctx.site.block(...q(2.762,.266),.713,.471,q.a,'prop',y+.38)
+    ctx.site.block(...q(2.762,.266),.713,.471,q.a,'prop',y+.271)
   }
   const inside=q.sub(0,-.231,Math.PI)
   b.cub(inside,0,y+2.785,.052,.527,.213,.067,0x238551,M.panel)
   b.label(inside,0,y+2.79,.089,.439,.144,'安全出口',0xffffff,{size:21})
-  pool(ctx,q.sub(0,.412),1.931,.684,.441)
-  pool(ctx,q.sub(0,1.693),1.794,1.251,.254)
-  pool(ctx,q.sub(0,.419),1.768,.835,.387,1)
+  // Daylight-colour spill runs across the landing. Keep a dark span
+  // between the doors and a concentrated reflection at each threshold.
+  pool(ctx,q.sub(0,.881),2.027,1.647,.621)
+  pool(ctx,q.sub(0,2.89),2.831,2.631,.353)
+  pool(ctx,q.sub(0,.357),1.808,.561,.462,2)
 }
 
 function leaf(b,glass,sign){
@@ -189,13 +202,22 @@ function tiers(ctx){
     if(j>1){
       const a=x-.625,z=j===rows-1?d-.11:distance(j+1)-.625
       const p=g.sub(0,-(a+z)*.5)
-      b.cub(p,0,(y+top)*.5,0,w-.152,top-y,z-a,0xdbdcd9,M.hallFloor)
+      b.cub(p,0,(y+top)*.5,0,w-.152,top-y,z-a,0xd3deda,M.hallFloor)
       site.platform(...p(),w-.122,z-a,p.a,top)
-      b.cub(p,0,top+.003,(z-a)*.5-.042,w-.179,.008,.066,0x999893,M.metal)
+      b.cub(p,0,top+.003,(z-a)*.5-.042,w-.179,.008,.066,0x849896,M.metal)
     }
     for(let k=-1;k<=1;k++){
       const q=g.sub(k*bank,-x)
       place(ctx,'lecture100:bank',q,top,seatBank,59,1,1,1,false)
+      // A small blue item stands out against the pale front rows at 18.8 s.
+      if(j===0&&k===0)b.near(28,()=>{
+        const bag=q.sub(-3*seatPitch,.264,.071)
+        b.cub(bag,0,top+.928,0,.313,.334,.204,0x2f72ac,M.canvas)
+        b.cub(bag,0,top+1.102,0,.267,.048,.183,0x3978aa,M.canvas)
+        b.cub(bag,0,top+.876,.129,.267,.169,.071,0x367cb1,M.canvas)
+        b.cub(bag,0,top+.962,.156,.254,.011,.012,0x91aeca,M.metal)
+        b.cub(bag,0,top+1.134,0,.124,.027,.046,0x214668,M.canvas)
+      })
       site.block(...q(0,.016),4.176,.861,q.a,'prop',top+.981,top-.04)
       for(let n=-3;n<=3;n++){
         const [px,pz]=q(n*seatPitch,-.128)
@@ -223,9 +245,13 @@ function sideWindow(b,p){
   }
   b.cub(p,0,.538,.087,2.924,.086,.261,0xcecfc8,M.metal)
   b.cub(p,0,3.208,.125,3.213,.121,.245,china,M.panel)
+  // The pale horizontal rail is visible across the dark right-hand
+  // panes just above the rear rows in the turn at 18.8 s.
+  for(const s of [-1,1])b.cub(p,s*1.324,.991,.165,.038,.892,.044,alloy,M.metal)
+  b.cub(p,0,1.418,.181,2.719,.04,.043,0xd9dfdf,M.metal)
   for(let j=0;j<7;j++){
     const v=j*.072-1.619
-    b.cub(p,v,1.791,.185+(j%2)*.093,.091,2.772,.096,j%2?0x39467c:0x4d63a3,M.canvas)
+    b.cub(p,v,1.791,.187+(j%2)*.065,.091,2.772,.067,j%2?0x39467c:0x4d63a3,M.canvas)
   }
 }
 
@@ -240,7 +266,8 @@ function porchWindows(ctx,inside){
     if(bottom===0&&top===ceiling&&z-a>3)
       b.walls?.push({x:q.x,y:top/2,z:q.z,w:z-a,h:top,d:.172,a:q.a})
   }
-  site.block(...inside(),d,.172,inside.a,'wall',ceiling)
+  // The high windows and their folds project into the tiered side aisle.
+  site.block(...inside(0,.079),d,.33,inside.a,'wall',ceiling)
   skirting(b,inside.sub(0,.091),d-.246,y,false)
   const bays=[-52.233,-54.766,-57.299,-59.832,-62.365,-64.898,-68.471,-72.122,-75.773]
   let edge=-d/2
@@ -264,7 +291,7 @@ function porchWindows(ctx,inside){
     const folds=j<6?4:24
     for(let k=0;k<folds;k++){
       const v=k*.091-w/2+.017
-      b.cub(q,v,mid,-.292+.055*(k%2),.099,h+.168,.114,k%2?0x354579:0x4d6197,M.canvas)
+      b.cub(q,v,mid,-.292+.055*(k%2),.099,h+.168,.114,k%2?0x275499:0x3c78be,M.canvas)
     }
     b.cub(q,0,top+.138,-.286,w+.353,.107,.243,china,M.panel)
     if(j<6)pool(ctx,q.sub(0,1.149),1.593,2.16,.357)
@@ -273,8 +300,8 @@ function porchWindows(ctx,inside){
   for(const x of [-56.033,-61.098,-66.635,-74.128]){
     const p=inside.sub(x-inside.x,.113)
     b.cub(p,0,2.55,0,.541,4.373,.378,china,M.hallWall)
-    b.cub(p,0,3.759,.27,.267,.451,.179,0x686e70,M.metal)
-    b.face(p,0,3.759,.37,.239,.416,0x373d42,M.perforated)
+    b.cub(p,0,3.971,.27,.267,.451,.179,0x686e70,M.metal)
+    b.face(p,0,3.971,.37,.239,.416,0x373d42,M.perforated)
   }
 }
 
@@ -292,11 +319,18 @@ function walls(ctx){
   const end=g.sub(0,-d+.093),top=level(rows-1)
   partition(ctx,end,w,.187,0,ceiling)
   skirting(b,end.sub(0,.099),w-.27,top,false)
-  for(let j=-2;j<=2;j++){
-    const u=j*3.379
-    b.cub(end,u,top+1.499,.128,2.883,1.779,.076,alloy,M.metal)
-    b.face(end,u,top+1.499,.173,2.783,1.692,0x4879b0,M.canvas)
-    b.cub(end,u,top+1.512,.181,.039,1.715,.023,0x9ba4a8,M.metal)
+  // At 18.9 s each blue bay has two broad centre panes flanked
+  // by narrower split lights. The white wall shows between bays.
+  for(let j=-1;j<=1;j++){
+    const p=end.sub(6.316*j,0)
+    b.cub(p,0,top+1.511,.141,5.346,1.754,.091,0xf3f6f4,M.panel)
+    for(const s of [-1,1]){
+      b.face(p,s*.878,top+1.509,.192,1.635,1.569,0x248ffa,M.studyGlass)
+      b.face(p,s*2.184,top+1.903,.192,.768,.777,0x2689f1,M.studyGlass)
+      b.face(p,s*2.184,top+1.059,.192,.768,.662,0x347de1,M.studyGlass)
+    }
+    b.cub(p,0,top+2.411,.176,5.513,.118,.246,china,M.panel)
+    b.cub(p,0,top+.598,.176,5.485,.095,.204,0xe0e2dc,M.metal)
   }
   for(const s of [-1,1]){
     const side=g.sub(s*(w/2-.086),-d/2,-s*west)
@@ -304,13 +338,18 @@ function walls(ctx){
     partition(ctx,side,d,.172,0,ceiling,china,M.smallTile)
     for(let j=0;j<7;j++){
       const x=3.684+3.772*j,a=side.sub(-s*(x-d/2),.091)
-      place(ctx,'lecture100:window',a,y+.188+Math.max(0,x-8)*.052,sideWindow,68,1,1,1,false)
+      const sill=y+.188+Math.max(0,x-8)*.052
+      // Sills climb with the tiers but all curtain boxes stop at
+      // the same head height, including the last one by the back wall.
+      const head=ceiling-.389
+      place(ctx,'lecture100:window',a,sill,sideWindow,68,.79,(head-sill)/3.269,1,false)
+      ctx.site.block(...a(0,.141),3.346,.29,a.a,'prop',head)
     }
     for(let i=0;i<4;i++){
       const p=side.sub(s*(5.57+7.544*i-d/2),.117)
       b.cub(p,0,2.55,0,.629,4.373,.379,china,M.hallWall)
-      b.cub(p,0,3.759,.27,.267,.451,.179,0x686e70,M.metal)
-      b.face(p,0,3.759,.37,.239,.416,0x373d42,M.perforated)
+      b.cub(p,0,3.971,.27,.267,.451,.179,0x686e70,M.metal)
+      b.face(p,0,3.971,.37,.239,.416,0x373d42,M.perforated)
     }
   }
 }
@@ -318,13 +357,16 @@ function walls(ctx){
 function lectern(ctx){
   const {b,site}=ctx,p=g.sub(0,-.217,Math.PI)
   b.cub(p,0,y+.079,.982,9.611,.158,1.966,0xe0d9bf,M.hallFloor)
-  site.platform(...p(0,.98),9.611,1.964,p.a,y+.158)
+  site.platform(...p(0,.982),9.611,1.966,p.a,y+.158)
+  site.platform(...p(0,1.941),9.644,.106,p.a,y+.17)
   b.cub(p,0,y+.161,1.941,9.644,.019,.106,0x8a8d91,M.metal)
   b.cub(p,0,y+1.932,.109,9.236,2.474,.171,alloy,M.metal)
   for(const s of [-1,1]){
     b.face(p,s*2.308,y+1.95,.201,4.561,2.32,0x285953,M.panel)
     b.cub(p,s*2.308,y+.787,.256,4.592,.071,.145,0x959ea0,M.metal)
   }
+  // Include the tray and the lowered projection screen at the front.
+  site.block(...p(0,.17),9.236,.32,p.a,'prop',y+3.31)
   b.cub(p,0,y+3.271,.239,4.769,.137,.17,0x939798,M.metal)
   b.cub(p,0,y+2.086,.269,4.488,2.247,.039,0xf0f0ea,M.panel)
   const desk=p.sub(-2.88,1.28)

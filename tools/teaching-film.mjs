@@ -35,8 +35,9 @@ try{
     // Use the same player and scene as the walk, including hinges, mirrors
     // and dynamic detail. A cutaway must not move the navigation cursor.
     function detail(shot,n,dt){
-      const [a,b]=shot.pose,d=(shot.to-shot.from)*fps
-      const u=n/d,t=u*u*(3-2*u),mix=i=>a[i]+(b[i]-a[i])*t
+      const path=shot.pose,progress=n*(path.length-1)/((shot.to-shot.from)*fps)
+      const leg=Math.floor(progress),a=path[leg],b=path[leg+1]
+      const u=progress-leg,t=u*u*(3-2*u),mix=i=>a[i]+(b[i]-a[i])*t
       const x=mix(0),z=mix(1),yaw=mix(2)*Math.PI/180,pitch=mix(3)*Math.PI/180
       const site=g.world.site,y=site.floor(x,z)
       if(site.blocked(x,z,.266,y))throw Error(shot.label+' intersects a solid at '+[x,z])

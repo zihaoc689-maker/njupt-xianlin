@@ -1,3 +1,4 @@
+import {westernPassage,westernWidth} from './teaching-plan.js'
 import {M} from './mesh.js'
 import {acUnit} from './facade.js'
 import {place} from './details.js'
@@ -25,7 +26,9 @@ export function compressors(ctx,q,base,stack){
 export function pumpBay(ctx,f,w,left,y){
   const {b,site}=ctx
   const d=1.719,start=-.068,mid=f.sub(0,(d+start)/2),span=w-.014
-  slab(ctx,mid,span,d-start,y,0xa7a7a0,M.schoolCourt)
+  // The western colonnade already runs under the corner pier.
+  const trim=left?westernPassage+westernWidth/2-(mid.x-span/2):0
+  slab(ctx,mid.sub(trim/2,0),span-trim,d-start,y,0xa7a7a0,M.schoolCourt)
   b.cub(f,0,.185,d,span,.682,.113,0xc9c9bd,M.smallTile)
   b.cub(f,0,y-.031,d,span,.065,.181,0xabaea9,M.granite)
   canopy(ctx,mid,span,d+.324,3.886,4.614)

@@ -420,18 +420,33 @@ export function schedule(ctx){
     const first=h.id===1,e=(first?-33.128:-39.731)+dir*.398
     const w=(first?-78.144:h.id===4?-184.11:-184.198)-dir*.429
     const z=(first?11.412:11.079)+dir*.424
-    const bypass=first?[]:dir>0?[[w+9,z],[w+15,z-.327],[-148,z-.327],[h.id===4?-142.431:-144,h.id===4?z-.356:z],...(h.id===4?[[-139.346,z]]:[])]:
-      // The blue bins are beside the last pillar of the south gallery.
-      // Take a small step toward the centre before passing them.
-      h.id===2||h.id===4?[[-54,z],[-50,z+.249],[-45,z+.249],[-42.991,z]]:[]
-    // Give the projecting leaf in 2 and the corner of the landing in 1
-    // the same clearance as the player, in both directions.
-    const ajar=h.id===2&&dir<0?[[-112,-z],[-115.62,-z-.217],[-118,-z-.217],[-122.361,-z]]:
-      h.id!==4?[]:dir>0?[[-84,-z],[-87,-z+.234],[-91,-z+.234],[-94,-z]]:
-      [[-96,-z],[-98.5,-z-.248],[-101.6,-z-.248],[-106,-z],[-124,-z],[-127.2,-z-.243],[-129.64,-z-.243],[-132,-z]]
-    const corner=first&&dir>0?w+.258:w
-    const loop=curve([[e,0],[e,-z+2.386],[e,-z],[e-2.086,-z],...ajar,[w+2.228,-z],
-      [w,-z],[w,-z+2.099],[corner,z-2.24],[corner,z],[w+2.199,z],...bypass,[e-2.169,z],
+    const north=[],south=[]
+    // Bend both lines gradually. The green stair doors in 2 and 4
+    // project into the north gallery, as does the stand in 3.
+    if(!first&&dir>0){
+      if(h.id===4)north.push([-84,-z],[-87,-z+.188],[-91,-z+.188],[-94,-z],
+        [-97.5,-z-.10],[-102,-z-.10],[-105,-z],[-125,-z],[-127.214,-z-.107],[-129.3,-z-.107])
+      const mid=h.id===2?-126.827:h.id===3?-135.857:-132.192
+      const pass=-z+(h.id===2?.137:.124)
+      if(h.id===2)north.push([-112,-z],[-115,-z-.081],[-119,-z-.081])
+      if(h.id!==4)north.push([mid+5,-z])
+      north.push([mid+1.504,pass],[mid-2.36,pass],[mid-5,-z])
+      south.push([w+9,z],[w+15,z-.283],[-148,z-.283])
+      if(h.id===4)south.push([-142.431,z-.336],[-139.346,z])
+      else south.push([-144,z])
+      if(h.id!==3)south.push([-54,z],[-50,z+.07],[-45,z+.07],[-42.991,z])
+    }else if(!first){
+      if(h.id===2)north.push([-112,-z],[-115.62,-z-.217],[-118,-z-.217],[-122.361,-z])
+      if(h.id===4)north.push([-84,-z],[-87,-z+.061],[-91,-z+.061],[-96,-z],[-98.5,-z-.248],[-101.6,-z-.248],[-106,-z],
+        [-124,-z],[-127.2,-z-.234],[-128.96,-z-.234],[-130.414,-z])
+      // Keep the opposing line clear of coats and bags at the south
+      // displays, then round the bins beside the last courtyard column.
+      south.push([w+9,z],[w+15,z-.14],[-142.13,z-.14],[-139.32,z])
+      if(h.id!==3)south.push([-54,z],[-50,z+.214],[-45,z+.214],[-42.991,z])
+    }
+    const corner=first?w+(dir>0?.258:.094):w
+    const loop=curve([[e,0],[e,-z+2.386],[e,-z],[e-2.086,-z],...north,[w+2.228,-z],
+      [w,-z],[w,-z+2.099],[corner,z-2.24],[corner,z],[w+2.199,z],...south,[e-2.169,z],
       [e,z],[e,z-2.318],[e,0]].map(([x,z])=>h.f(x,z)),false,2)
     if(dir<0)loop.reverse()
     const before=actors.length

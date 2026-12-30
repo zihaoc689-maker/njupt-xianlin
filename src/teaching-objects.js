@@ -1,14 +1,14 @@
 import {M} from './mesh.js'
-import {place} from './details.js'
+import {place,distant} from './details.js'
 import {point,alloy} from './route-facade.js'
-import {china,ink,pool,base,partition,skirting,blueDoor,grate} from './teaching-kit.js'
+import {china,ink,pool,base,partition,grate} from './teaching-kit.js'
 import {halls} from './teaching-plan.js'
 
 const iron=0x43494f,silver=0x979da1
 
-function furnishing(ctx,name,g,y,w,d,h,draw,range=46){
-  place(ctx,'school:'+name,g,y,draw,range,1,1,1,false)
-  ctx.site.block(...g(),w,d,g.a,'prop',y+h)
+function furnishing(ctx,name,g,y,w,d,h,draw,range=46,scale=1){
+  place(ctx,'school:'+name,g,y,draw,range,scale,scale,scale,false)
+  ctx.site.block(...g(),w*scale,d*scale,g.a,'prop',y+h*scale)
 }
 // 87293d1a, just behind the clock wall. The open side looks into the
 // planted court and a single chair can be used from either side.
@@ -136,30 +136,61 @@ export function eyeWash(ctx,q,y){
   })
 }
 
-export function bin(ctx,g,y){
+export function bin(ctx,g,y,scale=1){
   furnishing(ctx,'waste',g,y,.394,.395,.545,(b,f)=>{
     b.post(0,0,0,.471,.154,0x365dac,12,.218)
     b.post(0,0,.424,.517,.22,0x232528,12,.233)
     b.post(0,0,.518,.524,.189,0x101619,12)
     for(let a=-1;a<=1;a++)b.ball(a*.077,.521,a*.04,.056,.035,.049,a?0x585c58:0xcac8bc,6,3)
-  },35)
+  },35,scale)
+}
+// Both sides of the fourth side hall and the wash stations in 2–4
+// have cream frames, a dark hose reel and two yellow illustrated strips.
+function fireStrip(b,f,h,upper){
+  const diagram=b.atlas.draw('school:fire-strip'+upper,224,57,(c,w,h)=>{
+    c.fillStyle=upper?'#e9d593':'#e5cf54';c.fillRect(0,0,w,h)
+    c.font='bold 12px Microsoft YaHei, sans-serif';c.fillStyle='#87342a';c.textAlign='center'
+    c.fillText(upper?'室 内 消 火 栓':'灭 火 器',w/2,13)
+    const n=upper?5:3
+    for(let j=0;j<n;j++){
+      const x=21+j*189/n,span=177/n
+      c.fillStyle='#f2e7ca';c.fillRect(x-2,16,span+4,29)
+      c.fillStyle=['#485982','#51496d','#405671'][j%3];c.fillRect(x,17,span,26)
+      c.fillStyle='#b6c4c0';c.fillRect(x+span*.51,20,span*.27,14+j%3*2)
+      c.fillStyle='#b9563e';c.fillRect(x+span*.23,25,span*.31,15)
+      c.fillStyle='#302d41';c.fillRect(x+span*.24,22,span*.39,4)
+      c.fillStyle='#ad623e';c.fillRect(x,48,span,2)
+    }
+    c.fillStyle='#8e4633';c.fillRect(5,3,3,h-6)
+  })
+  b.face(f,0,h,.119,.595,.158,0xffffff,M.sign,1,1,diagram)
 }
 export function fireCase(ctx,g,y){
   place(ctx,'hydrant',g,y,(b,f)=>{
-    b.cub(f,0,1.028,.051,.716,1.796,.107,0xb4b1a3,M.metal)
-    b.face(f,0,1.022,.109,.64,1.683,0x812b21,M.schoolDoor)
-    b.face(f,0,1.169,.115,.579,.82,0x632623,M.panel)
-    for(let j=0;j<4;j++)b.rod([-.047,1.146,.117+j*.005],[-.047,1.146,.121+j*.005],.237-.036*j,j%2?0x903529:0xb4694c,18)
-    b.rod([.174,1.077,.144],[.223,1.368,.144],.03,alloy,6,.054,M.metal)
-    b.cub(f,.043,.507,.113,.472,.195,.011,0x73140e)
-    b.label(f,0,1.679,.123,.635,.153,'消火栓',0xffffff,{size:27,bg:'#e8ca66',fg:'#271d14'})
-    b.label(f,0,.677,.123,.635,.149,'灭 火 器',0xffffff,{size:24,bg:'#e8ca66',fg:'#271d14'})
-    for(let j of [-1,1]){
-      b.cub(f,.134*j,.38,.118,.131,.319,.018,0xbe473a)
-      b.cub(f,.134*j,.421,.13,.103,.062,.01,0xdcbf86)
+    const frame=0xcac6b4
+    b.cub(f,0,.992,.028,.756,1.872,.063,0xaba797,M.metal)
+    b.face(f,0,1.026,.061,.662,1.78,0x542722,M.panel)
+    for(const x of [-.351,.351])b.cub(f,x,1.007,.076,.048,1.866,.074,frame,M.metal)
+    for(const v of [.092,.793,1.91])b.cub(f,0,v,.079,.731,.058,.07,frame,M.metal)
+    b.cub(f,0,.792,.116,.087,.026,.011,iron,M.metal)
+    for(const z of [1.316,.486]){
+      b.cub(f,-.346,z,.117,.019,.096,.015,iron,M.metal)
+      b.cub(f,-.345,z,.13,.017,.054,.02,silver,M.metal)
     }
-    b.cub(f,-.277,1.17,.141,.033,.185,.036,alloy,M.metal)
+    const disk=(x,h,z,r,col)=>b.rod([x,h,z],[x,h,z+.005],r,col,20,r,M.metal)
+    for(let j=0;j<5;j++)disk(.026,1.457,.066+j*.005,.236-.034*j,j%2?0x81362d:0x6c2a25)
+    b.cub(f,-.151,1.267,.088,.284,.029,.035,0xb8b3a6,M.metal)
+    for(let j=0;j<3;j++)disk(-.222,1.043,.072+j*.008,.076-.016*j,[0xadaba1,0x697070,0x29282a][j])
+    b.rod([.201,.865,.082],[.241,1.16,.082],.027,alloy,8,.016,M.metal)
+    for(const x of [-.211,0,.211]){
+      b.cub(f,x,.334,.078,.163,.368,.031,0x98352c,M.metal)
+      b.cub(f,x,.429,.097,.114,.094,.007,0xc9b880,M.panel)
+      b.cub(f,x,.534,.078,.086,.057,.028,iron,M.metal)
+    }
+    fireStrip(b,f,1.792,true)
+    fireStrip(b,f,.681,false)
   },58,1,1,1,false)
+  ctx.clear.face(g,0,y+1.004,.111,.659,1.762,0x918679,M.clear)
 }
 export function fireBox(ctx,g,y){
   furnishing(ctx,'firebox',g,y,.671,.217,.61,(b,f)=>{
@@ -168,131 +199,32 @@ export function fireBox(ctx,g,y){
     b.label(f,0,.373,.107,.467,.133,'灭火器箱',0xe9bd68,{size:24})
   })
 }
-export function fountain(ctx,g,y){
-  furnishing(ctx,'tap',g,y,2.459,.609,1.131,(b,f)=>{
-    // Flush stainless basin with a rolled rim and separate wall-fed taps.
-    for(const x of [-1.093,1.093]){
-      b.cub(f,x,.366,0,.087,.728,.476,0xd8d9ce,M.smallTile)
-      b.cub(f,x,.357,-.127,.039,.629,.041,0xe5e4dd)
-      b.cub(f,x,.061,0,.092,.126,.48,0x797e78,M.metal)
+// A solid leaf with two round escutcheons. Reused at the wash stations
+// and along the north side of the western court in building 4.
+export function utilityDoor(b,p,y,tone,hand=1,marked=false){
+  b.cub(p,0,y+1.108,.024,.927,2.248,.073,0x272934,M.metal)
+  b.cub(p,0,y+1.091,.077,.841,2.157,.047,tone,M.schoolDoor)
+  b.cub(p,0,y+.014,.088,.959,.022,.167,0x424348,M.granite)
+  b.near(33,()=>{
+    if(marked){
+      // The pale room tag is visible but the lettering isn't legible.
+      b.cub(p,0,y+1.936,.108,.324,.154,.012,0xe5dec3,M.panel)
+      b.face(p,0,y+1.966,.115,.224,.013,0x59564a,M.panel)
+      for(let j=-1;j<=1;j++)b.face(p,j*.036,y+1.911,.115,.024,.026,0x584c46,M.panel)
     }
-    b.cub(f,0,.696,0,2.428,.137,.556,0x999d9c,M.metal)
-    b.cub(f,0,.789,.028,2.334,.053,.476,0x646f73,M.metal)
-    b.cub(f,0,.795,.291,2.466,.147,.043,0xcacfce,M.metal)
-    b.cub(f,0,.856,.287,2.471,.026,.069,0xe3e7e6,M.metal)
-    for(let s of [-1,1])b.cub(f,s*1.201,.809,0,.068,.121,.579,alloy,M.metal)
-    b.cub(f,0,.907,-.243,2.439,.292,.094,0xa5acae,M.metal)
-    b.cub(f,0,1.051,-.243,2.447,.021,.099,0xdadedc,M.metal)
-    for(let x of [-.791,0,.791]){
-      b.post(x,-.155,.804,1.038,.018,alloy,9,.018,M.metal)
-      for(let j=0;j<7;j++){
-        const a=i=>[x,1.036+.119*Math.sin(i*Math.PI/7),-.04-.113*Math.cos(i*Math.PI/7)]
-        b.rod(a(j),a(j+1),.014,0xb7c1c7,6,.014,M.metal)
-      }
-      b.post(x,.073,.998,1.039,.023,0xd1d4d5,7,.019,M.metal)
-      b.rod([x,1.011,-.16],[x+.088,1.014,-.127],.012,0x797c80,6)
-      b.post(x,.043,.817,.824,.044,0x343c3b,9)
+    for(const k of [.233,1.109,2.014])b.cub(p,-.427*hand,y+k,.11,.034,.101,.029,0x978056,M.metal)
+    for(const k of [.957,1.106])b.rod(point(p,.329*hand,y+k,.101),point(p,.329*hand,y+k,.139),.044,alloy,9,.039,M.metal)
+    b.cub(p,.296*hand,y+.971,.181,.169,.027,.028,0xd7d3c6,M.metal)
+    b.cub(p,.33*hand,y+.956,.147,.033,.036,.063,alloy,M.metal)
+    b.cub(p,.331*hand,y+1.108,.143,.009,.023,.009,base)
+    for(let j=1;j<=12;j++){
+      const k=(tone%7)*5+j
+      b.face(p,.307*hand+.084*Math.cos(k*7.687),y+.294+.733*Math.abs(Math.sin(k*3.488)),.105,
+        .008+.019*Math.abs(Math.cos(k*2.866)),.038,.5>Math.cos(k*4)?0x877e74:0xa59d95,M.panel)
     }
-    b.post(.896,-.079,.199,.648,.054,0xd5d5cc,7)
-    b.rod([.896,.207,-.079],[.896,.207,-.366],.052,0xdfdedb,8)
   })
 }
 
-// Standing stainless water boiler. Taps empty over a perforated tray,
-// with the breaker and flex above it and a separate floor drain.
-function dispenser(ctx,q,y,hall,rear,end){
-  const {b,site}=ctx,silver=0xbabcb6
-  const x=hall===3?.341:.313
-  const led=hall===3&&rear?0x322831:0x293578
-  b.cub(q,0,y+.439,-.015,x*2,.831,.557,silver,M.metal)
-  b.cub(q,0,y+1.128,-.088,x*2,.564,.412,0xa8ada9,M.metal)
-  b.cub(q,0,y+1.421,-.063,2*x+.023,.029,.481,0xd0d2cd,M.metal)
-  b.cub(q,0,y+.832,.284,2*x+.026,.061,.351,alloy,M.metal)
-  b.cub(q,0,y+.867,.298,2*x-.021,.013,.268,0x4c5251,M.metal)
-  b.cub(q,0,y+1.238,.135,.287,.137,.043,led,M.panel)
-  b.label(q,0,y+1.242,.162,.163,.082,'98°',hall===3&&rear?0xf99475:0xbcc7ff,{size:23})
-  for(const s of [-1,1]){
-    b.cub(q,s*(x-.061),y+.036,-.023,.068,.072,.455,iron,M.metal)
-    b.rod(point(q,s*.171,y+1.085,.111),point(q,s*.171,y+1.085,.28),.022,alloy,8)
-    b.post(...q(s*.171,.28),y+1.009,y+1.176,.021,alloy,9)
-    b.cub(q,s*.171,y+1.178,.293,.073,.087,.044,s<0?0x992f29:0x334154,M.metal)
-  }
-  const box=q.sub(.046,-.339)
-  b.cub(box,0,y+1.865,0,.339,.278,.103,0xbcbcae,M.panel)
-  b.cub(box,0,y+1.859,.053,.311,.081,.011,0xd69a4d,M.panel)
-  b.near(24,()=>{
-    for(let j=-7;j<=7;j++)b.cub(q,j*.037,y+.876,.296,.021,.008,.258,0xaeb4b1,M.metal)
-    for(const side of [-1,1]){
-      b.cub(q,side*(x-.006),y+.444,.269,.012,.768,.014,0x757872,M.metal)
-      b.cub(q,side*(x-.022),y+.853,.288,.013,.069,.351,0xd3d5d0,M.metal)
-    }
-    b.cub(q,0,y+.431,.268,x*2-.06,.676,.019,0xabb0ae,M.metal)
-    b.cub(q,.16,y+.65,.282,.163,.027,.021,iron,M.metal)
-    b.rod(point(box,0,y+1.744,.014),point(box,.018,y+1.558,.052),.009,iron,7)
-    b.rod(point(box,.018,y+1.558,.052),point(q,.011,y+1.436,-.098),.009,iron,7)
-    for(let i=0;i<6;i++)b.cub(box,.123-i*.048,y+1.942,.059,.027,.015,.023,i===1?0xb22d1d:0x656863,M.panel)
-  })
-  if(hall===3){
-    b.cub(q,.079*end,y+.171,.692,.409,.343,.282,0x73726d,M.metal)
-    b.cub(q,.079*end,y+.346,.692,.416,.026,.291,0xae4c33,M.panel)
-  }
-  if(hall===3||hall===4&&rear){
-    const green=hall===4,p=q.sub((green?-.184:-.347)*end,green?.804:.672)
-    b.post(...p(),y+.011,y+.307,.126,0x2e3537,12,.168,M.metal)
-    b.post(...p(),y+.286,y+.337,.176,green?0x9ecd27:0x9b2c25,13,.179,M.panel)
-    b.post(...p(),y+.337,y+.343,.148,green?0x374027:0x79261e,12)
-  }
-  if(hall===3&&!rear){
-    b.rod(point(q,-.196,y+1.411,.07),point(q,-.393,y+1.609,-.043),.014,china,8)
-    b.rod(point(q,-.393,y+1.609,-.043),point(q,-.605,y+1.553,-.268),.014,china,8)
-  }
-  site.block(...q(0,.246),.796,1.148,q.a,'prop',y+1.476)
-}
-
-// On the court edge, before the open lobby when walking east. In 3
-// the opposite walk reaches the blue door, trough and cabinet in reverse.
-export function waterBay(ctx,g,y,end,hall,rear){
-  const wide=rear&&hall!==3
-  const {b}=ctx
-  const w=wide?5.673:6.015,d=1.452,face=g.sub(0,d)
-  partition(ctx,g.sub(0,-.098),w,.197,0,3.921,china,M.hallWall)
-  b.cub(g,0,3.854,.664,w,.161,1.377,china,M.hallCeiling)
-  b.near(34,()=>{
-    for(let i=1;i<=10;i++)b.cub(g,0,y+i*.308,.004,w,.005,.009,0xc1c0b4,M.panel)
-    for(let i=-4;i<=4;i++)b.cub(g,i*.616,y+1.621,.004,.004,3.241,.011,0xc4c4ba,M.panel)
-  })
-  const tile=(u,width)=>{
-    const f=face.sub(end*u,-d/2)
-    partition(ctx,f,width,d,0,3.898,china,M.hallWall)
-    skirting(b,face.sub(end*u,.014),width,y,false)
-  }
-  const left=wide?-.331:0
-  tile(w/2-.579,1.158)
-  tile(-w/2+(wide?.133:.744),wide?.266:1.488)
-  fireCase(ctx,face.sub((w/2-.561)*end,.011),y)
-  if(!wide)blueDoor(ctx,face.sub(end*(-w/2+.744),0),y,false,'',false,0x546572)
-  b.cub(g,0,y-.008,.719,w,.023,1.563,0xe4dfc8,M.hallFloor)
-  pool(ctx,g.sub(0,.717),w-.139,1.47,.604)
-  b.cub(g,0,y+.003,1.463,w,.014,.179,base,M.hallFloor)
-  const tap=g.sub(-end*(.172-left),.364)
-  fountain(ctx,tap,y)
-  for(let x of [-.791,0,.791])b.cub(tap,x,y+1.267,-.349,.171,.084,.037,0x355684,M.panel)
-  const q=g.sub((wide?1.207:1.455)*end,.399)
-  dispenser(ctx,q,y,hall,rear,end)
-  if(hall===3&&rear||hall===4&&!rear){
-    // Green pump bottle in the west court at Boya. In the east
-    // court of 4 the pale cylinder with a black cap is much taller.
-    const p=tap.sub(1.026,-.109),green=hall===3
-    const color=green?0x3ba456:0xe0e4dd
-    b.post(...p(),y+.82,y+.994,.069,color,10,.07,M.panel)
-    b.post(...p(),y+.994,y+1.078,.07,color,10,green?.033:.071,M.panel)
-    b.post(...p(),y+1.078,y+1.112,green?.026:.072,green?0xddddcb:0x262a31,9)
-    if(green)b.cub(p,.023,y+1.122,.006,.098,.018,.023,china)
-  }
-  const note=g.sub(.483*end,.022)
-  b.cub(note,0,y+1.498,0,.469,.216,.03,0xa58040,M.panel)
-  b.label(note,0,y+1.499,.02,.408,.109,'节约用水',0x37332b,{size:23})
-}
 // A row of pressed brown seats on a continuous tubular sled base.
 // Leave the open ends of the metal arms visible from the west glass.
 function waitingRow(b,g){
@@ -430,28 +362,53 @@ export function caution(ctx,g,y){
   },38)
 }
 
-function vendingModel(b,f,type){
-  b.cub(f,0,1,0,.974,1.968,.803,0x303846,M.metal)
-  b.cub(f,0,1.094,.412,.932,1.718,.062,0xe2e5e5,M.metal)
-  b.face(f,-.074,1.133,.448,.725,1.428,0xf3fbff,M.schoolLight)
-  b.face(f,-.071,1.121,.453,.676,1.347,0x8fa5b7,M.schoolLight)
-  b.cub(f,.375,1.122,.448,.137,.586,.064,0x2b3034,M.metal)
-  b.face(f,.375,1.243,.482,.104,.194,0x50cad6,M.schoolLight)
-  b.cub(f,.372,1.014,.492,.092,.053,.029,0x101415)
-  b.cub(f,-.076,.16,.431,.642,.158,.054,0x151a1e)
-  b.cub(f,-.076,.158,.456,.579,.073,.017,0x454a4b,M.metal)
-  const colors=[0xee6545,0x5595cc,0x71b25a,0xe09a45,0xfce9ad,0xa995bf,0x455074,0xd24853]
+// Narrow, full-height glass coolers. The aisle side has a vertical
+// latch and a grille at the foot. The low shelves contain cans, bottles
+// higher up have a coloured shoulder and a narrow cap.
+function drinks(b,f,type,far=false){
+  const steel=0xa8adae,ink=0x38404b,cold=0xd6e8ec
+  b.cub(f,0,1,-.046,.987,1.971,.705,ink,M.metal)
+  b.cub(f,0,.161,.371,.968,.219,.166,steel,M.metal)
+  b.face(f,0,.15,.458,.797,.116,0x404a50,M.metal)
+  for(let j=0;j<4;j++)b.cub(f,0,.105+j*.031,.463,.861,.013,.013,steel,M.metal)
+  b.face(f,0,1.123,.312,.924,1.675,0xacc5df,M.schoolLight)
+  for(const k of [-1,1]){
+    b.cub(f,k*.464,1.122,.411,.063,1.715,.226,steel,M.metal)
+    b.cub(f,k*.426,1.119,.497,.029,1.608,.031,cold,M.schoolLight)
+    b.cub(f,0,1.121+k*.819,.47,.867,.055,.083,cold,M.schoolLight)
+  }
+  b.cub(f,-.458,1.088,.535,.086,.331,.063,ink,M.metal)
+  b.face(f,-.458,1.149,.569,.061,.072,0x78a5cd,M.panel)
+  b.face(f,-.458,1.046,.569,.055,.056,0x242830,M.metal)
+  const colors=[0xb64b3a,0x4379a6,0x73a55c,0xd6923a,0xedddab,0x9371ae,0x415376,0xb8384f]
   for(let i=0;i<6;i++){
-    const y=.465+i*.218
-    b.cub(f,-.077,y,.466,.662,.025,.061,0xe1e5eb,M.schoolLight)
+    const h=.341+i*.26
+    b.cub(f,0,h,.399,.817,.023,.181,0xcdd8df,M.metal)
+    b.face(f,0,h,.495,.821,.013,0xc9d4df,M.schoolLight)
+    const can=i===1||i===4&&type===0
     for(let j=0;j<7;j++){
-      const x=(j-3)*.09-.074,c=colors[(type*3+i+(j>>1))%8]
-      b.cub(f,x,y+.084,.474,.066,.137,.029,c,M.panel)
-      b.cub(f,x,y+.079,.494,.064,.039,.009,i%2?0xfff6d7:0xcbdfed,M.schoolLight)
-      b.cub(f,x,y+.166,.477,.035,.031,.026,c,M.metal)
+      const x=(j-3)*.114,group=(type*3+i*5+(j>>1))%8
+      const c=colors[group],top=h+(can?.168:(group%3===0?.214:.238))
+      if(far){
+        b.face(f,x,h+.111,.438,.092,.187,c,M.schoolLight)
+        continue
+      }
+      // Only the front half is visible behind the door. Use a curved
+      // profile for the label and bottle instead of stacking flat boxes.
+      const at=(k,y,r=1)=>[x+Math.sin(k)*.051*r,y,.406+Math.cos(k)*.039*r]
+      for(let k=-2;k<2;k++){
+        const a=k*.81,t=a+.81
+        const stripe=(lo,hi,r,s,tone,mode=M.schoolLight)=>b.quad(at(a,lo,r),at(t,lo,r),at(t,hi,s),at(a,hi,s),tone,mode)
+        stripe(h+.013,h+.052,.93,1,can?c:0x9da8a4)
+        stripe(h+.052,h+.118,1,1,c)
+        stripe(h+.118,top-(can?.013:.051),1,1,can?c:0xd6d7c7)
+        stripe(top-(can?.013:.051),top-.005,1,can?.952:.376,can?0xb4bec3:0xa3b9c2)
+        stripe(top-.005,top+.01,can?.952:.376,can?.952:.376,can?0xdde3de:c)
+      }
+      b.face(f,x,h+.091,.449,.056,.014,group%3?0xfff5dc:0xed6c47,M.panel)
+      if(j%2===0)b.face(f,x,h,.497,.057,.022,0xeadca7,M.panel)
     }
   }
-  b.cub(f,-.078,1.875,.461,.694,.052,.027,0xf6fbff,M.schoolLight)
 }
 export function coolers(ctx,g,y,split){
   const size=split?.638:.677,b=ctx.b
@@ -463,9 +420,11 @@ export function coolers(ctx,g,y,split){
   for(const s of [-1,1])b.cub(g,s*2.083,y+1.017,-.085,.05,2.011,.714,0x273445,M.metal)
   for(let j=0;j<6;j++){
     const q=g.sub((j-2.5)*1.017*size+(split?(j<3?-.102:.102):0),0)
-    place(ctx,'school:drinks'+(j%2),q,y,(b,f)=>vendingModel(b,f,j%2),48,size,1,1,false)
-    ctx.site.block(...q(),.978*size,.929,q.a,'prop',y+2.05)
-    pool(ctx,q.sub(0,.62),.497,.217,.509,2)
+    const model=place(ctx,'school:drinks'+(j%2),q,y,(b,f)=>drinks(b,f,j%2),48,size,1,1,false)
+    if(!model.lod)distant(model,14,(b,f)=>drinks(b,f,j%2,true))
+    ctx.clear.face(q,0,y+1.125,.506,.803*size,1.563,0xb9d7e1,M.clear)
+    ctx.site.block(...q(),size,1.081,q.a,'prop',y+2.05)
+    pool(ctx,q.sub(0,.62),.497,.263,.608,2)
   }
 }
 export function mirror(ctx,g,y){

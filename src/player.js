@@ -263,7 +263,7 @@ export class Player {
       av.root.position.copy(p)
       av.root.rotation.set(0,this.facing,0,'YXZ')
     }
-    av.tick(dt,this.speed,time,this.air,!!this.bench,this.forward,this.strafe,this.riding?this.bike:null)
+    av.tick(dt,this.speed,time,this.air,!!this.bench,this.forward,this.strafe,this.riding?this.bike:null,this.bench?.seatDrop)
     const shadow=this.shadow
     shadow.visible=!cut&&!this.bench
     if(shadow.visible){

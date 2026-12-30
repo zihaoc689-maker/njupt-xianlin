@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import {launch} from './browser.mjs'
 import {teachingViews} from '../src/teaching-views.js'
 import {pt} from '../src/math.js'
+import {halls} from '../src/teaching-plan.js'
 
 const {browser,page,errors,requests}=await launch({w:800,h:450,offline:true})
 try{
@@ -67,6 +68,37 @@ try{
       assert(metrics.change<4,'Exposure changed at '+where)
       assert(metrics.pulse<.005,'Repeated brightness spikes at '+where)
       results.push(metrics)
+    }
+    // Walk from the return pier to the two banks of lit refrigerators.
+    // The shelf detail changes with distance. Average the visible glass
+    // region only, so a bright floor cannot mask a sudden dark cabinet.
+    for(const i of [2,4]){
+      const {low,peak,error}=await page.evaluate(z=>{
+        const g=testGame,p=g.player,cam=g.camera,gl=g.renderer.getContext(),dt=1/30
+        let low=255,peak=0,previous
+        for(let j=0;j<=168;j++){
+          p.spawn(-56.76+j*.119,z,-Math.PI/2,0)
+          g.step(dt,false)
+          p.pose(g.t,4)
+          g.render(j?dt:5)
+          const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight
+          const scale=cam.projectionMatrix.elements[5]*h*.5/(-33.533-cam.position.x)
+          const left=Math.round(w*.5-1.865*scale),bottom=Math.round(h*.5+(.94-cam.position.y)*scale)
+          const width=Math.round(3.73*scale),height=Math.round(1.369*scale)
+          const pixels=new Uint8Array(width*height*4)
+          gl.readPixels(left,bottom,width,height,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+          let sum=0
+          for(let k=0;k<pixels.length;k+=4)sum+=(pixels[k]*54+pixels[k+1]*183+pixels[k+2]*19)>>8
+          const light=sum/(width*height)
+          low=Math.min(low,light)
+          if(j)peak=Math.max(peak,Math.abs(light-previous))
+          previous=light
+        }
+        return {low,peak,error:gl.getError()}
+      },halls[i].z+10.987)
+      assert.equal(error,0)
+      assert(low>90&&peak<22,'Refrigerator lighting at Hall '+i+' on preset '+preset+' min '+low+' peak '+peak)
+      console.log('Hall',i,'preset',preset,'169 moving frames, largest refrigerator luma change',peak.toFixed(2))
     }
     console.log('Preset',preset,results.length,'night views. Largest luma change',
       Math.max(...results.map(p=>p.change)).toFixed(3),'peak flicker fraction',

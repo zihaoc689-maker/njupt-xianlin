@@ -1,14 +1,15 @@
-import {northRecess,westernPassage,boyaLanding,lectureDoors,gymThree,terracePortal,landingPanes} from './teaching-plan.js'
+import {halls,zone,boyaRecess,boyaPier,northRecess,westernPassage,boyaLanding,lectureDoors,gymThree,terracePortal,landingPanes} from './teaching-plan.js'
 import {M} from './mesh.js'
 import {point,alloy} from './route-facade.js'
 import {finish,canopy,luminaire,partition,skirting,west,china,base,endDoors,hallCamera,blueDoor,springDoor,highWindow,glassBank,passageGlass,pool} from './teaching-kit.js'
-import {bench,bin,fireBox,fireCase,waterBay,caution,storage} from './teaching-objects.js'
+import {bench,bin,fireBox,fireCase,caution,storage} from './teaching-objects.js'
+import {waterBay} from './teaching-water.js'
 
 const trim=0x343d4e,blue=0x2e4662
 // West hall viewed back towards the north staircase. There is a dark
 // screen *inside* the blue exhibition frame on the courtyard side.
 export function westScreen(ctx,h,g){
-  const {b,site}=ctx,y=h.level,display=g.sub(6.924,0,-west)
+  const {b}=ctx,y=h.level,display=g.sub(6.924,0,-west)
   partition(ctx,display.sub(0,-.197),7.916,.399,0,3.912,0xc1c4c1,M.smallTile)
   skirting(b,display,7.918,y,false)
   // The garden face to the north of the display is opaque and glossy
@@ -51,29 +52,53 @@ export function westScreen(ctx,h,g){
   b.cub(display,0,y+1.689,.124,3.728,2.018,.108,0x939ba8,M.metal)
   b.cub(display,0,y+1.689,.168,3.534,1.884,.096,0xc3c5bc,M.metal)
   b.face(display,0,y+1.688,.221,3.389,1.774,0x11151c,M.glass)
-  for(let s of [-1,1]){
-    const p=g.sub(-4.512,s*6.439,s>0?0:Math.PI)
-    if(s<0)bench(ctx,p,y,true)
-    const edge=g.sub(-7.282,s*7.938,west)
-    b.cub(edge,0,y+1.297,.076,.316,.318,.096,0x8d9187,M.metal)
-    b.face(edge,0,y+1.302,.128,.242,.227,0xb3b7af,M.panel)
+  bench(ctx,g.sub(-4.512,-6.439,Math.PI),y,true)
+  const box=g.sub(-7.282,-7.938,west)
+  b.cub(box,0,y+1.297,.076,.316,.318,.096,0x8d9187,M.metal)
+  b.face(box,0,y+1.302,.128,.242,.227,0xb3b7af,M.panel)
+  // At 45.5 s two tiled piers are visible at once. The far one has
+  // another pair of hatches; the folding sign is in the glass bay.
+  const pier=g.sub(-7.194,boyaPier.z,west)
+  partition(ctx,pier.sub(0,-.303),boyaPier.span,.611,.319,3.892,china,M.smallTile)
+  skirting(b,pier,boyaPier.span-.002,y,false)
+  for(const u of [-.354,.354]){
+    b.cub(pier,u,y+1.129,.029,.354,.37,.063,0x636564,M.metal)
+    b.cub(pier,u,y+1.129,.067,.297,.319,.027,0x999991,M.panel)
+    b.cub(pier,u-.108,y+1.136,.086,.016,.046,.012,0x50534e,M.metal)
   }
-  const table=g.sub(-5.871,6.663)
-  b.post(...table(),y,y+.072,.313,0xdedcd7,14,.267,M.metal)
-  b.post(...table(),y+.049,y+.615,.076,china,7,.062,M.metal)
-  b.post(...table(),y+.616,y+.677,.436,china,22,.437,M.panel)
-  site.block(...table(),.898,.898,table.a,'prop',y+.687)
-  for(let j of [-1,1]){
-    const stool=g.sub(-5.883+j*.47,7.51)
-    b.cub(stool,0,y+.203,0,.879,.401,.708,0xdedbd3,M.panel)
-    b.cub(stool,0,y+.442,.024,.861,.116,.657,0x57596a,M.canvas)
-    site.block(...stool(),.889,.723,0,'prop',y+.509)
-    ctx.seats.push({x:stool.x,z:stool.z,a:Math.PI,inside:true,y:y+.038})
-  }
+  b.cub(g,0,3.756,boyaPier.z,14.972,.291,.464,0x235980,M.metal)
+  caution(ctx,g.sub(-6.851,6.142,west-.136),y)
+  windowSeats(ctx,g.sub(-5.531,10.338),y)
   // Reflected patches from the glass end. Keep this hall much darker
   // than the bright plaque corridor, even if the camera turns quickly.
   pool(ctx,g.sub(-3.933,1.219),4.747,9.276,.074)
-  caution(ctx,g.sub(-6.874,2.343,west-.236),y)
+  pool(ctx,g.sub(-5.85,10.517),2.719,2.679,.373)
+  pool(ctx,g.sub(-6.27,6.286),1.99,2.631,.229)
+}
+
+// The side view at 48.5 s shows a narrow shared top, two white feet
+// and two facing plinths. Each plinth carries two round seat pads.
+function windowSeats(ctx,g,y){
+  const {b,site}=ctx
+  b.cub(g,0,y+.733,0,1.402,.049,.626,0xeae8df,M.panel)
+  b.cub(g,0,y+.698,0,1.309,.036,.519,0x9b9d99,M.metal)
+  site.block(...g(),1.402,.626,g.a,'prop',y+.758)
+  for(const s of [-1,1]){
+    const leg=g.sub(s*.527,0)
+    b.cub(leg,0,y+.028,0,.229,.052,.557,china,M.metal)
+    b.cub(leg,0,y+.358,0,.064,.659,.121,china,M.metal)
+    b.cub(leg,0,y+.655,0,.149,.071,.511,china,M.metal)
+    const row=g.sub(0,s*.817,s>0?Math.PI:0)
+    b.cub(row,0,y+.034,0,1.256,.063,.437,0x73726c,M.metal)
+    b.cub(row,0,y+.213,0,1.373,.342,.543,0xece9df,M.panel)
+    site.block(...row(),1.373,.543,row.a,'prop',y+.451)
+    for(const u of [-.334,.334]){
+      const [x,z]=row(u,.016)
+      b.post(x,z,y+.38,y+.432,.229,0x2f3445,18,.233,M.canvas)
+      b.post(x,z,y+.431,y+.45,.233,0x454a5a,18,.221,M.canvas)
+      ctx.seats.push({x,z,a:row.a,y:y+.017,inside:true,club:true})
+    }
+  }
 }
 export function westStairs(ctx,g,y,s){
   const {b}=ctx
@@ -81,18 +106,50 @@ export function westStairs(ctx,g,y,s){
   const door=g.sub(3.041*side,0)
   partition(ctx,door.sub(0,-2.117),1.451,4.242,y,3.915)
   blueDoor(ctx,door,y,false,'',false,0x24374d)
-  const gallery=g.sub(-3.145*side,0)
-  partition(ctx,gallery.sub(0,-2.117),1.684,4.242,y,3.915)
-  skirting(b,gallery,1.681,y)
-  if(s>0)blueDoor(ctx,gallery,y,true,'',false)
   if(s<0){
+    const gallery=g.sub(3.145,0)
+    partition(ctx,gallery.sub(0,-2.117),1.684,4.242,y,3.915)
+    skirting(b,gallery,1.681,y)
     pool(ctx,g.sub(.483,.926),7.843,2.862,.234)
     return
   }
-  fireCase(ctx,g.sub(-2.176,-1.213,west),y)
+  // 49.8 s, before the plaque wall. There is a continuous white
+  // return alongside the stair, with the double door in that wall.
+  const wall=g.sub(-5.121,0)
+  partition(ctx,wall.sub(0,-2.117),5.842,4.242,y,3.915)
+  skirting(b,wall,5.842,y)
+  blueDoor(ctx,g.sub(-4.071,.009),y,true,'3-118',false,0x264865,.858)
+  const note=g.sub(-2.867,.013)
+  b.cub(note,0,y+1.97,.011,.379,.368,.023,0xdfdbc6,M.panel)
+  b.face(note,0,y+2.06,.026,.345,.041,0x3c506f,M.panel)
+  for(let i=0;i<4;i++)b.face(note,0,y+1.999-i*.046,.026,.339-i*.026,.012,0x78726b,M.panel)
+  const lens=g.sub(-3.627,1.209,-.713)
+  hallCamera(b,lens)
+  b.near(24,()=>{
+    b.post(...lens(),3.769,3.889,.023,alloy,7)
+    b.post(...lens(0,.156),3.294,3.317,.019,0xe17c9e,7,.024,M.schoolLight)
+  })
+  const reader=g.sub(-5.086,0)
+  b.cub(reader,0,y+1.436,.039,.123,.284,.074,0x172027,M.metal)
+  for(const s of [-1,1])b.face(reader,s*.039,y+1.55,.079,.024,.017,0xec7c9a,M.schoolLight)
+  b.face(reader,0,y+1.321,.079,.035,.012,0xe5ebeb,M.schoolLight)
+  b.cub(reader,-.156,y+1.456,.021,.083,.118,.044,0xc8bb90,M.panel)
+  for(const s of [-1,1]){
+    const reveal=g.sub(s*2.29,-boyaRecess/2,-s*west)
+    partition(ctx,reveal,boyaRecess,.186,y,3.933)
+    skirting(b,reveal.sub(0,.098),boyaRecess,y,false)
+  }
+  fireCase(ctx,g.sub(-2.17,-.832,west),y)
+  b.rod(point(g,-2.201,y+2.386,-.812),point(g,-2.132,y+2.386,-.812),.143,0x465069,16)
+  const flight=g.sub(0,-boyaRecess)
+  canopy(ctx,flight.sub(0,-2.163),4.968,4.32,3.892,4.487)
   pool(ctx,g.sub(1.451,.319),10.302,3.279,.336)
   pool(ctx,g.sub(.086,-2.387),4.417,2.651,.191)
-  const board=g.sub(2.157,-1.136,-west)
+  // The first ceiling light is already visible above the reader at
+  // 50 s, one bay before the regular lights in the south gallery.
+  luminaire(ctx,g.sub(-5.283,1.529),3.89,.768)
+  pool(ctx,g.sub(-5.84,1.197),5.316,2.238,.523)
+  const board=g.sub(2.157,-.837,-west)
   b.cub(board,0,y+1.513,.03,1.561,2.283,.069,0x985954,M.wood)
   b.cub(board,0,y+1.521,.081,1.482,2.18,.048,0xcec7b7,M.panel)
   for(let k=0;k<4;k++){
@@ -102,11 +159,16 @@ export function westStairs(ctx,g,y,s){
     for(let j=0;j<8;j++)b.face(board,u,y+1.586-j*.094,.13,.213,.017,0x958575,M.panel)
   }
   for(let i=0;i<4;i++){
-    b.cub(g,1.071,y+.343+i*.352,-2.477,1.898,.081,.422,0xbabbb4,M.metal)
-    for(let n=0;n<6;n++)b.cub(g,.217+.275*n,y+.461+i*.352,-2.492,.164,.172,.215,
+    b.cub(flight,1.071,y+.343+i*.352,-2.477,1.898,.081,.422,0xbabbb4,M.metal)
+    for(let n=0;n<6;n++)b.cub(flight,.217+.275*n,y+.461+i*.352,-2.492,.164,.172,.215,
       (i+n)%3?0x495461:0x8b5243,M.panel)
   }
-  for(let p of [.145,1.985])b.cub(g,p,y+.81,-2.511,.036,1.622,.457,alloy,M.metal)
+  for(let p of [.145,1.985])b.cub(flight,p,y+.81,-2.511,.036,1.622,.457,alloy,M.metal)
+  // The rack has a white header. The inscription is too blurred to read.
+  b.cub(flight,1.071,y+1.763,-2.322,1.893,.371,.041,0xe5e2d6,M.panel)
+  b.near(27,()=>{
+    for(let j=0;j<5;j++)b.face(flight,.498+j*.278,y+1.787,-2.298,.151,.103,0x825856,M.panel)
+  })
 }
 
 // The return through the west garden begins with a wash station, not a
@@ -159,8 +221,9 @@ export function northLanding(ctx,h,end){
 
 export function northGarden(ctx,h,g){
   const {b}=ctx,y=h.level,pos=x=>g.sub(x-g.x,0)
-  waterBay(ctx,h.f.sub(-145.724,-8.109,Math.PI),y,-1,h.id,true)
+  waterBay(ctx,h,true)
   bin(ctx,h.f.sub(-149.613,-9.832),y)
+  fireBox(ctx,pos(-143.922).sub(0,.135),y)
   blueDoor(ctx,pos(-156.324),y,false,'',false,0x34383d)
   blueDoor(ctx,pos(-158.594),y,true,'',false,0x283140)
   b.cub(pos(-158.594),0,y+1.585,.118,.539,.246,.036,0xc9b87a,M.panel)
@@ -183,11 +246,12 @@ export function northGarden(ctx,h,g){
 // The transit opening uses both hinged leaves and solid collision against
 // their actual open profiles. The adjacent stair is a first-floor sightline.
 export function fireDoor(ctx,q,y,steel=0x63686b,reverseLeft=false){
-  const {b,site}=ctx,w=1.096
+  const {b,site}=ctx,w=1.096,leaves=[]
   for(let s of [-1,1]){
     b.cub(q,w*s,y+1.211,0,.084,2.429,.185,trim,M.metal)
     const dir=reverseLeft&&s<0?-1:1
     const leaf=q.sub(s*(w-.018),dir*.043,dir*s*1.633).sub(-s*.518,0)
+    leaves.push(leaf)
     b.cub(leaf,0,y+1.191,0,1.046,2.377,.066,steel,M.schoolDoor)
     b.cub(leaf,-s*.427,y+1.063,.039,.076,.231,.024,alloy,M.metal)
     b.cub(leaf,-s*.426,y+1.036,0,.046,.068,.123,alloy,M.metal)
@@ -200,6 +264,7 @@ export function fireDoor(ctx,q,y,steel=0x63686b,reverseLeft=false){
   b.cub(q,0,y+.005,0,2.199,.012,.174,base,M.hallFloor)
   b.cub(q,0,(y+2.462+3.855)/2,0,2.289,3.855-y-2.462,.158,china,M.hallWall)
   for(let k of [-1,1])b.cub(q,0,y+.009,k*.148,2.174,.014,.041,trim,M.metal)
+  return leaves
 }
 
 export function exitLanding(ctx,h,east){
@@ -426,6 +491,7 @@ function classEntrance(ctx){
     b.cub(face,0,y+.009,-.015,half*2,.022,.183,base,M.metal)
     b.cub(face,0,y*.5,-.015,half*2,y,.181,china,M.hallWall)
     ctx.site.platform(...face(0,-.013),1.836,.18,face.a,y)
+    zone(ctx.site,halls[3],face,half*2,.18,'教三 · 南廊','rear3')
     for(let k of [-1,1]){
       b.cub(face,k*(half+.027),y+1.144,.028,.065,2.289,.196,trim,M.metal)
       b.cub(face,k*(half+.083),y+1.136,.106,.028,2.269,.036,blue,M.metal)

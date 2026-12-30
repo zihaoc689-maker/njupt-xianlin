@@ -6,8 +6,8 @@ import {point,stoneSteps,alloy} from './route-facade.js'
 import {classroom} from './interior.js'
 import {northLanding,northGarden,exitLanding,eastStairHall,boyaWall,fireDoor,landingWindows,spineFlight} from './teaching-boya.js'
 import {flatRoom} from './teaching-flat.js'
-import {northWall,washEntry,northLights,northSpan,rinseBay,southReturn,eastService} from './teaching-zhixing.js'
-import {westernPassage,northWash,northRecess,southJambs,storeOffset,boyaLanding,terraceEdge,lectureStudy,classThree,gymThree,gymFour,eastCore,westCore,zone,northRoom,southRoom} from './teaching-plan.js'
+import {northWall,washEntry,northLights,rinseBay,southReturn,eastService} from './teaching-zhixing.js'
+import {westernPassage,northWash,northRecess,westSlab,southJambs,storeOffset,boyaLanding,terraceEdge,lectureStudy,classThree,gymThree,gymFour,eastCore,westCore,zone,northRooms,northSpan,greenEntry,fourthOpening,southRoom} from './teaching-plan.js'
 import {glassBank,passageGlass,skirting,blueDoor,redSignDoor,partition,canopy,pillar,highWindow,finish,luminaire,exitPanel,base,china,west,pool,slab,grate} from './teaching-kit.js'
 import {stairsBay,elevator,westLiftTwo,westHall,eastHall} from './teaching-foyers.js'
 import {chalkboard,bench,bin,fireCase,directory,caution,storage} from './teaching-objects.js'
@@ -27,7 +27,7 @@ const left=-134.56,right=-86.21,axis=gymFour,limit=9.45,course=11.12
 function galleryWalls(ctx,h,s,rear){
   const {b}=ctx,lo=rear?-181.9:-78.15,hi=rear?-142.56:-47.419
   const y=h.level,d=hi-lo
-  const g=gallery(ctx,h,lo,hi,rear?12.525:13.32,limit,s,rear)
+  const g=gallery(ctx,h,lo,hi,rear?westSlab:13.32,limit,s,rear)
   const span=(p,len)=>{
     partition(ctx,p.sub(0,-.09),len,.18,y)
     skirting(b,p,len,y)
@@ -43,7 +43,7 @@ function galleryWalls(ctx,h,s,rear){
     const q=x=>g.sub(g.x-x,0)
     chalkboard(b,q(-75.148),y,.882)
     for(let x of [-74.637,-70.741,-64.438,-59.678,-53.938])highWindow(ctx,q(x),y,false,1.203,true)
-    for(let x of [-67.63,-56.821,-51.364,-49.012])blueDoor(ctx,q(x),y,false,'',true)
+    for(let x of [-67.63,-56.821,-48.346])blueDoor(ctx,q(x),y,false,'',true)
     bin(ctx,h.f.sub(-76.356,9.973),y)
     bin(ctx,h.f.sub(-48.579,9.978),y)
     return
@@ -64,10 +64,10 @@ function galleryWalls(ctx,h,s,rear){
     b.cub(niche,0,y+2.89,indent/2,2*w,.742,indent,china,M.hallWall)
     b.cub(niche,0,y-.038,indent/2,2*w,.079,indent,base,M.hallFloor)
     if(h.id===4)return westGarden(ctx,h,g,false,niche)
-    awards(ctx,g.sub(9.333,0),y)
+    awards(ctx,g.sub(13.792,0),y)
     cases(ctx,g,y)
-    redSignDoor(ctx,niche,y)
-    blueDoor(ctx,g.sub(7.662,0),y,true,'',false)
+    redSignDoor(ctx,niche,y,g.sub(a,0))
+    blueDoor(ctx,g.sub(7.662,0),y,true,'',false,0x213451,1,0x234e58)
     bin(ctx,g.sub(6.558,2.476),y)
     return
   }
@@ -188,9 +188,12 @@ function endCore(ctx,h,isEast){
     const passage=g.sub(0,sign*course)
     if(!dim||sign>0)luminaire(ctx,passage,3.85,dim?.437:.767,true)
     if(sign!==s){
-      const entry=g.sub((isEast?-1:1)*(width/2-.071),sign*11.007,-a)
+      // The north jamb of this bank abuts the recess wall in 3.
+      // Stop its glazing and anti-collision strip at that corner.
+      const short=h.id===3&&!isEast
+      const entry=g.sub((isEast?-1:1)*(width/2-.071),sign*(short?10.858:11.007),-a)
       if(h.id===2&&!isEast)passageGlass(ctx,entry,3.585,y,3.794,0xb5c0c1,2.677,'Zhixing terrace',-1)
-      else glassBank(ctx,entry,3.585,y,3.794,0x375493,2.677,true)
+      else glassBank(ctx,entry,short?3.226:3.585,y,3.794,0x375493,2.677,true)
       exitPanel(b,entry.sub(0,-.12,Math.PI),y+2.787)
       if(h.id===3)caution(ctx,entry.sub(1.377,-1.226,Math.PI-.41),y)
       if(h.id===2&&!isEast)b.cub(entry,0,y+.009,-.773,2.287,.018,1.214,0x993732,M.canvas)
@@ -224,7 +227,7 @@ function corridor(ctx,h,lo,hi){
     partition(ctx,q.sub(0,-.101),width,.222,y)
     skirting(b,q,width,y)
     if(h.id===2)northWall(ctx,q,y,width,outer)
-    else northDoors(ctx,q,y,width,outer)
+    else if(outer||hi!==right)northDoors(ctx,q,y,width,outer)
   }
   if(h.id===4){
     const panel=(a,z,inner)=>wall(h.f.sub((a+z)/2,-course+(inner?1.584:-1.584),inner?Math.PI:0),z-a,!inner)
@@ -233,7 +236,11 @@ function corridor(ctx,h,lo,hi){
       panel(-129.824,hi,true)
       panel(-129.824,hi,false)
     }else{
-      panel(lo,hi,true)
+      const {x,width}=fourthOpening
+      panel(lo,x-width/2,true)
+      panel(x+width/2,hi,true)
+      // Place the furnishings once, across both pieces of this wall.
+      northDoors(ctx,h.f.sub((lo+hi)/2,-course+1.584,Math.PI),y,w,false)
       panel(lo,-90.132,false)
       panel(-87.852,hi,false)
     }
@@ -250,8 +257,11 @@ function corridor(ctx,h,lo,hi){
       pool(ctx,h.f.sub((left+boyaLanding)/2,course),boyaLanding-left,3.34,.633)
       pool(ctx,h.f.sub(boyaLanding+1.933,course),3.867,3.292,.639)
     }else if(lo===left){
-      const x=westernPassage,door=northRoom.g.x
-      for(const [a,z] of [[lo,x-1.977],[x+1.977,door-.686],[door+.686,hi-4.791]])
+      // Leave both classrooms and the green stair doors clear of the skirting.
+      const [east,west]=northRooms.map(room=>room.door.x)
+      for(const [a,z] of [[lo,westernPassage-1.977],[westernPassage+1.977,greenEntry.x-1.131],
+        [greenEntry.x+1.131,west-.686],
+        [west+.686,east-.686],[east+.686,hi-4.791]])
         wall(h.f.sub((a+z)*.5,-course-1.584),z-a,true)
     }else wall(h.f.sub((lo+hi-4.791)/2,12.704,Math.PI),w-4.791,true)
     if(hi===right){
@@ -259,7 +269,8 @@ function corridor(ctx,h,lo,hi){
       // enclosed passage. The two flights climb in opposite directions.
       const stair=h.f.sub(hi-2.518,s*12.756,s<0?0:Math.PI)
       stairsBay(ctx,stair,y,3.784,'side',h.id===3)
-      zone(ctx.site,h,stair.sub(-s*1.126,-1.219),2.189,2.444,h.name+' · 东梯厅','lobby'+h.id)
+      // Reach the east vestibule across the full depth of the metal sill.
+      zone(ctx.site,h,stair.sub(-s*1.351,-1.219),2.696,2.444,h.name+' · 东梯厅','lobby'+h.id)
       const door=h.f.sub(right-.021,s*14.029,west)
       fireDoor(ctx,door,y,0x738a85)
       for(const [z,w] of [[12.569,.718],[15.234,.226]]){
@@ -268,7 +279,9 @@ function corridor(ctx,h,lo,hi){
         b.cub(post,0,y+.083,0,.314,.166,w+.017,base,M.metal)
       }
       b.cub(door,0,y+.002,-.103,2.18,.007,.341,base,M.hallFloor)
-      ctx.site.platform(...door(0,.117),2.162,.616,door.a,y)
+      // Meet the slab under the flight as well as the bridge lobby.
+      // Stopping at the metal jamb left 68 mm of bare ground.
+      ctx.site.platform(...door(0,.055),2.162,.824,door.a,y)
       const label=h.f.sub(right+.094,s*12.573,west)
       directory(b,label,y+2.003,'楼梯',.483)
       b.cub(stair,0,3.685,-.044,4.846,.323,.331,china,M.hallWall)
@@ -305,7 +318,7 @@ function middle(ctx,h){
   innerWing(ctx,h,left,right)
   if(h.id===2){
     corridor(ctx,h,left,right)
-    flatRoom(ctx,h,northRoom)
+    for(const plan of northRooms)flatRoom(ctx,h,plan)
   }
   else{
     corridor(ctx,h,left,gym-9)
@@ -325,9 +338,9 @@ function middle(ctx,h){
     const x0=a!==left||h.id===4?a:h.id===2?-128.518:boyaLanding
     const k=h.f.sub((x0+z)/2,s*16.724,s>0?0:Math.PI)
     if(a===left&&h.id===2){
-      // The right flight rises east, just beyond the fire cupboard.
+      // The flight rises north, sharing its landing with the west passage.
       const edge=x0+4.492
-      partition(ctx,h.f.sub((edge+z)/2,-16.724),z-edge,7.792,0,4.782,0xdfdfdb,M.smallTile)
+      if(z>edge)partition(ctx,h.f.sub((edge+z)/2,-16.724),z-edge,7.792,0,4.782,0xdfdfdb,M.smallTile)
       partition(ctx,h.f.sub((x0+edge)/2,-19.142),edge-x0,2.956,0,4.782,0xdfdfdb,M.smallTile)
     }else if(a===left&&h.id===3){
       // The shallow first flight under the west stair is a real recess.
@@ -336,7 +349,7 @@ function middle(ctx,h){
       partition(ctx,h.f.sub((x0+edge)/2,17.918),edge-x0,5.404,0,4.782,0xdfdfdb,M.smallTile)
     }else if(h.id===4||z===right){
       const rear=a===left
-      const clear=rear?4.736:5.131,indent=rear?3.19:4.424
+      const clear=rear?4.736:5.131,indent=rear?5.711:h.id===4?5.897:4.424
       const sign=rear||s>0?-1:1
       partition(ctx,k.sub(sign*clear/2,0),z-x0-clear,7.792,0,4.782,0xdfdfdb,M.smallTile)
       partition(ctx,k.sub(-sign*(z-x0-clear)/2,indent/2),clear,7.792-indent,0,4.782,0xdfdfdb,M.smallTile)
@@ -441,6 +454,10 @@ function terrace(ctx,h){
 }
 
 export function teachingFloor(ctx,h){
+  // Keep one pedestrian route along each real gallery centreline. The
+  // doors at the two ends of the stair halls open across the aisle edges.
+  const aisles=ctx.site.walkAisles??=[]
+  for(const side of [-1,1])aisles.push({z:h.z+side*course,left:-181.9,right:-47.419})
   eastHall(ctx,h)
   westHall(ctx,h)
   for(const rear of [false,true]){

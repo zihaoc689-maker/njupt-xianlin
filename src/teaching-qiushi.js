@@ -5,13 +5,13 @@ import {flags} from './teaching-flags.js'
 import {decal,relief} from './identity.js'
 import {castLetter} from './lettering.js'
 import {point,stoneSteps,alloy} from './route-facade.js'
-import {halls,names} from './teaching-plan.js'
-import {cycad} from './teaching-qiushi-props.js'
+import {halls,names,zone} from './teaching-plan.js'
+import {cycad,northPrint,northMachines,westApron} from './teaching-qiushi-props.js'
 import {parked} from './cycle-parking.js'
 import {place} from './details.js'
 import {atrium,elevator,stairsBay} from './teaching-foyers.js'
 import {gallery,garden} from './teaching-court.js'
-import {china,base,west,finish,pool,slab,canopy,partition,skirting,pillar,luminaire,tubeLight,blueDoor,glassBank,exitPanel} from './teaching-kit.js'
+import {china,base,west,finish,pool,slab,canopy,partition,skirting,pillar,luminaire,hallCamera,tubeLight,blueDoor,glassBank,exitPanel} from './teaching-kit.js'
 import {chalkboard,classArrow,bin,washTools,caution} from './teaching-objects.js'
 
 // The glazed poster by the lime stripe has two rows of gold on a pale
@@ -84,9 +84,18 @@ function mapDisplay(ctx,p,y){
 
 // The 1F teaching rooms at Qiushi use pale blue single leaves, short
 // four-light transoms and paired door stops. The store doors are solid.
-function classroom(ctx,g,y,lit=true,tone=lit?0x86a7c1:0x627f99){
+function classroom(ctx,g,y,lit=true,tone=lit?0x6ec2e5:0x5997b2){
   blueDoor(ctx,g,y,false,'',lit,tone)
   ctx.b.near(37,()=>{
+    // The paint continues around the jambs and the slim bead of the
+    // vision panel. The outer frame is a shade darker than the leaf.
+    const b=ctx.b,c=0x548099
+    for(const s of [-1,1]){
+      b.cub(g,s*.469,y+1.146,.112,.066,2.291,.017,c,M.metal)
+      b.cub(g,s*.115,y+1.638,.089,.019,.703,.014,tone,M.schoolDoor)
+    }
+    b.cub(g,0,y+2.278,.111,.997,.061,.016,c,M.metal)
+    b.cub(g,0,y+1.302,.109,.241,.023,.019,c,M.metal)
     for(const u of [.517,.608]){
       const tip=point(g,u,y+.991,.103)
       ctx.b.rod(point(g,u,y+.991,.011),tip,.032,0x363a3e,8,.039)
@@ -98,7 +107,7 @@ function transom(ctx,g,y,scale=1,lit=true){
   place(ctx,'school:qiushi-glass'+lit,g,y+2.522,(b,f)=>{
     b.cub(f,0,0,.027,2.572,.803,.083,0x485d73,M.metal)
     for(const j of [-1.5,-.5,.5,1.5]){
-      b.face(f,.617*j,0,.074,.579,.693,lit?0xe6edf6:0x97a1c1,M.studyGlass)
+      b.face(f,.617*j,0,.074,.579,.693,lit?0xe6edf6:0x8498e3,M.studyGlass)
       b.cub(f,.617*j,.364,.078,.605,.035,.051,0x8595a2,M.metal)
       if(j<1)b.cub(f,.617*(j+.5),0,.082,.041,.711,.048,0x5e7080,M.metal)
     }
@@ -109,6 +118,21 @@ function transom(ctx,g,y,scale=1,lit=true){
 function washCorner(ctx,h){
   const {b}=ctx,y=h.level,g=h.f.sub(-70.208,-9.125,Math.PI)
   washTools(ctx,g,y)
+  // 15.4–15.9 s, just inside the grass return by the taps.
+  b.near(26,()=>{
+    const z=y-.114
+    for(const [k,x] of [-67.846,-68.411].entries()){
+      const [px,pz]=h.f(x,-8.964-k*.173),r=k?.066:.123,t=z+r*1.65
+      b.post(px,pz,z-.005,t,r*.736,k?0x887045:0xb16445,11,r,M.ceramic)
+      b.post(px,pz,t-.026,t+.008,r*1.079,0xcf815b,11,r*1.093,M.ceramic)
+      b.post(px,pz,t+.007,t+.009,r*.938,0x473827,11)
+      if(!k)for(let i=0;i<7;i++){
+        const a=i*2.391
+        b.rod([px,t,pz],[px+Math.cos(a)*.076,t+.107+.054*Math.sin(i),pz+Math.sin(a)*.076],
+          .011,0x52793b,5,.029)
+      }
+    }
+  })
   // The small blue bin and the bags on the opposite return both sit out
   // of the travel lane, under the garden side of a tiled column.
   for(const side of [-1,1]){
@@ -123,6 +147,7 @@ function washCorner(ctx,h){
       }
       b.cub(q,.021,y+.174,.409,.307,.333,.286,0xac352b,M.panel)
       b.cub(q,.021,y+.229,.409,.329,.049,.294,china,M.panel)
+      ctx.site.block(...q(.021,.409),.329,.294,q.a,'prop',y+.341)
     }
   }
 }
@@ -139,13 +164,13 @@ function flagHall(ctx,h){
   skirting(b,back.sub(0,.055),5.327,y,false)
   b.cub(back,1.718,y+1.337,.105,.564,.791,.11,0x7b8180,M.metal)
   b.face(back,1.718,y+1.337,.166,.497,.719,0xbec1b7,M.panel)
-  b.cub(q,0,2.952,.092,2.352,5.426,.192,0xd4bda4,M.limestone)
+  b.cub(q,0,2.952,.092,2.352,5.426,.192,0xe8c7b7,M.limestone)
   b.cub(q,0,4.201,.191,2.363,.021,.023,0x887261,M.metal)
-  b.cub(q,0,5.683,.133,2.353,2.911,.181,0xdbc7ac,M.limestone)
+  b.cub(q,0,5.683,.133,2.353,2.911,.181,0xe8c9ba,M.limestone)
   relief(b,q,0,5.399,.234,1.587)
   for(const [j,c] of [...'厚德弘毅求是笃行'].entries()){
     castLetter(b,q,(j%2-.5)*.662,3.429-Math.floor(j/2)*.654,.249,.678,.686,.048,
-      c,0xf1e9d6,0x84735f,{size:39,font:kai})
+      c,0xd5d0c4,0x927c6c,{size:39,font:kai})
   }
   b.cub(q,0,y+.096,.173,5.352,.191,.194,0xc9b08f,M.limestone)
   b.cub(q,0,y+.006,2.883,5.397,.012,3.934,0x7c3629,M.canvas)
@@ -214,7 +239,7 @@ function flagHall(ctx,h){
       // floor seam where the flag hall gives way to the bamboo gallery.
       for(const x of [.295,-1.596])transom(ctx,wall.sub(x,0),y,.661,false)
       chalkboard(b,wall.sub(.351,0),y,.596)
-      for(const x of [-3.168,-5.281])classroom(ctx,wall.sub(x,0),y,true,0x435670)
+      for(const x of [-3.168,-5.281])classroom(ctx,wall.sub(x,0),y,true,0x427994)
       firePanel(ctx,wall.sub(-4.212,0),y)
       transom(ctx,wall.sub(-7.041,0),y,.782)
       chalkboard(b,wall.sub(-6.719,0),y,.662)
@@ -236,20 +261,15 @@ function flagHall(ctx,h){
     if(s>0){
       stairsBay(ctx,wall.sub(4.937,0),y,3.983,false)
       partition(ctx,wall.sub(7.917,-.083),1.121,.167,y)
-      // A pale blue machine against the right wall under the stair.
-      const q=wall.sub(6.674,-.874,-west)
-      b.cub(q,0,y+1.017,0,1.392,2.036,.671,0x9cbdce,M.metal)
-      for(let u of [-.336,.336]){
-        b.cub(q,u,y+1.293,.343,.595,1.337,.063,0x354151,M.metal)
-        b.cub(q,u,y+.504,.376,.495,.142,.042,0x32404b,M.panel)
-        b.cub(q,u+.213,y+1.153,.394,.052,.113,.034,0x90dbe0,M.schoolLight)
-      }
-      b.label(corner,0,y+1.427,.118,.463,.648,'禁止吸烟',0x9c3932,{size:23,vert:true,bg:'#f5f3ed'})
+      northPrint(ctx,g.sub(10.301,.113,Math.PI),y)
+      northMachines(ctx,wall.sub(6.816,-.837,-west),y)
+      cycad(ctx,wall.sub(5.923,-1.781,-1.41),y,.729)
     }else{
       // The red-framed display ends before the dark south recess. Its
       // side wall is set back, with tall and short cycads along the wall.
       const bay=wall.sub(-5.037,-2.174)
-      slab(ctx,bay,4.78,4.334,y,0xbcbab3,M.schoolCourt)
+      slab(ctx,bay.sub(0,-.0745),4.78,4.185,y,0xbcbab3,M.schoolCourt)
+      zone(site,h,bay,4.78,4.334,names[1],'lobby1')
       canopy(ctx,bay,4.778,4.337,3.944,4.113)
       partition(ctx,wall.sub(-5.037,-4.277),4.781,.146,y,3.973)
       for(let k of [-1,1])partition(ctx,bay.sub(2.297*k,0),.175,4.338,y,3.964)
@@ -280,11 +300,20 @@ function southLanding(ctx,end,y){
     skirting(b,end.sub((a+z)/2,.002),z-a,y)
   }
   back(-4.482,-1.492)
+  // The classroom wall is nearer than the store and the lift. Its
+  // short return becomes visible on approach to the south gallery.
+  const front=end.sub(-3.313,.358)
+  partition(ctx,front,2.34,.714,y,3.793)
+  skirting(b,front.sub(0,.36),2.345,y)
+  const jamb=end.sub(-2.141,.352,west)
+  skirting(b,jamb,.716,y)
+  b.cub(jamb,.128,y+1.04,.016,.083,.118,.03,0xc7c6b3,M.panel)
   back(-.457,2.655,1.54)
-  elevator(ctx,end.sub(1.107,0),y)
-  classroom(ctx,end.sub(-3.81,0),y,false)
-  b.label(end,-3.81,y+2.414,.031,.33,.096,'1-105',0x374955,{bg:'#eae9e5',size:18})
-  classArrow(b,end.sub(-2.857,0),y,'101-105',false)
+  elevator(ctx,end.sub(1.107,0),y,true,true)
+  const room=end.sub(-3.81,.717)
+  classroom(ctx,room,y,true,0x6098b0)
+  b.label(room,0,y+2.414,.031,.33,.096,'1-105',0xffffff,{bg:'#eae9e5',fg:'#5f5651',size:22})
+  classArrow(b,end.sub(-2.857,.718),y+.158,'101-105',false)
   const store=end.sub(-.975,0)
   b.cub(store,0,3.214,-.14,1.041,1.506,.284,china,M.hallWall)
   b.cub(store,0,y+.01,-.781,1.057,.044,1.578,0x948e81,M.hallFloor)
@@ -294,16 +323,18 @@ function southLanding(ctx,end,y){
   }
   b.cub(store,0,y+2.208,0,1.112,.071,.14,0x344758,M.metal)
   b.cub(store,0,y+1.168,-1.592,1.068,2.322,.17,0x91938b,M.hallWall)
-  const leaf=store.sub(-.471,-.037,1.211).sub(.47,0)
-  b.cub(leaf,0,y+1.081,0,.944,2.155,.054,0x536e83,M.schoolDoor)
+  const leaf=store.sub(-.471,-.037,1.361).sub(.47,0)
+  b.cub(leaf,0,y+1.081,0,.944,2.155,.054,0x55849b,M.schoolDoor)
   b.cub(leaf,0,y+1.574,.036,.193,.649,.035,0x35425b,M.glass)
   b.cub(leaf,.397,y+1.031,.089,.109,.089,.117,alloy,M.metal)
   // Racks, buckets and the colour-coded cleaning cloths visible in the gap.
-  b.rod(point(store,-.51,y+1.823,-1.312),point(store,.51,y+1.823,-1.312),.024,alloy,7)
+  for(const v of [-1.33,-.93,-.53])b.rod(point(store,-.51,y+1.823,v),point(store,.51,y+1.823,v),.019,alloy,8)
+  b.post(...store(.146,-.609),y+.03,y+.674,.154,0x9d9b94,14,.168,M.metal)
+  b.post(...store(.146,-.609),y+.67,y+.735,.175,0x353536,14,.144,M.metal)
   for(const [k,c] of [0x6f8172,0xab9d65,0x888c6c,0xbab492,0x858c99].entries()){
-    const u=(k-2)*.185
-    b.cub(store,u,y+1.553,-1.312,.159,.587,.113,c,M.canvas)
-    b.cub(store,u+.039,y+1.477,-1.249,.049,.425,.032,c,M.canvas)
+    const u=(k-2)*.185,v=k===2?-.53:k%2?-.93:-1.33
+    b.cub(store,u,y+1.553,v,.159,.587,.113,c,M.canvas)
+    b.cub(store,u+.039,y+1.477,v+.063,.049,.425,.032,c,M.canvas)
   }
   for(const [i,c] of [0x475875,0x8c776e,0x4a67a3].entries()){
     b.post(...store(.251*(i-1),-1.022+i*.166),y+.024,y+.388,.104,c,8,.156,M.panel)
@@ -328,6 +359,10 @@ function southLanding(ctx,end,y){
   partition(ctx,post,.387,.629,y,3.775)
   b.cub(post,0,y+.073,0,.427,.146,.664,base,M.metal)
   b.cub(post,0,y+.006,0,.843,.015,1.053,base,M.hallFloor)
+  const side=post.sub(-.196,0,-west)
+  b.cub(side,0,y+1.827,.013,.494,1.026,.027,0x6998c6,M.metal)
+  b.face(side,0,y+1.806,.032,.43,.863,0xe1e5db,M.panel)
+  b.cub(side,.247,3.471,.048,.084,.139,.081,0xb9b48e,M.metal)
   luminaire(ctx,end.sub(.446,2.572),3.755,.747)
 }
 
@@ -341,7 +376,7 @@ function lastBay(ctx,h){
   const side=g.sub(2.259,-1.868,west)
   skirting(b,side,3.709,y)
   for(let s of [-1,1]){
-    const q=g.sub(s*.911-.419,0),tone=s<0?0x91a9b7:0x999488
+    const q=g.sub(s*.911-.419,0),tone=s<0?0x80abc0:0xa69e97
     b.cub(q,0,y+1.106,.032,1.051,2.211,.069,0x414e57,M.metal)
     b.cub(q,0,y+1.068,.065,.907,2.137,.047,tone,M.schoolDoor)
     b.cub(q,-.344,y+1.027,.121,.061,.249,.049,alloy,M.metal)
@@ -395,7 +430,7 @@ function firePanel(ctx,g,y){
 
 function returnHall(ctx,h){
   const {b}=ctx,g=h.f.sub(-76.169,0),y=h.level,w=8.962
-  finish(ctx,h,g,w,26.64,'教一 · 西厅','lobby1',.767)
+  finish(ctx,h,g,w,26.64,'教一 · 西厅','lobby1',.767,false,0xeadcb2)
   canopy(ctx,g,w,26.64,3.768,4.619)
   lastBay(ctx,h)
   for(let s of [-1,1]){
@@ -436,10 +471,13 @@ function returnHall(ctx,h){
   }
   const face=g.sub(-4.42,0,-west)
   pool(ctx,face.sub(0,1.254),5.501,1.472,.446)
-  glassBank(ctx,face,7.261,y,3.754,0x244488,2.571,true)
+  glassBank(ctx,face,7.261,y,3.754,0x244488,2.571,true,-west+.024,0xadd8dd)
+  b.cub(face,0,y+.007,-.058,7.277,.014,.203,base,M.granite)
   stoneSteps(ctx,face.sub(0,.426),7.35,.728,y+.056,2,-.056)
-  for(const [j,d] of [-2.887,1.597,2.762].entries()){
-    const q=face.sub(d,1.486+.086*j,j===1?-1.421:.543+.047*j)
+  westApron(ctx,face)
+  const nearGlass=[[-3.096,1.697,.762],[2.126,2.028,-1.421],[4.032,1.769,.796]]
+  for(const [j,pose] of nearGlass.entries()){
+    const q=face.sub(...pose)
     const ground=ctx.site.floor(...q())
     parked(ctx,q.x,ground,q.z,q.a,.984,j===0?4:5)
     if(j===1){
@@ -453,6 +491,14 @@ function returnHall(ctx,h){
     }
     ctx.site.block(...q(),.381,1.846,q.a,'prop',1.12)
   }
+  for(const s of [-1,1])for(let j=0;j<3;j++){
+    // The path slopes slightly north as it continues west. Keep the
+    // front wheels outside the path on both sides of the yellow box.
+    const q=face.sub(s*(3.926+.018*j)-.04*j,3.122+.869*j+.112*s,-s*(1.461+.093*j))
+    parked(ctx,q.x,ctx.site.floor(...q()),q.z,q.a,.971,[2,4,0,5,1,3][j+(s<0?3:0)])
+    ctx.site.block(...q(),.471,1.846,q.a,'prop',1.12)
+  }
+  hallCamera(b,g.sub(-.825,7.874,-.871))
   westStair(ctx,g,y)
   exitPanel(b,g.sub(-4.211,0,west),3.254)
 }
@@ -565,7 +611,7 @@ export function qiushiInside(ctx,westFrame){
       for(const u of [.833,8.549])chalkboard(b,g.sub(u,0),y,u===.833?.703:.675)
       // Pass two closely spaced leaves, then the debate notice. The
       // fire cupboard comes only after the change of floor material.
-      for(let x of [-8.831,-10.674])classroom(ctx,g.sub(x,0),y,true,0x48617a)
+      for(let x of [-8.831,-10.674])classroom(ctx,g.sub(x,0),y,true,0x5189a2)
       transom(ctx,g.sub(-12.457,0),y,.884)
       chalkboard(b,g.sub(-11.946,0),y+.119,.628,true)
       b.cub(g,-13.832,y+.004,1.673,.233,.011,3.397,base,M.hallFloor)

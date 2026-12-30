@@ -230,18 +230,32 @@ try{
  else await click(mode)
  if(mode==='#rides')await p.selectOption('#runFilter','141809')
  await click('#playFilm')
- await p.waitForFunction(()=>document.querySelector('video').currentTime>.05)
+ await p.waitForFunction(()=>{
+   const v=document.querySelector('video')
+   return v.readyState>=2&&!v.seeking&&!v.paused&&v.currentTime>.05
+ })
  const info=await p.locator('video').evaluate(v=>[v.videoWidth,v.videoHeight,v.duration])
  console.log('MP4',info)
  assert.deepEqual(info.slice(0,2),[1280,720])
- assert.equal(info[2],({'#pairs':60,'#night':74.4,'#east':92.1,'#grove':200.7,'#track-walk':216.6,'#teaching':duration,'#third':77.1,'#rides':180})[mode])
+ assert.equal(info[2],({'#pairs':60,'#night':74.4,'#east':92.1,'#grove':200.7,'#track-walk':216.6,'#teaching':60,'#third':77.1,'#rides':180})[mode])
  assert.equal(await p.locator('#seekFilm').isVisible(),mode!=='#pairs')
  if(mode==='#teaching'){
+   assert.match(await text('#playFilm'),/一分钟集锦/)
+   assert.match(await text('#seekFilm'),/长片/)
+   assert.equal(await p.locator('video').getAttribute('src'),'web/teaching-minute.mp4')
    await click('#seekFilm')
    await p.waitForFunction(t=>{
      const v=document.querySelector('video')
-     return !v.seeking&&v.currentTime>=t-.02&&v.currentTime<t+2&&!v.paused
+     return v.readyState>=2&&!v.seeking&&v.currentTime>=t-.02&&v.currentTime<t+2&&!v.paused
    },teachingCue['t3-red'])
+   assert.equal(await p.locator('video').evaluate(v=>v.duration),duration)
+   assert.equal(await text('#seekFilm'),'返回短片')
+   await click('#seekFilm')
+   await p.waitForFunction(()=>{
+     const v=document.querySelector('video')
+     return v.readyState>=2&&v.duration===60&&v.currentTime>.05&&v.currentTime<3&&!v.paused
+   })
+   assert.equal(await p.locator('video').getAttribute('src'),'web/teaching-minute.mp4')
  }
  if(mode==='#rides'){
    assert.equal(await text('#seekFilm'),'定位到 00:15')

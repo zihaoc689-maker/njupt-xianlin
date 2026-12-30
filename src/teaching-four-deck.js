@@ -1,18 +1,19 @@
 import {M} from './mesh.js'
 import {place} from './details.js'
 import {schoolRow} from './teaching-study.js'
-import {gymFour,courtDoors,terraceEdge} from './teaching-plan.js'
+import {gymFour,courtDoors,terraceEdge,fourthOpening} from './teaching-plan.js'
 import {china,west,partition,canopy,slab,luminaire,pool,vents} from './teaching-kit.js'
 
 const trim=0x676b74,cream=0xf7f1d7
 // The purple curtains hang behind the frame. The centre of the first
 // window is drawn aside, revealing the room at 65.3 s in 2ef2ebef.
-function drape(b,f,open){
-  const count=open?5:10
+function drape(b,f,style){
+  const count=style===2?5:10
+  const edge=style?0x637ef5:0x8e8acb,inside=style?0x4059c6:0x7978b9
   for(const s of [-1,1]){
     for(let i=0;i<count;i++){
       const u=s*(1.8-i*.187),fold=i%2===0
-      b.cub(f,u,1.493,-.172+(fold?.039:0),.191,2.827,.056,fold?0x8e8acb:0x7978b9,M.studyGlass,s*(fold?.24:-.19))
+      b.cub(f,u,1.493,-.172+(fold?.039:0),.191,2.827,.056,fold?edge:inside,M.studyGlass,s*(fold?.24:-.19))
     }
   }
   b.cub(f,0,2.978,-.187,3.915,.153,.328,china,M.panel)
@@ -30,9 +31,9 @@ function frame(b,f){
 }
 
 export function blueSash(ctx,q,y,style){
-  const {b,clear}=ctx,open=style===2
+  const {b,clear}=ctx
   place(ctx,'school:four-sash',q,y,frame,125,1,1,1,false)
-  place(ctx,'school:four-drape'+(open?'-open':''),q,y,(batch,f)=>drape(batch,f,open),131,1,1,1,false)
+  place(ctx,'school:four-drape'+style,q,y,(batch,f)=>drape(batch,f,style),131,1,1,1,false)
   if(style)clear.face(q,0,y+1.474,.014,3.804,2.873,0xa4a2be,M.clear)
   else b.face(q,0,y+1.467,-.234,3.826,2.871,0x434563,M.panel)
 }
@@ -111,7 +112,7 @@ function condenser(b,f,tall){
   }
 }
 
-function condenserRow(ctx,g,y,units){
+export function condenserRow(ctx,g,y,units){
   const {site,b}=ctx
   const w=units.length*.923
   for(const [j,n] of units.entries()){
@@ -131,10 +132,15 @@ export function fourthDeck(ctx,h,end,lo,hi){
   // the rear wall to avoid blocking the desks and their light.
   partition(ctx,h.f.sub((lo+roomStart)/2,(edge-6.323)/2),roomStart-lo,edge+6.323,0,4.71,china,M.smallTile)
   partition(ctx,h.f.sub((split+a)/2,-7.692),a-split,3.238,0,4.71,china,M.smallTile)
-  partition(ctx,h.f.sub((hi+z)/2,center),hi-z,full,0,4.71,china,M.smallTile)
+  const {x,width,depth,z:mouth}=fourthOpening
+  const westEdge=x-width/2-.126,eastEdge=x+width/2+.126
+  const back=mouth+depth
+  for(const [l,r] of [[z,westEdge],[eastEdge,hi]])partition(ctx,h.f.sub((l+r)/2,center),r-l,full,0,4.71,china,M.smallTile)
+  partition(ctx,h.f.sub(x,(edge+back)/2),eastEdge-westEdge,edge-back,0,4.71)
   classroom(ctx,h,roomStart,a,(hi-lo)/10)
   const d=edge+2.044+.044,p=h.f.sub(gymFour,edge-d/2)
-  slab(ctx,p,18,d,y,0x949592,M.schoolDeck)
+  // The interior terrazzo finishes 108 mm beyond the door centre.
+  slab(ctx,p.sub(0,.076),18,d-.152,y,0x949592,M.schoolDeck)
   // The recess runs up the full height of the elevation. Only the
   // shallow head projects over the glazed doors on the ground floor.
   canopy(ctx,courtDoors.g.sub(0,.254),18,.539,3.876,4.79)

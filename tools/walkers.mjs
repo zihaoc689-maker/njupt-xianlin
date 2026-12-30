@@ -6,7 +6,7 @@ import {S,segmentDistance} from '../src/math.js'
 export function traffic(ctx){
   const {site}=ctx,actors=schedule(ctx)
   let steps=0,wheels=0,cycleLength=0
-  const routes=new Set(),east=new Set(),halls=new Map()
+  const routes=new Set(),east=new Set(),halls=new Map(),incoming=new Map()
   const loc=(x,z)=>Math.round(x/S+1180)+','+Math.round(z/S+3000)
   for(const actor of actors){
     const {path,d,cycle,speed}=actor
@@ -16,8 +16,18 @@ export function traffic(ctx){
     // projected shield. The stop and remount are timed in meilan.mjs.
     const probe={...actor,start:0,stopAt:null}
     if(cycle)cycleLength+=d
-    if(actor.teaching)halls.set(actor.teaching,(halls.get(actor.teaching)||0)+1)
-    for(let m=0;m<d;m+=.148){
+    // Compare the second student loop against the whole first one.
+    // Independent walking speeds can bring two students together anywhere.
+    const opposite=incoming.get(actor.teaching)
+    if(actor.teaching){
+      halls.set(actor.teaching,(halls.get(actor.teaching)||0)+1)
+      if(!opposite)incoming.set(actor.teaching,path.slice(1).map(([u,v],i)=>{
+        const [x,z]=path[i],dx=u-x,dz=v-z
+        return {x,z,dx,dz,inv:1/(dx*dx+dz*dz)}
+      }))
+    }
+    const step=actor.teaching?.02:.148
+    for(let m=0;m<d;m+=step){
       const [x,z,yaw]=position(probe,m/speed)
       if(cycle){
         wheels++
@@ -45,6 +55,7 @@ export function traffic(ctx){
         if(actor.teaching){
           assert(site.valid(x,z,.39),'Narrow student path at '+[x,z])
           assert.equal(site.floor(x,z),actor.teaching===1?.235:.528)
+          if(opposite)assert(!opposite.some(q=>segmentDistance(x,z,q)<.64),'Students meet too closely at '+[x,z])
         }
         assert(site.valid(x,z,.244),'Obstructed student route '+loc(x,z))
         if(z< -330&&z> -390&&x>113&&x<142&&d>620)east.add(path)

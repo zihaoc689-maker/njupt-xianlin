@@ -1,3 +1,4 @@
+import {boyaPier} from './teaching-plan.js'
 import {glassBank} from './teaching-kit.js'
 import {stoneSteps} from './route-facade.js'
 import {rng} from './math.js'
@@ -57,9 +58,19 @@ function entrance(ctx,f,no){
     }
   }
   for(let j=-1;j<=1;j++){
-    const g=f.sub(j*7.976,.227),w=7.092
+    const g=f.sub(j*boyaPier.z,.227),w=7.092
     if(no!==5){
-      glassBank(ctx,g,w,.528,3.48,0xcedeeb,j?0:2.71,!j)
+      if(no===3&&j===1){
+        // The pier beside the window seats goes right through to the
+        // outside. Terminate both banks and their printed bands here.
+        const jamb=.236,side=(w-boyaPier.span)/2-jamb
+        for(const s of [-1,1]){
+          const q=g.sub(s*(w-jamb)/2,0)
+          b.cub(q,0,1.971,0,jamb+.008,3.101,.266,white,M.smallTile)
+          site.block(...q(),jamb,.266,g.a,'column',3.48)
+          glassBank(ctx,g.sub(s*(boyaPier.span+side)/2,0),side,.528,3.48,0xcedeeb,0)
+        }
+      }else glassBank(ctx,g,w,.528,3.48,0xcedeeb,j?0:2.71,!j,Math.PI/2-.087,no===4&&j?0xc4d3d8:0xcedeeb)
       for(const s of [-1,1])b.cub(g,s*3.722,1.976,0,.367,3.06,.31,white,M.smallTile)
       continue
     }
@@ -89,9 +100,12 @@ function entrance(ctx,f,no){
   b.cub(pad,0,-.021,0,23.999,.17,1.753,0xb9bab4,M.granite)
   site.platform(...pad(),24,1.754,pad.a,.064)
   if(no!==5){
-    b.cub(f,0,.23,.154,25.06,.596,.322,0xaaa9a0,M.granite)
-    site.platform(...f(0,.157),25.06,.314,f.a,.528)
-    stoneSteps(ctx,f.sub(0,.819),7.164,1.014,.464,3,.064)
+    // The lobby tile ends at this frame. Match the granite to the same
+    // plane and abut the top tread without drawing over the lobby floor.
+    const sill=.314
+    b.cub(f,0,.23,sill/2,25.06,.596,sill,0xaaa9a0,M.granite)
+    site.platform(...f(0,sill/2),25.06,sill,f.a,.528)
+    stoneSteps(ctx,f.sub(0,sill+.507),7.164,1.014,.464,3,.064)
   }
   if(no===5){
     castLetter(b,f,0,7.942,.811,.904,7.286,.086,'化生学科楼',blue,0x526379,{vert:true,size:52,space:.271})

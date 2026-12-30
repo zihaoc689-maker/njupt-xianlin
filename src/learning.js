@@ -99,8 +99,9 @@ export function terraces(ctx,f,landing){
   for(let j=0;j<5;j++){
     const z=tierZ(j),top=height(j)
     b.cub(f,0,top*.5,z,16.744,top,pitch,0xd5c4ac,M.wood)
-    site.platform(...f(0,z),16.744,pitch,f.a,top)
-    b.cub(f,0,top-.011,z-pitch/2+.019,16.748,.027,.043,0x867861,M.metal)
+    // The side trims also carry the two aisles beside the seats.
+    site.platform(...f(0,z),17.351,pitch,f.a,top)
+    b.cub(f,0,top-.011,z-pitch/2+.0215,16.748,.027,.043,0x867861,M.metal)
     for(let s of [-1,1]){
       b.cub(f,s*1.163,top+.003,z,.039,.006,pitch-.037,0xd1ad75,M.metal)
       b.cub(f,s*1.04,top-.043,z-pitch/2-.007,.121,.027,.021,0xffdc7b,M.light)
@@ -110,10 +111,11 @@ export function terraces(ctx,f,landing){
   b.cub(f,0,lo/2,end+.262,17.239,lo,.524,0xc4b099,M.wood)
   site.platform(...f(0,end+.262),17.239,.524,f.a,lo)
   const pp=(x,y,z)=>{const [u,v]=f(x,z);return [u,y,v]}
-  b.quad(pp(-8.372,lo,end),pp(8.372,lo,end),pp(8.372,hi,start),pp(-8.372,hi,start),0xc4b099,M.wood,[0,0,16.744,0,16.744,end-start,0,end-start])
-  site.platform(...f(0,(start+end)*.5),16.744,end-start,f.a,hi,lo)
+  const span=17.239,r=span/2
+  b.quad(pp(-r,lo,end),pp(r,lo,end),pp(r,hi,start),pp(-r,hi,start),0xc4b099,M.wood,[0,0,span,0,span,end-start,0,end-start])
+  site.platform(...f(0,(start+end)*.5),span,end-start,f.a,hi,lo)
   for(let s of [-1,1]){
-    const x=8.372*s
+    const x=r*s
     b.tri(pp(x,hi,start),pp(x,lo,end),pp(x,lo,start),0xb79973,M.wood)
     for(let j=0;j<5;j++)b.cub(f,s*8.523,height(j)*.5,tierZ(j),.305,height(j),pitch,0xa38567,M.wood)
   }

@@ -1,5 +1,5 @@
 import {M} from './mesh.js'
-import {courtDoors} from './teaching-plan.js'
+import {gymDepth,courtDoors} from './teaching-plan.js'
 import {stoneSteps,alloy} from './route-facade.js'
 import {place} from './details.js'
 import {slab,west,skirting,partition,luminaire,glassBank,canopy,finish,pool,vents,pillar} from './teaching-kit.js'
@@ -8,23 +8,23 @@ import {caution,fireCase} from './teaching-objects.js'
 
 const iron=0x51575b,wood=0xddad56
 
-export function schoolRow(b,g,paint=wood,face=0xeabe6a,top=0xf1c276){
-  const pale=paint!==wood
-  for(const u of [-1.454,0,1.454]){
+export function schoolRow(b,g,paint=wood,face=0xeabe6a,top=0xf1c276,count=5){
+  const pale=paint!==wood,trim=(5-count)*.662,leg=1.454-trim/2
+  for(const u of [-leg,0,leg]){
     b.cub(g,u,.336,0,.067,.663,.107,iron,M.metal)
     b.cub(g,u,.304,.502,.043,.596,.061,iron,M.metal)
     b.cub(g,u,.041,.194,.081,.063,.825,iron,M.metal)
     b.cub(g,u,.675,-.008,.151,.066,.282,silver,M.metal)
     for(const z of [-.173,.56])b.cub(g,u,.013,z,.087,.023,.094,0x343330,M.metal)
   }
-  b.cub(g,0,.731,0,3.432,.058,.386,top,M.wood)
-  b.cub(g,0,.521,-.141,3.355,.357,.047,paint,M.wood)
-  b.cub(g,0,.695,-.166,3.368,.028,.046,0xc2a168,M.wood)
-  b.cub(g,0,.652,.049,3.329,.032,.242,silver,M.metal)
-  b.cub(g,0,.679,.152,3.335,.027,.038,iron,M.metal)
-  b.cub(g,0,.409,.369,3.292,.047,.069,silver,M.metal)
-  for(let j=-2;j<=2;j++){
-    const q=j*.662
+  b.cub(g,0,.731,0,3.432-trim,.058,.386,top,M.wood)
+  b.cub(g,0,.521,-.141,3.355-trim,.357,.047,paint,M.wood)
+  b.cub(g,0,.695,-.166,3.368-trim,.028,.046,0xc2a168,M.wood)
+  b.cub(g,0,.652,.049,3.329-trim,.032,.242,silver,M.metal)
+  b.cub(g,0,.679,.152,3.335-trim,.027,.038,iron,M.metal)
+  b.cub(g,0,.409,.369,3.292-trim,.047,.069,silver,M.metal)
+  for(let j=0;j<count;j++){
+    const q=(j-(count-1)/2)*.662
     b.cub(g,q,.452,.399,.583,.058,.341,pale?0xe9d6aa:0xe3b261,M.wood)
     b.cub(g,q,.722,.576,.586,.317,.046,face,M.wood)
     b.cub(g,q,.527,.537,.041,.258,.044,alloy,M.metal)
@@ -100,8 +100,9 @@ function pullFrame(b,g){
 
 export function exercise(ctx,h,g,w){
   const {b,site}=ctx,y=h.level,lit=h.id===4
-  finish(ctx,h,g,w,18.368,lit?'教四 · 健身厅':'教三 · 健身厅',lit?'gym4':'gym3',lit?.802:.102,true)
-  canopy(ctx,g,w,18.368,3.881,4.505)
+  finish(ctx,h,g,w,gymDepth,lit?'教四 · 健身厅':'教三 · 健身厅',lit?'gym4':'gym3',lit?.802:.102,true,
+    lit?0xd5c5a5:0xbdbbb6,lit?M.gymStone:M.schoolCourt)
+  canopy(ctx,g,w,gymDepth,3.881,4.505)
   const windows=g.sub(0,9.076)
   if(lit){
     // 22.9 s looks south across the floor, 69.5 s looks back through
@@ -144,9 +145,10 @@ export function exercise(ctx,h,g,w){
     for(const k of [.84,1.441])b.cub(front,u+s*.121,y+k,-.049,.043,.039,.121,alloy,M.metal)
   }
   if(!lit){
-    const p=front.sub(0,1.109)
-    slab(ctx,p,w,2.007,y,0xa6a7a3,M.schoolCourt)
-    stoneSteps(ctx,front.sub(0,3.426),16.437,2.627,y+.057,7,-.057,0xa7a59b)
+    const run=2.627,steps=3.426,inner=gymDepth/2-9.076,outer=steps-run/2
+    const p=front.sub(0,(inner+outer)/2)
+    slab(ctx,p,w,outer-inner,y,0xa6a7a3,M.schoolCourt)
+    stoneSteps(ctx,front.sub(0,steps),16.437,run,y+.057,7,-.057,0xa7a59b)
     gymPortal(ctx,front,y)
     canopy(ctx,p,w,2.46,3.887,4.548)
     for(const s of [-1,1]){

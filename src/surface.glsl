@@ -291,9 +291,9 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
     ao*=.83+.17*smoothstep(.1,3.,vWorld.y);
     break;
   }
-  case 134: case 140: case 141: {
+  case 134: case 140: case 141: case 142: {
     bool granite=k!=134;
-    vec2 tile=st/(granite?vec2(.905,.761):vec2(.604));
+    vec2 tile=st/(k==142?vec2(.798):granite?vec2(.905,.761):vec2(.604));
     float seam=lineGrid(tile,vec2(granite?.0042:.0023));
     vec2 r=texture2D(uRoad,st*.416).rg;
     float fleck=(r.x-r.y)*.263;
@@ -308,6 +308,15 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
       float layer=grainNoise(st*1.967+floor(tile)*.427)-.5;
       c*=.744+.547*rock+.899*pits+.163*layer+.088*tint;
       if(k==140)c*=vec3(1.074,1.042,.914);
+      // The fitness room in 4 has square, buff stone with chalky
+      // patches, especially conspicuous in the pool by the rowing machine.
+      // Use a different part of the stone for each cut tile.
+      if(k==142){
+        vec2 vein=st*vec2(1.37,.946)+floor(tile)*.673;
+        float pale=smoothstep(.067,.834,grainNoise(vein)+.546*layer+.081*tint);
+        float sand=pale*(.834+.19*rock);
+        c*=mix(vec3(.97,.893,.739),vec3(1.132,1.174,1.354),sand)*(.996-.074*tint);
+      }
       if(k==141){
         // Open decks have weathered flame-finished stone. Reflected
         // light pools across the worn patches without a sharp mirror.
@@ -366,7 +375,7 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
         float rough=k==141?3.5:clamp(.677+.042*distanceToEye,1.,2.337);
         vec3 room=textureLod(uHallImage,screen+vec2(.00042,0.)*fleck,rough).rgb;
         float visible=live*edge;
-        float reflected=visible*(granite?.502:.339)*weight;
+        float reflected=visible*(k==142?.351:granite?.502:.339)*weight;
         c*=1.-reflected;
         spec+=reflected*room;
         backdrop*=1.-visible;
@@ -374,6 +383,19 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
         // other side of a solid wall. Match the analytic glint to the real ray.
         float source=smoothstep(.365,.771,max(room.g,room.r));
         bounce=mix(bounce,bounce*.051+source*shape*lens*vec3(.638,.642,.687),visible);
+      }
+      if(here.b<.5||lamp.b<.5){
+        // The little red display above the Boya doorway is lower than
+        // the tubes. Project its luminous face separately from their glow.
+        vec2 d=abs(pos+ray*2.61-vec2(-167.893,-217.58));
+        float blur=.159+.039*distanceToEye;
+        float glow=length(max(d-vec2(.334,.067),vec2(0.)));
+        float glint=1./(1.+glow*glow*3.76/(blur*blur));
+        float ledHit=glint*smoothstep(.004,.24,.503-min(here.b,lamp.b))*uNight;
+        // Saturated core over the pale tile, softer reflection around it.
+        c.gb*=1.-.96*ledHit;
+        spec.gb*=1.-.83*ledHit;
+        spec+=vec3(1.57,.009,.041)*weight*ledHit;
       }
       spec+=bounce*weight*(1.-backdrop)*(1.-.393*here.a);
       c*=1.-(.318*backdrop+.101*mid.a)*weight;
@@ -2425,14 +2447,26 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
       // displays in this hall pick up the same weak ambient light as
       // their frames, while the exit signs keep their own illumination.
       float westBoya=smoothstep(180.4,184.,-pos.x)*(1.-smoothstep(12.,16.,abs(pos.y+229.76)));
-      float blackout=westBoya*central*uNight;
+      // The light at the 3-118 door reaches back around the south
+      // corner. Keep the dark stair and the window bays out of it.
+      float corner=smoothstep(-191.,-185.56,pos.x)*smoothstep(-222.113,-218.867,pos.y)
+                  *(1.-smoothstep(-216.,-214.,pos.y));
+      float blackout=westBoya*central*uNight*(1.-corner);
       if(k==8)spec*=1.-.954*blackout;
       weight*=1.-.518*blackout;
       shade.g*=1.-.882*blackout;
       float respite=(.247+.532*max(closed,.932*dim))*uNight*shadeHall;
       ao*=(1.-respite)*(1.-.628*blackout);
-      if(k==134||k==135||k==136||k==140)spec*=1.-respite*.617;
+      if(k==134||k==135||k==136||k==140||k==142)spec*=1.-respite*.617;
       if(k==138)spec*=1.-.851*dim;
+      if(k==134&&ground&&blackout>.001){
+        // Amber light entering the dark west lobby through the two
+        // glazed bays. Keep its footprint fixed on the warm floor tiles.
+        float westDoor=smoothstep(186.,194.,-pos.x);
+        float pier=1.-smoothstep(.41,1.68,abs(abs(pos.y+229.76)-3.97));
+        float spill=(.041+.062*westDoor)*(1.-.52*westDoor*pier);
+        spec+=c*vec3(1.,.792,.511)*spill*blackout;
+      }
       c.b*=1.-.171*dim;
     }
     if(weight>.003){
@@ -2445,10 +2479,34 @@ void surface(inout vec4 base,out vec3 glow,out float occ) {
       lamp+=vec3(.118,.362,.776)*max(0.,light.b-.504);
       float red=max(0.,.493-light.b);
       lamp+=vec3(2.784,-1.561,-1.404)*red;
+      if(red>.001){
+        vec2 door=pos-vec2(-167.893,-217.58);
+        if(k==136){
+          // The red sign reflects as a short, bright band in the
+          // ceiling panels above the leaf, following its long edge.
+          vec2 d=vec2(max(0.,abs(door.x)-.314),door.y+.186)*vec2(1.76,1.34);
+          float t=1./(1.+dot(d,d)*2.21);
+          spec+=(vec3(1.467,.023,.097)*t+vec3(1.22,.78,.85)*t*t)*uNight*(2.*red);
+        }
+        if(k==86)spec+=vec3(.94,.008,.024)*red*uNight*max(normalW.z,.0);
+        if(k==134&&ground){
+          // Thin fan of light through the gap in the open leaf. Keep
+          // it inside the gallery and on the lit side of the threshold.
+          float depth=clamp(-door.y,0.,2.7);
+          float spread=abs(door.x+.115+.507*depth);
+          float slit=1.-smoothstep(.031+.051*depth,.093+.264*depth,spread);
+          spec+=vec3(.94,.858,.659)*slit*red*(1.-smoothstep(.43,2.681,depth))*uNight;
+        }
+      }
       c.gb*=1.-.619*red*uNight;
       volume*=1.-.932*red*uNight;
       float bounce=(1.-.51*edge)*(1.-.287*max(-normalW.y,0.));
       spec+=c*lamp*volume*facing*bounce*mix(.604,1.,ao);
+      // The high ceiling of 2-100 catches the cool wash from the
+      // closely spaced panels. Stop at the two doors to the dark arcade.
+      if(k==136&&normalW.y<-.92&&vWorld.y>4.51&&vWorld.y<4.81&&
+          pos.x> -79.93&&pos.x< -50.02&&abs(pos.y+176.661)<9.39)
+        spec+=c*vec3(.315,.344,.38)*uNight*weight;
       ao*=1.-edge*.273;
     }
   }

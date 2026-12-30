@@ -1,5 +1,5 @@
-import {fourthDeck,blueSash} from './teaching-four-deck.js'
-import {westernPassage,northWash,gymThree,gymFour,terraceEdge,terracePortal,landingPanes} from './teaching-plan.js'
+import {fourthDeck,blueSash,condenserRow} from './teaching-four-deck.js'
+import {westernPassage,northWash,gymDepth,gymThree,gymFour,terraceEdge,terracePortal,landingPanes} from './teaching-plan.js'
 import {M} from './mesh.js'
 import {hall} from './architecture.js'
 import {place} from './details.js'
@@ -34,6 +34,54 @@ function plantRack(ctx,p,y,floors){
   site.block(...p(0,.436),1.223,.818,p.a,'prop',y+.848*floors)
 }
 
+// 22.1–23.7 s on the north terrace of 3. To the west of the grille
+// are three tall condensers. A low single unit stands on the east side.
+// The baffle bars do not continue through the glass above.
+function northService(ctx,g,y){
+  const {b}=ctx
+  const frame=0x6c7377
+  b.cub(g,0,y+1.702,.019,3.573,3.262,.102,0x3d4547,M.panel)
+  for(const x of [-1.698,0,1.698])b.cub(g,x,y+1.672,.109,.079,3.315,.103,frame,M.metal)
+  for(const v of [.061,.563,2.763,3.265])b.cub(g,0,y+v,.11,3.451,.064,.109,frame,M.metal)
+  for(const s of [-1,1]){
+    b.face(g,s*.852,y+3.014,.083,1.605,.424,0x727e86,M.studyGlass)
+    b.face(g,s*.852,y+1.668,.088,1.582,2.116,0x424a52,M.studyGlass)
+    b.cub(g,s*1.786,y+1.67,.062,.135,3.333,.301,0xcccac0,M.smallTile)
+    b.cub(g,s*.094,y+1.396,.2,.043,.687,.088,alloy,M.metal)
+  }
+  b.cub(g,0,y+.052,.31,3.735,.07,.368,0x95958b,M.granite)
+  b.near(62,()=>{
+    for(let j=-15;j<=15;j++)if(j)
+      b.cub(g,.106*j,y+1.406,.127,.026,2.655,.034,0x8c9192,M.metal)
+  })
+  condenserRow(ctx,g.sub(-2.376,.433),y,[1])
+  condenserRow(ctx,g.sub(3.189,.438),y,[2,2,2])
+  pool(ctx,g.sub(0,.95),3.894,2.141,.109)
+}
+
+// Keep the lights behind the sash bars. Blue curtains close different
+// portions of the panes on successive floors and stay fixed as one turns.
+function curtainBay(b,g,closed){
+  b.cub(g,0,1.455,0,3.611,2.938,.16,0x363e47,M.panel)
+  b.face(g,0,1.472,.082,3.512,2.776,0xfff9e9,M.studyGlass)
+  for(const s of [-1,1]){
+    const w=closed?1.624:(s<0?.432:.316)
+    b.face(g,s*(1.676-w/2),1.481,.092,w,2.689,closed?0x5063c0:0x637ed4,M.studyGlass)
+    for(let j=0;j<(closed?8:2);j++)
+      b.cub(g,s*(1.589-.195*j),1.477,.096,.065,2.656,.038,0x485caa,M.studyGlass)
+    b.cub(g,1.847*s,1.444,.13,.117,2.939,.314,china,M.smallTile)
+  }
+  for(let j=-2;j<=2;j++)b.cub(g,j*.876,1.45,.159,.061,2.837,.083,0x565d67,M.metal)
+  for(const v of [.066,1.161,2.213,2.826])b.cub(g,0,v,.156,3.57,.058,.104,0x535d68,M.metal)
+  for(const v of [.013,2.912])b.cub(g,0,v,.117,3.782,.123,.471,china,M.smallTile)
+}
+
+function towerFins(b,f){
+  for(let k=-17;k<=17;k++)
+    b.cub(f,k*.222,1.944,.021,.047,3.34,.146,0x9e9f98,M.metal)
+  for(const v of [.31,3.606])b.cub(f,0,v,0,7.959,.071,.24,0x666e71,M.metal)
+}
+
 export function innerWing(ctx,h,lo,hi){
   const {b}=ctx,s=h.side,y=h.level,w=hi-lo,edge=terraceEdge
   const depth=20.609+edge
@@ -50,7 +98,8 @@ export function innerWing(ctx,h,lo,hi){
     // middle, the deck continues under cover to the glass exercise hall.
     b.cub(end,w/2-9,2.389,-.033,18,4.786,.16,china,M.smallTile)
     const d=edge+2.044,port=h.f.sub(gymThree,(2.044-edge)/2,Math.PI)
-    slab(ctx,port,18,d,y,0x92918d,M.schoolDeck)
+    const sill=11.12-gymDepth/2
+    slab(ctx,h.f.sub(gymThree,(sill-edge)/2,Math.PI),18,edge+sill,y,0x92918d,M.schoolDeck)
     canopy(ctx,port,18,d,3.878,4.824)
     for(const s of [-1,1]){
       const p=port.sub(8.924*s,0,s>0?-Math.PI/2:Math.PI/2)
@@ -96,6 +145,10 @@ export function innerWing(ctx,h,lo,hi){
       const x=middle?gymFour-end.x+4.5*(i-4.5):w*((i+.5)/10-.5)
       const q=end.sub(x,.169-(middle?recess:0))
       if(!j&&open&&Math.abs(q.x-gymThree)<10.9)continue
+      if(open&&!j&&i===1){
+        northService(ctx,q,y)
+        continue
+      }
       if(h.id===4&&j===0){
         if(i===1||i===2)blueSash(ctx,q,y+.085,i===1?2:1)
         if(i>=7)blueSash(ctx,q.sub(0,.147),y+.085,0)
@@ -106,15 +159,22 @@ export function innerWing(ctx,h,lo,hi){
         blueSash(ctx,q.sub(0,.147),floor+.479,0)
         continue
       }
-      place(ctx,'school:terrace-window',q,floor+.561,classroomBay,151,1,1,1,false)
+      // 59.9–63.8 s in 2 and 22–25 s in 3. Keep the less illuminated
+      // central bay separate from these two banks of bright classrooms.
+      if(!fourth&&j>0&&j<4&&(i<4||i>5)){
+        const closed=open?(i+j)%3===2:(i+2*j)%4!==0
+        place(ctx,'school:lit-sash'+closed,q,floor+.561,(b,f)=>curtainBay(b,f,closed),146,1,1,1,false)
+      }else place(ctx,'school:terrace-window',q,floor+.561,classroomBay,151,1,1,1,false)
       if(!j)pool(ctx,q.sub(0,.364),3.166,.503,.171)
     }
   }
   for(let side of [-1,1]){
     if(fourth)continue
     const q=end.sub(17.009*side,.22)
-    plantRack(ctx,q,y,2)
-    plantRack(ctx,q.sub(1.327*side,0),y,1)
+    if(!open||side>0){
+      plantRack(ctx,q,y,2)
+      plantRack(ctx,q.sub(1.327*side,0),y,1)
+    }
     b.post(...end(side*14.51,.332),y,20.58,.071,0xa3a299,7,.071,M.metal)
     b.near(52,()=>{
       for(let k=0;k<10;k++)b.post(...end(side*14.51,.332),y+.274+k*1.91,y+.341+k*1.91,.103,0x858786,8,.103,M.metal)
@@ -168,6 +228,7 @@ export function terraceLanding(ctx,h,bay,east){
     b.cub(facade,0,floor+1.941,.107,7.914,3.857,.266,0x8d9da0,M.glassBrick)
     b.cub(facade,0,floor+.077,.185,8.246,.371,.671,china,M.smallTile)
     b.cub(facade,0,floor+.307,.216,8.264,.079,.762,0x7e8485,M.metal)
+    place(ctx,'school:tower-fins',facade.sub(0,.368),floor,towerFins,89,1,1,1,false)
   }
   const title=stem.sub(4.203*sign,.183)
   b.cub(title,0,10.561,.102,2.762,20.422,.416,0xdddfd8,M.smallTile)

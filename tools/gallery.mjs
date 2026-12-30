@@ -53,7 +53,8 @@ for(const [shots,source] of batches){
     for(const id of terrainViews)clearView.add(id)
     // Keep the threshold, lift and shallow window views legible when
     // the camera would otherwise start right behind a passing student.
-    for(const id of ['t1-bamboo','t1-box','t2-wash','t2-pale','t3-closers','t2-garden','t4-lift','t4-bamboo','t4-sink','t4-sashes','t4-flake','t3-southwall','t3-high'])clearView.add(id)
+    for(const id of ['t1-bamboo','t1-box','t2-wash','t2-open','t2-pale','t3-closers','t3-study','t3-side','t3-second','t2-garden','t4-access','t4-lift','t4-111','t4-weststep','t4-crossing','t4-yellow',
+      't4-peg','t4-bluepair','t4-side','t4-service','t4-sight','t4-wait','t4-eaststep','t4-panda','t4-room','t4-tables','t4-ribbon','t4-bamboo','t4-sink','t4-sashes','t4-flake','t3-southwall','t3-high'])clearView.add(id)
     for(const [id,label,,pose,clip,cue] of shots){
       const [u,v,yaw=0,pitch=0,time=0,third=0,bike=0,lift=0,fov=0,under=0,winter=0]=typeof pose==='string'?[]:pose
       if(clearView.has(id)!==quiet){

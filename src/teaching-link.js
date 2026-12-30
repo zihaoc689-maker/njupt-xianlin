@@ -9,7 +9,7 @@ import {topiary} from './topiary.js'
 import {bareTree} from './route-grove.js'
 import {cycleRow} from './quad-cycles.js'
 import {rails} from './teaching-wing.js'
-import {linkFrame,halls,westernPassage,zone} from './teaching-plan.js'
+import {linkFrame,halls,westernPassage,westernWidth,zone} from './teaching-plan.js'
 import {slab,finish,canopy,partition,skirting,luminaire,glassBank,exitPanel,west,china,pool,grate} from './teaching-kit.js'
 import {fireCase,directory,bench,storage,caution} from './teaching-objects.js'
 
@@ -77,7 +77,9 @@ function doors(ctx,h){
   partition(ctx,face,7.956,.183,0,4.581)
   skirting(b,face.sub(0,.097),7.917,y,false)
   const pass=outer.sub(0,-.021)
-  slab(ctx,pass,3.931,7.911,y,0xc9c6bf,M.hallFloor)
+  // From the end of the top tread to the edge of the north corridor.
+  const inner=-12.79,step=linkFrame.z+24.036+2.153/2-h.z
+  slab(ctx,h.f.sub(western,(inner+step)/2,Math.PI),3.931,inner-step,y,0xc9c6bf,M.hallFloor)
   canopy(ctx,pass,3.93,7.911,3.869,4.63)
   pool(ctx,pass,4.1,7.92,.194)
   zone(site,h,pass,3.931,7.911,'教二 · 西梯厅','rear2')
@@ -93,14 +95,20 @@ function doors(ctx,h){
 // The riding lane cuts through both structures at grade. The first arcade
 // has a raised portico. The western one has a long level floor and short
 // flights at the two entrances. There are no step colliders across the lane.
-function apron(ctx,arcade){
+function apron(ctx,deck,w){
   // The bikes and the columns stand on one continuous paved surface.
   // Blend back to the existing yard grade without a side flight or rail.
-  const {b,site}=ctx,d=4.321,w=21.453
-  const face=arcade.sub(-3.145,7.994,-west),p=face.sub(0,d/2)
+  const {b,site}=ctx,d=4.321
+  const face=deck.sub(-3.145,0,-west),p=face.sub(0,d/2)
   const at=(side,v)=>point(face,side*w/2,v?-.041:y,v*d)
   b.quad(at(-1,1),at(1,1),at(1,0),at(-1,0),0x9d9d96,M.schoolCourt,[0,0,w,0,w,d,0,d])
-  site.platform(...p(),w,d,p.a,y,-.041)
+  const ramp=site.platform(...p(),w,d,p.a,y,-.041)
+  // The last 31 cm descend below zero. The finish continues to the
+  // courtyard slab even there, above the generic paving underneath.
+  ramp.stack=x=>{
+    const height=y-(face.x-x)*(y+.041)/d
+    return height<0?height:Math.max(.0011,height)
+  }
   for(const s of [-1,1]){
     const edge=p.sub(s*(w/2-.091),0,west)
     b.cub(edge,0,.211,0,d,.712,.214,china,M.smallTile)
@@ -113,29 +121,33 @@ function apron(ctx,arcade){
 
 function colonnade(ctx,east){
   const {b,site}=ctx,x=east?eastern:western
-  const half=east?18.72:25.1,w=east?6.29:5.851
+  const half=east?18.72:25.1,w=east?6.29:westernWidth
   const g=linkFrame.sub(x,0),depth=half*2
   canopy(ctx,g,w,depth,4.007,4.571)
   b.cub(g,0,8.071,0,w+.337,.38,depth,0xdddfdc,M.smallTile)
   b.cub(g,0,8.298,0,w+.456,.074,depth+.04,0x959fa3,M.metal)
   b.cub(g,0,8.361,0,w+.512,.051,depth,0xe5e6e6,M.panel)
   if(east){
-    slab(ctx,g.sub(0,7.994),w,21.453,y,0x92938f,M.schoolCourt)
+    // The apron and the raised landing run from the top riser to
+    // the first indoor tile in 2. Share both edges, including the ramp.
+    const step=-3.817,run=2.17,top=step+run/2,deck=g.sub(0,(half+top)/2)
+    slab(ctx,deck,w,half-top,y,0x92938f,M.schoolCourt)
     slab(ctx,g.sub(0,-17.976),w,1.488,y,0xa4a6a3,M.schoolCourt)
-    stoneSteps(ctx,g.sub(0,-3.817,Math.PI),w,2.17,.585,4,-.057)
+    stoneSteps(ctx,g.sub(0,step,Math.PI),w,run,.585,4,-.057)
     stoneSteps(ctx,g.sub(0,-16.151),w,2.163,.585,7,-.057)
     // The east edge is the flush entrance to 2-100, not a second stair.
-    apron(ctx,g)
-    for(const k of [-1,1]){
-      const hand=g.sub(k*(w/2-.06),0)
-      for(const v of [-4.806,-2.672,-17.44,-15.121]){
-        const rise=v===-2.672||v===-17.44?y:.064
-        b.post(...hand(0,v),rise,rise+.94,.029,alloy,8,.029,M.metal)
-      }
-      for(const [p,q] of [[-2.672,-4.806],[-17.44,-15.121]]){
-        b.rod(point(hand,0,y+.927,p),point(hand,0,.997,q),.04,alloy,9)
-        site.block(...hand(0,(p+q)/2),.081,Math.abs(q-p)+.21,0,'rail',y+1.027)
-      }
+    apron(ctx,deck,half-top)
+    // 16.3–17.9 s. Both short flights are open between tiled
+    // reveals. The raised lip facing the cycles ends at the first pier.
+    const edge=g.sub(-w/2+.143,-3.813)
+    b.cub(edge,0,.207,0,.289,.585,2.174,china,M.smallTile)
+    b.cub(edge,0,.509,0,.323,.067,2.171,0xb8b7ae,M.granite)
+    site.block(...edge(),.303,2.174,0,'edge',.543)
+    for(const s of [-1,1]){
+      const cheek=g.sub(s*(w/2-.221),-16.155)
+      b.cub(cheek,0,.216,0,.447,.572,2.179,china,M.smallTile)
+      b.cub(cheek,0,.524,0,.487,.066,2.193,0xb2b0a3,M.granite)
+      site.block(...cheek(),.477,2.194,0,'edge',.558)
     }
     pool(ctx,g.sub(0,6.937),w,22.392,.115)
   }else{
@@ -167,21 +179,23 @@ function colonnade(ctx,east){
     pool(ctx,g,w,depth,.219)
     pool(ctx,g.sub(0,-20.701),w,7.481,.115)
   }
-  const spaces=east?[-18.201,-14.557,-5.193,.374,4.799,11.17,17.973]:[-24.531,-18.639,-13.907,-5.368,.018,5.938,12.03,18.052,24.53]
+  const spaces=east?[-18.201,-14.557,-5.193,-2.317,4.799,11.17,17.973]:[-24.531,-18.639,-13.907,-5.368,.018,5.938,12.03,18.052,24.53]
   for(const s of [-1,1]){
     const q=g.sub(s*(w/2-.312),0,west)
-    b.cub(q,0,4.176,0,depth,.714,.738,0xe8e8e3,M.smallTile)
+    // The eastern beam is flush over the tiled wall of 2-100.
+    if(east&&s>0)b.cub(q,0,4.284,0,depth,.556,.738,0xe8e8e3,M.smallTile)
+    else b.cub(q,0,4.176,0,depth,.714,.738,0xe8e8e3,M.smallTile)
     b.cub(q,0,7.918,0,depth,.715,.714,0xdddeda,M.smallTile)
     b.near(103,()=>rails(b,q.sub(0,s*.146),4.512,depth,Math.round(depth/1.52)))
     for(const v of spaces){
       const p=g.sub((w/2-.367)*s,v)
-      if(east&&s>0&&v> -3&&v<17){
+      if(east&&s>0&&v>=-5.193&&v<17){
         // Carry the open upper gallery on the room wall over the doors.
         b.cub(p,0,6.0765,0,.697,3.425,.746,china,M.smallTile)
         site.block(...p(),.697,.746,p.a,'column',7.789,4.364)
         continue
       }
-      const bottom=east&&(v>-3||v< -17)?y:-.061
+      const bottom=east&&(v>-2.7||v< -17)?y:-.061
       b.cub(p,0,(bottom+7.789)/2,0,.697,7.789-bottom,.746,china,M.smallTile)
       b.cub(p,0,bottom+.033,0,.708,.068,.761,0x9d9a91,M.granite)
       site.block(...p(),.733,.782,p.a,'column',7.789)
@@ -193,7 +207,15 @@ function colonnade(ctx,east){
     if(s>0)luminaire(ctx,q,3.997,.381)
     b.cub(q,0,4.144,0,w+.541,.797,.439,china,M.smallTile)
   }
-  for(let z of [-12.846,1.744,14.746])luminaire(ctx,g.sub(0,z),4.003,east?.087:.096)
+  for(const z of [-12.846,1.744,14.746]){
+    const p=g.sub(0,z)
+    if(east&&z>0){
+      // White covers above the two pools cast by the study room.
+      b.post(...p(),3.971,4.007,.214,0xb7b8ac,16,.218,M.metal)
+      b.post(...p(),3.898,3.976,.113,0xe3e3d7,16,.192,M.panel)
+      b.post(...p(.026,-.422),3.966,4.007,.068,0xbabcad,10,.073,M.metal)
+    }else luminaire(ctx,p,4.003,east?.087:.096)
+  }
 }
 
 function hedge(ctx,q,w,d){
@@ -343,8 +365,8 @@ function cycleShelter(ctx){
     if(i===1||i===3){
       const p=g.sub(u,.182)
       b.cub(p,0,1.618,0,.676,.904,.062,0xd8ddd1,M.metal)
-      b.label(p,0,1.902,.043,.573,.113,'非机动车',0x1a665e,{size:22})
-      b.label(p,0,1.579,.043,.334,.384,'P',0xffffff,{bg:'#27666d',size:35})
+      b.label(p,0,1.784,.043,.573,.113,'非机动车',0x1a665e,{size:22})
+      b.label(p,0,1.534,.043,.298,.321,'P',0xffffff,{bg:'#27666d',size:35})
       b.label(p,0,1.301,.043,.458,.086,'有序停放',0x1a665e,{size:20})
     }
   }
@@ -368,6 +390,13 @@ function slitWindows(ctx){
   hedge(ctx,bed,1.842,2.48)
   // The raised bed already blocks the full footprint of the trunk.
   bareTree(ctx,bed.sub(-.304,.282),.512,false,false,{y:.282,plane:true,enclosed:true})
+  // The other side of the stairs is open to a bed behind the pier.
+  // The slats stop at the landing, before the opening into building 3.
+  const westBed=linkFrame.sub(-87.051,-16.8)
+  hedge(ctx,westBed,1.704,3.641)
+  topiary(ctx,westBed.sub(-.033,.185),.611,1.575,2.72,2.532,'laurel',true)
+  const screen=westBed.sub(.806,-1.206,west)
+  for(let i=0;i<6;i++)b.cub(screen,0,1.026+i*.484,0,1.194,.194,.142,china,M.smallTile)
   const edge=f.sub(-1.491,.049,-west)
   for(let j=0;j<7;j++)b.cub(edge,0,.889+.459*j,.042,2.033,.179,.11,china,M.smallTile)
 }
@@ -426,6 +455,19 @@ function courtPaving(ctx,g){
   const {b,site}=ctx
   site.schoolLane.flush=true
   site.schoolLane.finish=0x97948c
+  // 17 s: the lane continues past a double cover, level with the road.
+  const access=g.sub(-88.016,-9.39)
+  b.cub(access,0,-.004,0,1.709,.025,.869,0x5d5a4e,M.metal)
+  for(const i of [-1,1]){
+    const panel=access.sub(i*.417,0)
+    b.cub(panel,0,.006,0,.804,.017,.818,0x978d7e,M.roadSlab)
+    b.near(28,()=>{
+      for(const s of [-1,1]){
+        b.cub(panel,s*.318,.014,.131*s,.033,.009,.091,0x373a36,M.metal)
+        b.cub(panel,s*.318,.017,.131*s,.044,.006,.021,0x82847c,M.metal)
+      }
+    })
+  }
   // Granite ribbons aligned to the row ends; the path through the
   // central gap connects the colonnades without an extra threshold.
   for(let x of [-121.25,-115.813,-103.468,-98.031,-92.594])b.cub(g,x,-.036,-.04,.644,.011,2.621,0x8e8e87,M.schoolDeck)
@@ -493,7 +535,7 @@ export function teachingPassages(ctx){
   courtPaving(ctx,g)
   for(const [x,z,w,d] of [[-41,1.67,11.761,2.513],[-97.869,-2.29,13.966,2.384],[-115.841,7.281,13.837,2.166],
     [-103.157,17.179,18.065,2.571],[-141.516,1.95,8.926,2.199]])hedge(ctx,g.sub(x,z),w,d)
-  for(const [x,z] of [[-34.702,-5.684],[-78.133,-13.429],[-90.976,12.326],[-125.36,-14.492],[-137.639,-4.414],[-162.714,-13.982],[-190.496,-13.523]])globe(ctx,g.sub(x,z))
+  for(const [x,z] of [[-34.702,-5.684],[-78.133,-13.429],[-125.36,-14.492],[-137.639,-4.414],[-162.714,-13.982],[-190.496,-13.523]])globe(ctx,g.sub(x,z))
   // Keep the marked riding lane free at both portals and across the parking
   // court. The white line separates the ranks of cycles from through traffic.
   for(let [a,z] of [[-199.44,-135.62],[-126.01,-87.151],[-79.368,-28.971]]){
@@ -509,6 +551,27 @@ export function teachingPassages(ctx){
     }
     cycleRow(ctx,q,n,.755,seed++,true,.247)
   }
+  // A small rank just beyond the first line of piers. Both wheels
+  // stand on the same contour of the sloping return to the court.
+  for(const [i,x] of [-86.978,-87.794,-88.494,-89.429,-90.285].entries()){
+    const q=g.sub(x,10.372+.098*(i%3),i%2===0?Math.PI:0)
+    const lift=site.floor(...q()),size=.947
+    if([-.724,0,.724].some(d=>!site.valid(...q(0,d),.326)))continue
+    const id=[4,6,1,9,3][i]
+    sharedCycle(ctx,q,lift,size,id)
+    const body=site.block(...q(),.562,1.731,q.a,'prop',lift+1.169)
+    site.southRide.cycles.push({f:q,body,id,size,y:lift,onRoad:false,court:true})
+  }
+  // Looking right from 2-100 at 20.7 s, the cycles stand against
+  // a clipped hedge. Beyond it there are condensers under the windows.
+  const bed=g.sub(-96.31,12.637)
+  b.cub(bed,0,.119,0,14.334,.398,1.947,0x959185,M.granite)
+  b.cub(bed,0,.335,0,14.382,.067,1.998,0xc0bba8,M.granite)
+  b.cub(bed,0,.37,0,14.045,.023,1.652,0x756b59,M.gravel)
+  topiary(ctx,bed.sub(-.489,.079),.373,12.854,1.332,1.067,'privet')
+  topiary(ctx,bed.sub(6.347,-.063),.373,1.226,1.301,.874,'laurel',true)
+  site.block(...bed(),14.382,1.998,0,'bed',1.444)
+  compressors(ctx,g.sub(-92.322,17.885,Math.PI),-.041,[2,2,2])
   // Maintain the narrow planted strip along the drainage grates behind
   // the west row of bikes. Do not place the planting across either doorway.
   for(const [u,w] of [[-46.235,13.217],[-66.305,16.128],[-152.122,22.13],[-178.556,21.431]]){

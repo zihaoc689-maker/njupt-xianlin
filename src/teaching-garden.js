@@ -6,6 +6,8 @@ import {topiary} from './topiary.js'
 import {point,alloy,whiteTile} from './route-facade.js'
 import {bareTree,shadeTree} from './route-grove.js'
 import {coffeeCart} from './teaching-coffee.js'
+import {parked} from './cycle-parking.js'
+import {halls} from './teaching-plan.js'
 import {cycleRow} from './quad-cycles.js'
 
 
@@ -82,15 +84,16 @@ export function teachingGarden(ctx){
   emergencyPole(ctx,f.sub(8.873,3.864,.319))
   coffeeCart(ctx)
   for(let side of [-1,1]){
-    if(side>0)patch(ctx,-30.327,-325.12-20.977*side,3.714,12.257)
+    // Keep a continuous path between the north bed and the bicycle row.
+    if(side>0)patch(ctx,-30.565,-325.12-20.977*side,3.238,12.257)
     else patch(ctx,-30.327,-311.878,3.714,4.913)
     for(let j=0;j<(side>0?3:1);j++){
-      const f=frame(-30.232,-325.12-(side>0?16.512+j*4.509:13.125)*side,1.207*j*side)
+      const f=frame(side>0?-30.232:-29.122,-325.12-(side>0?16.512+j*4.509:13.125)*side,1.207*j*side)
       const s=[.891,1.06,.967][j]
       place(ctx,'windmill-palm-'+j,f,.083,b=>windmillPalm(b,j),165,s,s,s)
       site.pole(...f(),.176,'tree',s*4.863)
     }
-    for(let j=0;j<(side>0?5:2);j++)shrub(ctx,-29.617,-325.12-((side>0?16.16:12.12)+j*2.326)*side,j%2?1.851:1.616)
+    for(let j=0;j<(side>0?5:2);j++)shrub(ctx,side>0?-30.027:-29.416,-325.12-((side>0?16.16:12.12)+j*2.326)*side,j%2?1.851:1.616)
   }
   patch(ctx,-56.011,-354.349,48.813,2.234)
   for(let j=0;j<24;j++)shrub(ctx,-32.981-j*1.985,-354.374,1.742+j%3*.157)
@@ -114,6 +117,13 @@ export function teachingCycleBays(ctx){
   for(let i=0;i<3;i++){
     const g=frame(-39.784-i*15.382,-357.163,Math.PI)
     cycleRow(ctx,g,19,.735,352+i,true,.094)
+  }
+  // Leave the full width of the north–south path clear, including its
+  // western edge at x = -24.92. Both cycles sit on the stone apron.
+  for(const [x,z,a,size,type] of [[-25.897,2.651,-.381,.866,4],[-26.932,3.847,.093,.946,2]]){
+    const p=halls[4].f(x,z),y=ctx.site.floor(...p)
+    parked(ctx,p[0],y,p[1],a,size,type)
+    ctx.site.block(...p,.439*size,1.765*size,a,'prop',y+1.067*size)
   }
   cycleRow(ctx,frame(-28.134,-303.899,Math.PI/2),14,.691,125,false,.062)
 }

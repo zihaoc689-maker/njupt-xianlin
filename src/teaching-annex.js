@@ -1,10 +1,11 @@
 import {M} from './mesh.js'
 import {place} from './details.js'
 import {point,alloy} from './route-facade.js'
-import {annex,annexWidth,annexDepth,studies,oppositeStudies} from './teaching-plan.js'
+import {annex,annexWidth,annexDepth,studies,oppositeStudies,returnPier} from './teaching-plan.js'
 import {partition,skirting,finish,canopy,pool,glassBank,highWindow,china,base,ink,west} from './teaching-kit.js'
 import {schoolRow} from './teaching-study.js'
-import {fireCase,bin,chalkboard,waterBay} from './teaching-objects.js'
+import {fireCase,bin,chalkboard} from './teaching-objects.js'
+import {waterBay} from './teaching-water.js'
 
 // A second, smaller hall interrupts the wall along the east court. In
 // the films the camera pans right into the hall, then passes the *end*
@@ -79,13 +80,16 @@ function sideTables(ctx,g,y){
 
 function lobby(ctx,h){
   const {b,site}=ctx,y=h.level,f=annex(h),g=f.sub(0,r)
-  finish(ctx,h,g,annexWidth,annexDepth,h.name+' · 侧厅','lobby'+h.id,h.id===4?.24:h.id===3?.371:.486)
+  // The dark coffers and warm tile are clearest between the two
+  // illuminated doors of 3. In 4 the tables stand in deeper shade.
+  const tone=h.id===3?0xead5a5:h.id===4?0xe6d8b2:0xeee6c4
+  finish(ctx,h,g,annexWidth,annexDepth,h.name+' · 侧厅','lobby'+h.id,h.id===4?.217:h.id===3?.356:.486,false,tone)
   canopy(ctx,g,annexWidth,annexDepth,4.081,4.429)
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
     const p=g.sub(i*3.171,j*4.512)
     const deep=j===0||!i
-    b.cub(p,0,4.062,0,2.862,.05,4.083,0xb4b4ae,M.hallCeiling)
-    b.cub(p,0,4.035,0,2.448,.044,3.631,0xe5e5df,M.hallCeiling)
+    b.cub(p,0,4.062,0,2.862,.05,4.083,0x8d8c86,M.hallCeiling)
+    b.cub(p,0,4.035,0,2.448,.044,3.631,0xe7e4d9,M.hallCeiling)
     for(const s of [-1,1]){
       b.cub(p,1.513*s,3.946,0,.144,.285,4.489,china,M.hallWall)
       b.cub(p,0,3.941,2.186*s,3.063,.292,.165,china,M.hallWall)
@@ -128,21 +132,26 @@ function front(ctx,plan){
       paint(ctx,gallery.sub(gap+s*(.9455+w/2),0),w,y)
     }
     entry(ctx,gallery.sub(gap,-.067),y,false,1.385)
+    // The approach from the bamboo is at the west classroom. Its
+    // slate comes before the doorway, then a fire cabinet on the return.
+    if(extra)chalkboard(b,gallery.sub(gap+1.989,0),y,.699)
   }else paint(ctx,gallery,annexDepth,y)
   fireCase(ctx,gallery.sub(dir*5.937,0),y)
   // The east bay already opens into the main hall. Its first transom
   // belongs to the hall, well beyond the square pier at the corner.
   const east=h.id===3?extra:!extra
-  for(let u of east?[.591]:[-2.977,.591])highWindow(ctx,gallery.sub(u*dir,.004),y,false,1.033,true)
+  const sashes=east?(h.id===2?[2.647]:h.id===4?[-1.432]:[.591]):[-2.977,.591]
+  for(const u of sashes)highWindow(ctx,gallery.sub(u*dir,.004),y,false,1.033,true)
   const opposite=g.sub(dir*(r-.18),0,-dir*west)
   paint(ctx,opposite,annexDepth,y,false)
+  ctx.site.block(...opposite(0,.127),12.938,.254,opposite.a,'prop',y+3.313)
   for(let i=-1;i<=1;i++){
     const q=opposite.sub(i*3.952,0)
     b.cub(q,0,y+1.957,.077,3.376,2.505,.119,0x52637b,M.metal)
     b.face(q,0,y+1.958,.145,3.204,2.387,0xa8bad3,M.studyGlass)
     b.cub(q,0,y+1.942,.158,.044,2.404,.078,alloy,M.metal)
     b.cub(q,0,y+2.535,.152,3.217,.046,.069,alloy,M.metal)
-    for(let k=0;k<8;k++)b.cub(q,.855+k*.109,y+1.852,.217+(k%2)*.071,.132,2.992,.102,k%2?0x6377af:0x465f99,M.canvas)
+    for(let k=0;k<8;k++)b.cub(q,.855+k*.109,y+1.852,.225+(k%2)*.048,.132,2.992,.056,k%2?0x6377af:0x465f99,M.canvas)
   }
   // At the very oblique angle from the lobby, the rear door frames
   // the final fold of the blue curtain, rather than a blank reveal.
@@ -181,13 +190,20 @@ function platform(ctx,{g,h,extra}){
   b.cub(face,0,y+1.839,.166,3.618,1.965,.077,china,M.panel)
   b.cub(face,0,y+2.879,.144,3.805,.167,.244,0x797e83,M.metal)
   b.cub(face,0,y+.824,.133,6.24,.051,.173,alloy,M.metal)
-  b.cub(face,0,y+.077,1.007,6.392,.154,2.206,0x977048,M.wood)
-  b.cub(face,0,y+.158,1.007,6.251,.013,2.066,0xd8c8a7,M.wood)
-  for(let t of [-1,1]){
-    b.cub(face,3.249*t,y+.077,.833,.134,.154,1.872,0xa07c57,M.wood)
-    b.cub(face,3.186*t,y+.077,1.927,.098,.154,.363,0x896b4a,M.wood,.426*t)
+  // Use the same footprint for each board and the walking surface.
+  // One bounding rectangle misses the side strips and extends beyond
+  // the two mitred corners, leaving the player standing in mid-air.
+  function board(u,v,w,d,top,color,angle=0,base=0){
+    const frame=face.sub(u,v,angle)
+    b.cub(frame,0,y+(top+base)/2,0,w,top-base,d,color,M.wood)
+    site.platform(...frame(),w,d,frame.a,y+top)
   }
-  site.platform(...face(0,1.007),6.489,2.203,face.a,y+.165)
+  board(0,1.007,6.392,2.206,.154,0x977048)
+  board(0,1.007,6.251,2.066,.165,0xd8c8a7,0,.151)
+  for(const t of [-1,1]){
+    board(3.249*t,.833,.134,1.872,.157,0xa07c57)
+    board(3.186*t,1.927,.098,.363,.16,0x896b4a,.426*t)
+  }
   b.cub(face,-.841*s,y+.631,1.186,1.76,.937,.739,0xac7950,M.wood)
   b.cub(face,-.841*s,y+1.139,1.186,1.891,.137,.872,0xd0ab7b,M.wood)
   b.cub(face,-.841*s,y+1.231,1.193,.478,.047,.258,0x35383f,M.metal)
@@ -248,34 +264,67 @@ export function classroomLobby(ctx,h){
   if(h.id!==3){
     // In both return shots the bins are at the floor change, directly
     // under the last column. 4 has the downpipe tied into the red tape.
-    const {b}=ctx,p=h.f.sub(-47.732,9.578)
-    bin(ctx,p.sub(.346,.609),y)
+    const {b}=ctx,p=h.f.sub(returnPier[h.id],9.578)
     if(h.id===2){
-      bin(ctx,p.sub(-.159,.623),y)
+      // 79.72 s: the two rims overlap when looking along the corridor.
+      // A folded red wrapper and white paper show above the near liner.
+      const near=p.sub(-1.241,.227)
+      bin(ctx,near,y,1.19)
+      bin(ctx,p.sub(-.646,.178),y,1.19)
+      b.near(24,()=>{
+        for(let j=0;j<9;j++){
+          const a=j*2.37,u=.161*Math.cos(a),v=.164*Math.sin(a)
+          b.ball(...point(near,u,y+.622+.018*Math.cos(j),v),.064,.048+.009*(j%3),.071,
+            j===1?0x539667:j===4?0xac9393:j%2?0xf4ede0:0xc1c3c1,6,4,M.canvas)
+        }
+        const pack=near.sub(.042,-.021,-.387)
+        b.cub(pack,0,y+.664,0,.098,.082,.241,0xb22934,M.panel)
+        for(const z of [-.092,-.011,.011])b.cub(pack,0,y+.667,z,.103,.083,.013,0xfbe8d2,M.panel)
+      })
+      b.cub(near,-.183,y+.432,.131,.048,.039,.055,0x379775,M.panel)
       b.cub(p,-.326,y+1.167,.014,.057,.281,.262,0x66717c,M.metal)
       b.cub(p,-.359,y+1.167,.014,.022,.219,.212,0xbabcb7,M.panel)
     }else{
+      bin(ctx,p.sub(.638,.433),y,1.22)
       const tube=p.sub(-.376,.076)
       b.post(...tube(),y,3.806,.06,0xe6e4d7,10,.061,M.metal)
       for(const t of [.116,.593,.741,1.866,2.734])
         b.post(...tube(),y+t,y+t+.048,.076,alloy,9,.076,M.metal)
       b.post(...tube(),y+1.139,y+1.211,.079,0x9c2f34,9,.079,M.panel)
       b.rod(point(tube,0,y+.662,0),point(tube,.186,y+.714,0),.046,0xb6bab2,8)
-      chalkboard(b,h.f.sub(-52.818,13.158,Math.PI),y,.676)
+      chalkboard(b,h.f.sub(-51.583,13.158,Math.PI),y,.639)
     }
-    const strip=h.f.sub(-47.414,11.348,Math.PI/2)
-    b.cub(strip,0,y+.006,0,3.697,.018,.192,base,M.hallFloor)
-    const camera=h.f.sub(-47.966,12.838,-1.143)
+    const plate=p.sub(.113,.298)
+    b.cub(plate,0,y+2.019,0,.295,.167,.013,0xf1f0e9,M.panel)
+    b.cub(plate,0,y+1.977,.011,.286,.049,.012,0x214b86,M.panel)
+    for(let i=-2;i<=2;i++)b.cub(plate,i*.042,y+2.049,.01,.031,.034,.009,ink,M.panel)
+    const camera=h.f.sub(p.x+.362,h.id===2?12.794:11.901,-1.143)
     b.cub(camera,0,3.625,0,.103,.307,.123,alloy,M.metal)
     b.cub(camera,0,3.431,0,.177,.153,.315,0xd2d1cc,M.metal)
     b.cub(camera,0,3.43,.161,.139,.123,.018,0x353e48,M.metal)
     b.rod(point(camera,0,3.43,.163),point(camera,0,3.43,.192),.046,0x14212c,9)
+    if(h.id===2){
+      const dome=p.sub(-.572,3.47)
+      b.cub(dome,0,3.49,0,.213,.175,.149,0x676d73,M.metal)
+      b.ball(...point(dome,0,3.397,-.037),.092,.081,.095,0x30304b,10,6,M.metal)
+      b.ball(...point(dome,-.082,3.372,-.076),.014,.012,.013,0xeb70a7,7,4,M.panel)
+    }
   }else{
     const p=g.sub(-14.226,-3.325)
     bin(ctx,p,y)
-    ctx.b.cub(p,0,y+.667,.019,.374,.231,.299,0xbfc1b6,M.canvas,.134)
-    ctx.b.cub(p,.067,y+.773,.028,.142,.084,.122,0x53656b,M.canvas)
+    ctx.b.near(24,()=>{
+      // Light paper and two handles protrude above the dark liner.
+      for(let j=0;j<7;j++){
+        const a=j*2.385
+        ctx.b.ball(...point(p,.109*Math.cos(a),y+.526+.025*Math.sin(a),.112*Math.sin(a)),
+          .074,.063+j%3*.024,.081,j%3===0?0xa6ae9d:0xe0dccc,5,4,M.canvas)
+      }
+      for(const k of [-1,1]){
+        const v=i=>point(p,k*.052+.027*Math.cos(i*.628),y+.582+.091*Math.sin(i*.628),.059+k*.051)
+        for(let j=0;j<5;j++)ctx.b.rod(v(j),v(j+1),.009,k<0?0x336455:0x65645d,5)
+      }
+    })
   }
-  waterBay(ctx,g.sub(12.322*left,-5.191),y,left,h.id,false)
+  waterBay(ctx,h,false)
   bin(ctx,g.sub(8.715*left,-3.469),y)
 }

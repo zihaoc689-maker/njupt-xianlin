@@ -55,39 +55,66 @@ function studyKit(b,q,y,computer){
   }
 }
 
-// The room at 26.7 seconds in 2 is entered on its central aisle.
-// At 74.5 in 3, the camera sees the desks obliquely from the side aisle.
+// The rooms on the north side share a solid party wall. Line the inside
+// windows up with the three exterior bays, behind the last row of desks.
+function northWindows(b,back,y,width,closed){
+  const span=(width-.436)/3
+  for(const i of [-1,0,1]){
+    const f=back.sub(span*i,.124)
+    b.cub(f,0,2.396,.037,span,2.361,.068,0x848e93,M.metal)
+    b.face(f,0,2.396,.074,span-.127,2.245,0x647185,M.studyGlass)
+    for(const u of [-1,1])b.cub(f,span*u/6,2.396,.092,.052,2.266,.038,0xc9c9c4,M.metal)
+    b.cub(f,0,2.965,.095,span,.049,.042,0xd4d4ce,M.metal)
+    b.cub(f,0,1.214,.117,span,.072,.173,0xcacac3,M.granite)
+    b.cub(f,0,3.578,.142,span,.091,.226,china,M.panel)
+    const folds=closed&&i===0?12:3
+    for(const s of [-1,1])for(let j=0;j<folds;j++){
+      const x=(span*.5-.067-.124*j)*s
+      b.cub(f,x,2.358,.211+.041*(j%2),.133,2.328,.118,j%2?0xb1b8c3:0x969dab,M.canvas)
+    }
+  }
+  b.cub(back,0,y+3.192,.214,.207,.067,.163,china,M.panel)
+  b.ball(...point(back,0,y+3.151,.239),.066,.062,.071,0x292933,9,5,M.glass)
+}
+
+// Both north openings in 2 and the side opening in 3 look in past
+// the teaching wall. Preserve a through aisle behind the open leaf.
 export function flatRoom(ctx,h,plan){
-  const {b,site}=ctx,y=h.level,{g,door}=plan,center=g.sub(0,-3.961)
-  const room=finish(ctx,h,center,11.4,7.922,plan.label,'lobby'+h.id,.976)
+  const {b,site}=ctx,y=h.level,{g,door,width,rowSeats,rows}=plan,center=g.sub(0,-3.961)
+  const north=h.id===2
+  // The gallery floor reaches into the reveal, under the threshold
+  // strip. Begin the classroom tile at the same edge.
+  const inset=north?.086:.161
+  const room=finish(ctx,h,center.sub(0,-inset/2),width,7.922-inset,plan.label,'lobby'+h.id,north?0:.976)
+  // Inset the diffuse pool so the adjacent stair stays dark behind the wall.
+  if(north)pool(ctx,center,width-2.244,7.922,.976)
   room.study=plan
-  canopy(ctx,center,11.4,7.922,3.963,4.681)
+  canopy(ctx,center,width,7.922,3.963,4.681)
   const back=g.sub(0,-7.801)
-  partition(ctx,back,11.4,.235,0,4.637,0xe4e5df,M.smallTile)
-  if(h.id===2){
+  partition(ctx,back,width,.235,0,4.637,0xe4e5df,M.smallTile)
+  if(north){
     const outside=back.sub(0,-.132,Math.PI)
-    b.face(outside,0,2.396,.018,10.964,2.361,0x8094ab,M.window,3)
-    b.cub(outside,0,1.172,.063,11.401,.151,.259,china,M.smallTile)
+    b.face(outside,0,2.396,.018,width-.436,2.361,0x8094ab,M.window,3)
+    b.cub(outside,0,1.172,.063,width,.151,.259,china,M.smallTile)
   }
   for(const s of [-1,1]){
-    const side=g.sub(s*5.619,-3.874,-s*west)
+    const side=g.sub(s*(width/2-.081),-3.874,-s*west)
     partition(ctx,side,7.756,.164,0,4.606)
     skirting(b,side.sub(0,.088),7.714,y)
     const jamb=door.sub(.647*s,0)
     b.cub(jamb,0,y+1.135,-.088,.087,2.268,.239,navy,M.metal)
     b.cub(jamb,0,y+.992,.053,.078,.102,.066,0x35383d,M.metal)
     b.cub(jamb,s*.148,y+1.076,.046,.067,.127,.081,0x2d2f35,M.metal)
+    if(north)continue
     for(let k=0;k<3;k++){
       const w=side.sub((k-1)*2.094,.101)
       b.cub(w,0,y+1.765,.034,1.873,2.098,.057,0x939797,M.metal)
       b.face(w,0,y+1.762,.068,1.746,1.958,s>0?0xa6b0bf:0xd9dfeb,M.studyGlass)
       b.cub(w,0,y+1.762,.077,.044,1.965,.046,0xf2f1e6,M.metal)
       b.cub(w,0,y+2.174,.084,1.831,.055,.061,0xedefef,M.metal)
-      if(h.id===3){
-        for(const edge of [-1,1])for(let j=0;j<3;j++)
-          b.cub(w,edge*(.944-.102*j),y+1.833,.154+.047*(j%2),.123,2.541,.149,j%2?0x5264a2:0x7385c5,M.canvas)
-        b.cub(w,0,y+3.096,.144,2.081,.122,.244,china,M.panel)
-      }else b.cub(w,-.811,y+1.81,.108,.252,2.172,.137,0x929bb2,M.canvas)
+      for(const edge of [-1,1])for(let j=0;j<3;j++)
+        b.cub(w,edge*(.944-.102*j),y+1.833,.154+.047*(j%2),.123,2.541,.149,j%2?0x5264a2:0x7385c5,M.canvas)
+      b.cub(w,0,y+3.096,.144,2.081,.122,.244,china,M.panel)
     }
   }
   const leaf=door.sub(.592,-.594,Math.PI/2)
@@ -97,31 +124,33 @@ export function flatRoom(ctx,h,plan){
   b.cub(door,0,(y+2.29+4.654)/2,-.109,1.387,4.654-y-2.29,.216,china,M.hallWall)
   b.cub(door,0,y+.009,-.037,1.213,.017,.258,base,M.hallFloor)
   b.cub(door,0,y+2.421,.043,.428,.139,.063,0xc3a168,M.metal)
-  // Both cameras see the modesty panels and the front of the chairs.
-  // The teaching wall is on the corridor side. Keep the cross aisle
-  // continuous even where the double bank in 2 flanks the entrance.
   const front=g.sub(0,0,Math.PI)
-  if(h.id===2){
-    for(const side of [-1,1])frontBoard(b,front.sub(side*3.098,0),y,4.137)
-    const camera=back.sub(0,.191)
-    b.cub(camera,0,y+2.848,0,.207,.067,.163,china,M.panel)
-    b.ball(camera.x,y+2.807,camera.z,.066,.062,.071,0x292933,9,5,M.glass)
-    b.cub(back,0,y+1.622,.124,11.052,3.242,.049,china,M.hallWall)
+  const westRoom=north&&g.x< -115
+  if(north){
+    frontBoard(b,front.sub(-1.782,0),y,5.189)
+    frontBoard(b,front.sub(3.467,0),y,1.487)
+    northWindows(b,back,y,width,westRoom)
   }else{
     frontBoard(b,front,y,7.652)
     backCurtains(b,back,y)
   }
-  skirting(b,back.sub(0,.149),11.083,y,false)
-  for(let j=0;j<4;j++)for(let s of [-1,1]){
-    const row=g.sub(2.392*s,-5.573+j*1.102,Math.PI)
-    place(ctx,'school:cream-row',row,y,(b,q)=>schoolRow(b,q,0xd9c090,0xe6d3ac,0xf2e4c3),43,1,1,1,false)
-    site.block(...row(0,.21),3.429,.811,row.a,'prop',y+.903)
-    for(let k=-2;k<=2;k++){
-      const [x,z]=row(k*.662,.357),reading=(j===1&&s<0&&k===0)||(j===0&&s>0&&k===1)
+  skirting(b,back.sub(0,.149),width-.317,y,false)
+  // Sills and curtain folds occupy the strip beyond the plaster wall.
+  site.block(...back(0,.237),width-.317,.249,back.a,'prop',y+3.17)
+  const short=rowSeats===4,deskWidth=3.429-(5-rowSeats)*.662
+  for(let j=0;j<rows;j++)for(const s of [-1,1]){
+    const row=g.sub((short?1.956:2.392)*s,short?-6.538+j*1.059:-5.573+j*1.102,Math.PI)
+    place(ctx,'school:cream-row'+rowSeats,row,y,(b,q)=>schoolRow(b,q,0xd9c090,0xe6d3ac,0xf2e4c3,rowSeats),43,1,1,1,false)
+    site.block(...row(0,.21),deskWidth,.811,row.a,'prop',y+.903)
+    for(let k=0;k<rowSeats;k++){
+      const u=(k-(rowSeats-1)/2)*.662
+      const [x,z]=row(u,.357)
+      const reading=westRoom?j===3&&s<0&&k===3||j===1&&s>0&&k===2:
+        j===1&&s<0&&k===2||j===0&&s>0&&k===rowSeats-2
       ctx.seats.push({x,z,y:y-.002,a:row.a+Math.PI,inside:true,flatClass:plan,reading})
-      if(reading)b.near(31,()=>studyKit(b,row.sub(k*.662,0),y,h.id===2&&s<0))
+      if(reading)b.near(31,()=>studyKit(b,row.sub(u,0),y,north&&s===(westRoom?1:-1)))
     }
   }
-  for(const u of [-3.293,0,3.293])for(let i=0;i<3;i++)luminaire(ctx,g.sub(u,-1.444-i*2.519),3.957,.794,true)
+  for(const k of [-1,0,1])for(let i=0;i<3;i++)luminaire(ctx,g.sub(k*(short?2.739:3.293),-1.444-i*2.519),3.957,.794,true)
   pool(ctx,door.sub(0,.381),1.227,1.484,.874)
 }

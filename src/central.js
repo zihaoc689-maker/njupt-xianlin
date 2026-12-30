@@ -3,7 +3,7 @@ import {M} from './mesh.js'
 import {kai,iron,blue,grey,glass,cream,trim,ink,red,gold,solid,hall,entry,column,side,skybridge,stairs,rock} from './architecture.js'
 import {teachingGarden} from './teaching-garden.js'
 import {teachingWest} from './teaching-west.js'
-import {halls,storeOffset,westInset,southJambs} from './teaching-plan.js'
+import {halls,storeOffset,westInset,boyaRecess,zhixingStair,fourthStair,westSlab,southJambs,fourthBay} from './teaching-plan.js'
 import {teachingFloor} from './teaching-story.js'
 import {teachingPassages} from './teaching-link.js'
 import {teachingBlock} from './teaching-wing.js'
@@ -132,10 +132,16 @@ export function classes(ctx) {
         // wing. Its north face has a dark landing with a barred window.
         const custom=i===2&&s>0||i===3||i===4
         const inset=custom&&(i!==3||s<0)
-        const span=i===4&&s<0?4.46:i===2?4.91+storeOffset:4.91
-        const length=s<0&&i===4?5.014:9.226
+        const span=i===4&&s<0?fourthBay.width:i===2?4.91+storeOffset:4.91
+        const length=s<0&&i===4?fourthBay.pocket:9.226
         const foyer=[]
-        if(s<0)foyer.push({span:15.06,offset:(15.06-w)/2,length:westInset,head:4.49})
+        if(s<0||i===3)foyer.push({span:15.06,offset:(15.06-w)/2,length:westInset+(s>0?boyaRecess:0),head:4.49,north:s>0})
+        if(s>0&&(i===2||i===4)){
+          // Only remove the stair bay from the wing. Its first flight
+          // extends 4.353 m behind the open landing.
+          const stair=i===2?zhixingStair:fourthStair
+          foyer.push({span:stair.width,offset:stair.x-x,length:stair.front+stair.depth+4.353-westSlab,head:4.49,north:true})
+        }
         const jamb=s>0&&southJambs[i]
         if(jamb)foyer.push({span:2.106,offset:jamb.x-x,length:jamb.indent+.067,head:3.955,north:true})
         if(inset)foyer.push({span,offset:(w-span)/2,length,head:4.436,north:s>0})

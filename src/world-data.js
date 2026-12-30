@@ -48,8 +48,8 @@ import {archiveRoad,archiveTrees} from './archive-road.js'
 import {roadSigns} from './route-signs.js'
 
 
-export function layout(){
-  const site=new Site(),b=new Batch()
+export function layout(b=new Batch()){
+  const site=new Site()
   // Keep the large fixed structures in smaller cells than the terrain.
   // Most facade detail behind the camera can then skip both render passes.
   b.zone=62

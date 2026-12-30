@@ -27,13 +27,17 @@ export function grate(b,f,y,w,d,metal=0x777874,h=.023){
   }
 }
 
-export function slab(ctx,g,w,d,y,c=0xdbd7c5,m=M.hallFloor){
+// A patterned finish can share a single continuous walkable base.
+export function slabBase(ctx,g,w,d,y,c,m){
   ctx.b.cub(g,0,y*.5-.056,0,w,y+.102,d,c,m)
-  ctx.b.floor(g.x,y,g.z,w,d,c,g.a,m)
   ctx.site.platform(...g(),w,d,g.a,y)
 }
-export function finish(ctx,h,g,w,d,label,target,light=.56,stone=false){
-  slab(ctx,g,w,d,h.level,stone?0xbdbbb6:0xeee6c4,stone?M.schoolCourt:M.hallFloor)
+export function slab(ctx,g,w,d,y,c=0xdbd7c5,m=M.hallFloor){
+  slabBase(ctx,g,w,d,y,c,m)
+  ctx.b.floor(g.x,y,g.z,w,d,c,g.a,m)
+}
+export function finish(ctx,h,g,w,d,label,target,light=.56,stone=false,tone=stone?0xbdbbb6:0xeee6c4,material=stone?M.schoolCourt:M.hallFloor){
+  slab(ctx,g,w,d,h.level,tone,material)
   const room=zone(ctx.site,h,g,w,d,label,target)
   pool(ctx,g,w,d,light)
   return room
@@ -99,14 +103,14 @@ export function exitPanel(b,g,y){
 }
 
 // Variants share jambs, locksets, impact plates and narrow wired glass.
-export function doorLeaf(b,g,hand,bright,tone=blue){
+export function doorLeaf(b,g,hand,bright,tone=blue,glass=0x7888a1){
   const metal=0xbbc0bf
   b.cub(g,0,1.109,.046,.874,2.207,.044,tone,M.schoolDoor)
   // The vision panel sits below its beaded surround, with a thin rubber
   // gasket and a second reflection along its lower sill.
   b.cub(g,0,1.637,.074,.269,.714,.019,edge,M.metal)
   b.face(g,0,1.637,.085,.231,.674,0x121822)
-  b.face(g,0,1.637,.087,.203,.648,bright?0xf2ead0:0x7888a1,M.studyGlass)
+  b.face(g,0,1.637,.087,.203,.648,bright?0xf2ead0:glass,M.studyGlass)
   b.cub(g,0,1.302,.092,.229,.016,.027,0x708399,M.metal)
   b.cub(g,0,.068,.072,.844,.083,.011,0x687887,M.metal)
   for(const a of [.227,1.198,2.032])b.cub(g,-hand*.43,a,.079,.022,.089,.024,steel,M.metal)
@@ -116,7 +120,7 @@ export function doorLeaf(b,g,hand,bright,tone=blue){
   b.cub(g,x,1.062,.109,.037,.046,.067,steel,M.metal)
   b.cub(g,hand*.29,1.061,.143,.166,.026,.032,0xd4d6d6,M.metal)
 }
-function doorModel(b,g,pair,bright,open=false,tone=blue){
+function doorModel(b,g,pair,bright,open=false,tone=blue,glass){
   const w=pair?1.79:.9
   b.cub(g,0,1.154,.012,w+.139,2.308,.035,0x202637,M.metal)
   for(const s of [-1,1]){
@@ -125,18 +129,18 @@ function doorModel(b,g,pair,bright,open=false,tone=blue){
   }
   b.cub(g,0,2.261,.051,w+.121,.092,.091,edge,M.metal)
   b.cub(g,0,.011,.108,w,.019,.166,0x424544,M.metal)
-  doorLeaf(b,g.sub(pair?-.447:0,0),1,bright,tone)
+  doorLeaf(b,g.sub(pair?-.447:0,0),1,bright,tone,glass)
   if(open){
     const q=g.sub(.683,.397,1.077)
     doorLeaf(b,q,-1,false,0x233151)
     b.cub(q,-.291,1.061,-.029,.166,.026,.032,0xd4d6d6,M.metal)
     b.face(q.sub(0,0,Math.PI),0,1.637,-.022,.217,.653,0xb0a9ac,M.studyGlass)
-  }else if(pair)doorLeaf(b,g.sub(.447,0),-1,bright,tone)
+  }else if(pair)doorLeaf(b,g.sub(.447,0),-1,bright,tone,glass)
 }
 
 // The brass plaques end at a partly open blue door under a red display.
 // A second closed leaf behind it keeps the room outside the public route.
-export function redSignDoor(ctx,g,y){
+export function redSignDoor(ctx,g,y,front){
   const {b,site}=ctx
   place(ctx,'school:ajar',g,y,(b,f)=>doorModel(b,f,true,false,true),64)
   const q=g.sub(.683,.397,1.077)
@@ -144,23 +148,26 @@ export function redSignDoor(ctx,g,y){
   // A line of light escapes between the door and the dark jamb.
   b.cub(g,.176,y+1.082,.034,.013,2.136,.028,0xffead1,M.schoolLight)
   b.cub(g,.452,y+.034,.041,.68,.024,.029,0xfff1d9,M.schoolLight)
-  b.cub(g,0,y+2.609,.089,1.067,.305,.162,0x29292c,M.metal)
-  b.cub(g,0,y+2.608,.171,.982,.226,.018,0x671918,M.panel)
-  b.cub(g,0,y+2.452,.101,.866,.019,.081,0xe2381b,M.schoolLight)
-  // Dots on the LED sign, not individual light sources.
+  // Mount on the outer lintel. The jamb is recessed behind it.
+  b.cub(front,0,y+2.609,.079,1.067,.305,.172,0x29292c,M.metal)
+  b.cub(front,0,y+2.608,.171,.982,.226,.018,0xa20d19,M.panel)
+  b.cub(front,0,y+2.452,.101,.866,.019,.081,0xee1f29,M.schoolLight)
+  for(const side of [-1,1])b.cub(front,.533*side,y+2.616,.123,.013,.208,.081,0xf12731,M.schoolLight)
+  // Only the glow and spacing of the matrix display resolve in the film.
   b.near(27,()=>{
-    for(let k=0;k<6;k++)for(let j=0;j<3;j++){
-      const w=.037+.027*((k+j*2)%3)
-      b.cub(g,(k-2.5)*.144,y+2.656-j*.054,.186,w,.031,.016,0xff6031,M.schoolLight)
+    for(let k=0;k<8;k++)for(let j=0;j<6;j++){
+      const u=(k-3.5)*.117+Math.sin(k*8+j*2)*.012,w=.048+.015*((k+j)%3)
+      b.face(front,u,y+2.679-j*.024,.185,w,.016,0xff555c,M.schoolLight)
     }
+    for(const side of [-1,1])b.cub(front,.429*side,y+2.755,.05,.073,.039,.161,alloy,M.metal)
   })
   // The LED glow crosses the full passage to the tiled pier opposite.
   pool(ctx,g.sub(0,1.667),.882,2.027,.939,3)
 }
-export function blueDoor(ctx,g,y,pair=true,number='',lit,tone=blue,scale=1){
+export function blueDoor(ctx,g,y,pair=true,number='',lit,tone=blue,scale=1,glass=0x7888a1){
   const bright=lit??(Math.sin(g.x*3.14+g.z*7.392)>.217)
-  const name='school:'+(pair?'pair':'single')+(bright?':lit':'')+':'+tone
-  place(ctx,name,g,y,(b,f)=>doorModel(b,f,pair,bright,false,tone),67,scale)
+  const name='school:'+(pair?'pair':'single')+(bright?':lit':':'+glass)+':'+tone
+  place(ctx,name,g,y,(b,f)=>doorModel(b,f,pair,bright,false,tone,glass),67,scale)
   if(number)ctx.b.near(45,()=>{
     ctx.b.cub(g,0,y+2.423,.024,.472,.175,.039,0x9e8151,M.metal)
     ctx.b.label(g,0,y+2.423,.046,.451,.163,number,0xffffff,{bg:'#d6b776',fg:'#242825',size:31,space:.057})
@@ -216,7 +223,7 @@ export function springDoor(ctx,g,y){
   blueDoor(ctx,g,y,true,'',false)
   const opts={size:36,font:'KaiTi, STKaiti, serif',bg:'#bc3124',fg:'#291f16',space:.24}
   ctx.b.near(43,()=>{
-    for(const s of [-1,1])ctx.b.label(g,s*.258,y+1.478,.077,.198,1.251,s>0?'和风贺新春':'瑞气添福寿',0xffffff,{...opts,vert:true})
+    for(const s of [-1,1])ctx.b.label(g,s*.214,y+1.693,.081,.176,1.004,s>0?'和风贺新春':'瑞气添福寿',0xffffff,{...opts,vert:true})
     ctx.b.label(g,0,y+2.449,.019,1.112,.185,'新春如意',0xffffff,opts)
   })
 }
@@ -251,16 +258,33 @@ export function panels(ctx,g,w,y,n,barred=false,red=false){
   }
 }
 
+// Pulls, cable and notice on the shut pair beside the clear passage.
+function pull(b,g,x,y){
+  const c=0xd1cbbb
+  for(const s of [-1,1]){
+    const v=s*.107
+    b.post(...g(x,v),y+.78,y+1.598,.0184,c,10,.0184,M.metal)
+    for(const h of [.89,1.495])
+      b.rod(point(g,x,y+h,0),point(g,x,y+h,v),.015,c,8,.015,M.metal)
+  }
+}
+function shutPair(b,g,y,side){
+  for(const s of [-1,1])pull(b,g,.109*s,y)
+  const pt=t=>point(g,.159*Math.cos(t),y+1.142+.183*Math.sin(t)+.063*Math.cos(t),-.121-.038*Math.cos(t*2))
+  for(let i=0;i<16;i++)b.rod(pt(i*Math.PI/8),pt((i+1)*Math.PI/8),.0084,0x403431,6)
+  b.cub(g,-.054,y+.941,-.109,.079,.027,.026,0x646462,M.metal)
+  b.cub(g,-side*.815,y+1.661,0,.248,.345,.024,0xd5e1d6,M.panel)
+}
 function handle(b,f,x,y){
   for(const s of [-1,1]){
     b.cub(f,x,y+1.17,s*.117,.027,.786,.029,0xb7b7ab,M.metal)
     for(const a of [.844,1.496])b.cub(f,x,y+a,s*.069,.033,.032,.106,0x82898b,M.metal)
   }
 }
-export function classroomStrip(b,q,y,side){
+export function classroomStrip(b,q,y,side,scale=1){
   const face=q.sub(0,.013*side,side<0?Math.PI:0)
-  decal(b,face,-.186,y+1.166,.002,.081)
-  schoolScript(b,face,.039,y+1.166,.003,.352)
+  decal(b,face,-.186*scale,y+1.166,.002,.081*scale)
+  schoolScript(b,face,.039*scale,y+1.166,.003,.352*scale)
 }
 // Paired leaves rest in the open position. Glass outside the free gap is solid
 // to the player. The upper light never intersects the top of either leaf.
@@ -270,19 +294,27 @@ export function passageGlass(ctx,g,w,y,top,color,opening,title,held=0){
   glassBank(ctx,g,w,y,top,color,opening,false)
   ;(ctx.site.passageDoors??=[]).push({g,level:y,doors:[0],half:opening*.5,stripe:color,title,held})
 }
-export function glassBank(ctx,g,w,y,top=3.77,color=0x1e4b91,opening=2.58,swing=true,angle=Math.PI/2-.087){
+export function glassBank(ctx,g,w,y,top=3.77,color=0x1e4b91,opening=2.58,swing=true,angle=Math.PI/2-.087,fixedStrip=color){
   const {b,clear,site}=ctx
   const portland=color===0xb8d450||color===0xd1db70
+  const rear=color===0x244488
   const ht=2.378,h=top-y,r=opening/2
   const trim=(x,v,t,d)=>b.cub(g,x,y+v,0,t,d,.128,steel,M.metal)
-  const pane=(q,width)=>{
+  const pane=(q,width,leaf=false)=>{
     clear.face(q,0,y+ht/2,0,width,ht-.076,0x86b3c6,M.clear)
     for(let v of [.064,ht-.034])b.cub(q,0,y+v,0,width,.067,.069,alloy,M.metal)
-    b.cub(q,0,y+1.166,0,width,.103,.019,color,M.panel)
-    b.cub(q,0,y+1.081,0,width,.017,.022,color)
-    if(!portland&&color!==0xa8b0b4&&color!==0xb5c0c1)b.near(25,()=>{
+    const strip=leaf?color:fixedStrip
+    b.cub(q,0,y+1.166,0,width,.103,.019,strip,M.panel)
+    b.cub(q,0,y+1.081,0,width,.017,.022,strip)
+    // The open classroom leaves show the school strip outside and its
+    // pale backing on the inside (particularly clear at 80.4 s in 4).
+    const backed=leaf&&color===0x334782
+    if(backed)b.cub(q,0,y+1.166,-.013,width,.105,.008,0xdce3dc,M.panel)
+    if(width>.329&&strip===color&&!portland&&color!==0xa8b0b4&&color!==0xb5c0c1)b.near(25,()=>{
       for(const s of [1,-1]){
-        if(color===0x334782)classroomStrip(b,q,y,s)
+        if(backed&&s<0)continue
+        if(rear)for(const i of [-1,0,1])classroomStrip(b,q.sub(i*width/3,0),y,s,.761)
+        else if(color===0x334782)classroomStrip(b,q,y,s)
         else b.label(q.sub(0,s*.012,s<0?Math.PI:0),0,y+1.166,0,.414,.067,'南京邮电大学',0xffffff,{size:21})
       }
     })
@@ -292,6 +324,8 @@ export function glassBank(ctx,g,w,y,top=3.77,color=0x1e4b91,opening=2.58,swing=t
   for(const s of [1,-1]){
     if(left>.035){
       const n=Math.ceil(left/1.36),pitch=left/n
+      if((rear||portland)&&n>=2)b.near(28,()=>shutPair(b,g.sub(s*(r+pitch),0),y,s))
+      if(portland&&n===1&&r>0)b.near(26,()=>pull(b,g,s*(r+.109),y))
       for(let i=0;i<n;i++){
         const u=r+i*pitch
         pane(g.sub(s*(u+pitch/2),0),pitch-.019)
@@ -301,9 +335,11 @@ export function glassBank(ctx,g,w,y,top=3.77,color=0x1e4b91,opening=2.58,swing=t
     if(r>.05)trim(r*s,h/2,.08,h)
     if(r>.1&&swing){
       const q=g.sub(s*r,0,s*angle).sub(-s*(r*.475),0)
-      pane(q,r*.94)
-      for(let i of [-1,1])b.cub(q,i*r*.466,y+ht/2,0,.022,ht,.038,steel,M.metal)
-      handle(b,q,-s*(r*.43-.09),y)
+      pane(q,r*.94,true)
+      const school=color===0x334782
+      for(let i of [-1,1])b.cub(q,i*r*.466,y+ht/2,0,school?.044:.022,ht,.038,school?0x526c84:steel,M.metal)
+      if(rear)pull(b,q,-s*(r*.43-.09),y)
+      else handle(b,q,-s*(r*.43-.09),y)
       b.cub(q,0,y+ht-.098,.037,.233,.076,.074,alloy,M.metal)
     }
   }

@@ -7,7 +7,7 @@ import {inRect} from './site.js'
 // A lazily rasterized walk graph. Reuse the terrain, footprint and road tests
 // used by the player instead of routing through a disconnected POI diagram.
 const step=1.5,cols=752,rows=1288,n=cols*rows,x0=-669,z0=-1716
-const X=i=>x0+(i%cols)*step,Z=i=>z0+Math.floor(i/cols)*step
+const X=i=>x0+(i%cols)*step
 const node=(x,z)=>Math.round((x-x0)/step)+cols*Math.round((z-z0)/step)
 const directions=[1,-1,cols,-cols,1+cols,1-cols,cols-1,-cols-1]
 const cost=[1,1,1,1,Math.SQRT2,Math.SQRT2,Math.SQRT2,Math.SQRT2]
@@ -42,13 +42,27 @@ class Queue {
   }
 }
 
+// A step can sit on paving a few centimetres below the terrain.
+// Test the same heights as the player's feet. Keep a turning walker
+// off the exposed ends of flights above the first tread.
+function unsafeStep(site,x,z,lowerX,lowerZ,feet){
+  if(Math.abs(site.floor(x,z,feet)-site.floor(lowerX,lowerZ,feet))>.39)return true
+  for(const stair of site.surfaces.at(x,z)){
+    if(!stair.steps||!inRect(x,z,stair))continue
+    const across=(lowerX-stair.x)*stair.c-(lowerZ-stair.z)*stair.s
+    if(Math.abs(across)>stair.w)return true
+  }
+  return false
+}
 export function clearSegment(site,a,b,r=.48,bike=false,feet=Infinity){
   const d=dist(a,b),count=Math.ceil(d/.29)
-  let old=site.ground(a[0],a[1],feet)
+  let px=a[0],pz=a[1],old=site.ground(px,pz,feet)
   for(let i=1;i<=count;i++){
     const t=i/count,x=lerp(a[0],b[0],t),z=lerp(a[1],b[1],t),y=site.ground(x,z,feet)
-    if(Math.abs(y-old)>.39||site.blocked(x,z,r,y)||bike&&!site.bikeSurface(x,z,.49,feet))return false
-    old=y
+    const rise=Math.abs(y-old)
+    if(rise>.39||site.blocked(x,z,r,y)||bike&&!site.bikeSurface(x,z,.49,feet))return false
+    if(rise>.17&&(y>old?unsafeStep(site,x,z,px,pz,feet):unsafeStep(site,px,pz,x,z,feet)))return false
+    px=x;pz=z;old=y
   }
   return true
 }
@@ -57,7 +71,20 @@ export class Pathfinder{
   cost=new Float32Array(n);y=new Float32Array(n)
   g=new Float32Array(n);from=new Int32Array(n)
   marks=new Int32Array(n)
-  constructor(site){this.site=site}
+  constructor(site){
+    this.site=site
+    this.aisles=[]
+    for(const aisle of site.walkAisles||[])this.aisles[Math.round((aisle.z-z0)/step)]=aisle
+  }
+  // A 1.5 m grid can straddle a clear doorway without a single usable
+  // edge. Align its nearest pedestrian row to the passage and use the
+  // same coordinates for all probes, path reconstruction and playback.
+  gridZ(i){
+    const row=Math.floor(i/cols),aisle=this.aisles[row]
+    // Bike searches share the height cache and reject all indoor cells.
+    if(aisle&&X(i)>=aisle.left&&X(i)<=aisle.right)return aisle.z
+    return z0+row*step
+  }
   // Bike routes keep another half metre at turns for the front fork. Only
   // the node weights differ. Share the work buffers of both searches.
   onBike(){
@@ -73,7 +100,7 @@ export class Pathfinder{
   weigh(i){
     const known=this.cost[i]
     if(known)return known
-    const x=X(i),z=Z(i),s=this.site
+    const x=X(i),z=this.gridZ(i),s=this.site
     const g=this.y[i]=s.ground(x,z)
     // The outdoor safety margin can disconnect a whole corridor at an
     // open door. Indoors leave 7.5 cm either side of the player's body
@@ -101,11 +128,11 @@ export class Pathfinder{
   bikeExit(anchor){
     const cells=[anchor],site=this.site
     for(let j=0;j<cells.length;j++){
-      const p=cells[j],x=X(p),z=Z(p)
+      const p=cells[j],x=X(p),z=this.gridZ(p)
       for(let r=0;r<4;r++){
         const q=p+directions[r]
         if(cells.includes(q)||this.weigh(q)<0)continue
-        const u=X(q),v=Z(q),a=(x+u)/2,b=(z+v)/2
+        const u=X(q),v=this.gridZ(q),a=(x+u)/2,b=(z+v)/2
         if(site.blocked(a,b,.93,site.ground(a,b))||!site.bikeSurface(a,b,.79))continue
         if(Math.abs(this.y[p]-this.y[q])>.3&&!clearSegment(site,[x,z],[u,v],.48,true))continue
         if(cells.push(q)>=10)return true
@@ -121,7 +148,7 @@ export class Pathfinder{
         if(Math.abs(j)!==radius&&Math.abs(k)!==radius)continue
         const idx=base+j*cols+k
         if(idx<0||idx>=n||this.weigh(idx)<0)continue
-        const q=[X(idx),Z(idx)],length=dist(q,p)
+        const q=[X(idx),this.gridZ(idx)],length=dist(q,p)
         if(length>=d||!clearSegment(this.site,p,q,this.bike?.46:.332,this.bike))continue
         if(this.bike&&!this.bikeExit(idx)){
           if(fallback<0)fallback=idx
@@ -162,13 +189,13 @@ export class Pathfinder{
       if(marks[p]===-k)continue
       if(p===b){
         const line=[end]
-        for(let u=p;u>=0;u=from[u])line.push([X(u),Z(u)])
+        for(let u=p;u>=0;u=from[u])line.push([X(u),this.gridZ(u)])
         line.push(start)
         line.reverse()
         return this.smooth(line)
       }
       marks[p]=-k
-      const x=X(p),z=Z(p)
+      const x=X(p),z=this.gridZ(p)
       for(let r=0;r<8;r++){
         const q=p+directions[r]
         if(marks[q]===-k)continue
@@ -177,14 +204,14 @@ export class Pathfinder{
         const dh=y[q]-y[p]
         const next=g[p]+cost[r]*(this.cost[p]+w)*.5+Math.abs(dh)*.94
         if(marks[q]===k&&g[q]<=next)continue
-        const u=X(q),v=Z(q),mx=(x+u)*.5,mz=(z+v)*.5
+        const u=X(q),v=this.gridZ(q),mx=(x+u)*.5,mz=(z+v)*.5
         // No diagonal corner cutting, even across a thin fence.
         if(r>=4&&(this.weigh(p+(q>p?cols:-cols))<0||this.weigh(q+(q>p?-cols:cols))<0))continue
         if(!this.bike&&site.inTeachingHall(mx,mz)){
           if(!clearSegment(site,[x,z],[u,v],.376))continue
         }else{
           if(site.blocked(mx,mz,this.bike?.93:.54,site.ground(mx,mz))||this.bike&&!site.bikeSurface(mx,mz,.79))continue
-          if(Math.abs(dh)>.3&&!clearSegment(site,[x,z],[u,v],.48))continue
+          if(Math.abs(dh)>.17&&!clearSegment(site,[x,z],[u,v],.48))continue
         }
         const di=Math.abs(q%cols-destI),dj=Math.abs(Math.floor(q/cols)-destJ)
         const h=Math.max(di,dj)+.41421356*Math.min(di,dj)

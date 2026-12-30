@@ -4,7 +4,7 @@ import {place} from './details.js'
 import {sweep} from './spline.js'
 
 const enamel=0xf5f0e6,bronze=0xb9884d,slate=0x414e53,rail=0x71818a
-export function plantPot(ctx,f,y){
+export function plantPot(ctx,f,y,radius=.3){
   const variant=(Math.round(Math.abs(f.x*7.4+f.z*2.45)))%3
   place(ctx,'floor-plant:'+variant,f.sub(0,0,Math.sin(f.z)*4.23),y,b=>{
     const r=rng(982+variant),pot=variant===0?0xd2a27c:0xede5d6
@@ -49,7 +49,7 @@ export function plantPot(ctx,f,y){
       }
     }
   },91)
-  ctx.site.pole(f.x,f.z,.3,'prop',y+1.49)
+  ctx.site.pole(f.x,f.z,radius,'prop',y+1.49)
 }
 
 // The lower window band and the transom frame retain a continuous collision

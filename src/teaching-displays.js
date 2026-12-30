@@ -10,14 +10,16 @@ const iron=0x51575b
 // precede a red-lit doorway. They are shallow metal plates, not frames.
 export function awards(ctx,q,y){
   const {b}=ctx
-  b.cub(q,9.126,y+1.645,.044,.517,.408,.089,0x303432,M.metal)
-  b.face(q,9.126,y+1.679,.092,.492,.302,0x17191c,M.panel)
-  b.cub(q,9.126,y+1.491,.094,.512,.099,.026,alloy,M.metal)
-  for(let j=0;j<2;j++)for(let k=0;k<9;k++){
-    const x=k*1.013,t=y+1.431+j*.716
+  b.cub(q,8.224,y+1.645,.044,.517,.408,.089,0x303432,M.metal)
+  b.face(q,8.224,y+1.679,.092,.492,.302,0x17191c,M.panel)
+  b.cub(q,8.224,y+1.491,.094,.512,.099,.026,alloy,M.metal)
+  // 50.2–51.2 s. The lower row stops one place earlier, with a long
+  // blank wall separating both rows from the red doorway.
+  for(let j=0;j<2;j++)for(let k=j?0:1;k<9;k++){
+    const x=k*.894,t=y+1.439+j*.612,dark=j===1&&k===3
     const gold=[0xab924f,0xc2ac75,0xb09959,0x928356][(k*3+j)%4]
-    b.cub(q,x,t,.018,.923,.601,.044,0x514634,M.metal)
-    b.cub(q,x,t,.046,.909,.587,.031,gold,M.metal)
+    b.cub(q,x,t,.018,.787,.496,.044,0x514634,M.metal)
+    b.cub(q,x,t,.046,.777,.481,.031,dark?0x454854:gold,M.metal)
     b.near(34,()=>{
       const award=!j&&k===8
       const uv=b.atlas.draw('school:brass'+(award?'a':(j+2*k)%4),award?204:129,award?127:79,(c,w,h)=>{
@@ -28,21 +30,50 @@ export function awards(ctx,q,y){
         c.fillStyle=shade;c.fillRect(0,0,143,87)
         c.strokeStyle='#655936';c.strokeRect(2,2,138,83)
         c.fillStyle='#4b351d';c.textAlign='center'
-        if(award){
-          c.font='12px Microsoft YaHei'
-          c.fillText('电子竞赛教师指导团队',71,29)
-          c.fillStyle='#731f18';c.font='bold 16px SimHei, Microsoft YaHei'
-          c.fillText('“工人先锋号”',71,56)
-        }else{
-          c.font='bold 9px Microsoft YaHei'
-          c.fillText(k%2?'南京邮电大学':'电子设计竞赛',71,36)
-          for(let i=0;i<2;i++)c.fillRect(20+13*i,18+i*31,102-26*i,1.182)
-          if(k%2){c.fillStyle='#902f23';c.fillRect(33,61,8,8)}
+        // Keep the lines and seals where the video has them. Only
+        // transcribe readable words; the remaining small engraving is
+        // represented by shallow strokes, not repeated substitute names.
+        function engraving(left,y,n,size){
+          c.save()
+          c.fillStyle='#49361f'
+          for(let i=0;i<n;i++){
+            const x=left+i*size
+            for(let j=0;j<4;j++){
+              const seed=(i*31+j*47+n*73+y)%13
+              c.globalAlpha=.38+seed/34
+              c.fillRect(x+seed%2,y-size*(.8-j*.21),size*(.38+seed*.031),.85)
+              c.fillRect(x+size*(seed%4+.42)*.179,y-size*.79,.71,size*(.43+seed*.027))
+            }
+          }
+          c.restore()
         }
-        c.fillStyle='#594322';c.fillRect(86,71,39,1.394)
+        if(award){
+          c.font='bold 11px Microsoft YaHei'
+          c.fillText('电子竞赛',37,25)
+          engraving(60,25,2,11)
+          c.fillText('指导团队',105,25)
+          c.fillStyle='#731f18';c.font='bold 16px SimHei, Microsoft YaHei'
+          c.fillText('“工人先锋号”',71,52)
+          engraving(77,74,7,7)
+          for(let x of [6,136])for(let y of [6,81]){
+            c.strokeStyle='#937033';c.lineWidth=.8
+            c.beginPath();c.arc(x,y,2.43,0,2*Math.PI);c.stroke()
+          }
+        }else{
+          const paired=k%2===1
+          engraving(paired?15:22,31,paired?14:12,8)
+          engraving(paired?35:26,51,paired?8:10,9)
+          if(paired){
+            c.strokeStyle='#64533a'
+            c.strokeRect(44,60,9,8)
+            c.fillStyle='#962e21'
+            c.beginPath();c.arc(72,64,4,0,2*Math.PI);c.fill()
+          }
+          engraving(91,74,7,5)
+        }
       })
-      b.face(q,x,t,.064,.883,.566,0xe8dbab,M.sign,1,1,uv)
-      b.cub(q,x,t+.282,.066,.89,.012,.01,0xe8ce89,M.metal)
+      b.face(q,x,t,.064,.762,.471,dark?0x535569:0xb7b3a2,M.sign,1,1,uv)
+      b.cub(q,x,t+.237,.066,.766,.009,.01,dark?0x938b80:0xe8ce89,M.metal)
     })
   }
 }

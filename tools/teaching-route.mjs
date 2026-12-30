@@ -1,14 +1,24 @@
 import assert from 'node:assert/strict'
-import {hall100,halls,northRoom,southRoom,annexRooms,linkFrame,courtDoors,lectureDoors,lectureTarget,lectureCross} from '../src/teaching-plan.js'
+import {hall100,halls,classThree,fourthOpening,northRooms,greenEntry,southRoom,annexRooms,linkFrame,courtDoors,lectureDoors,lectureTarget,lectureCross} from '../src/teaching-plan.js'
 import {schoolTrip,schoolTourId} from '../src/teaching-walk.js'
-import {northWash,storeWindow,eastCore,westCore,westTurn,terracePortal} from '../src/teaching-plan.js'
+import {zhixingStair,fourthStair,boyaRecess,westInset,northWash,storeWindow,eastCore,westCore,westTurn,terracePortal} from '../src/teaching-plan.js'
 import {eastern,western,porchFoot,porchHeight} from '../src/teaching-link.js'
 import {Navigation,clearSegment} from '../src/navigation.js'
-import {DEG,dist,wrap} from '../src/math.js'
+import {tierZ} from '../src/learning.js'
+import {teachingViews} from '../src/teaching-views.js'
+import {DEG,dist,pt,wrap} from '../src/math.js'
 import {walker} from './walk-test.mjs'
+import {overlaps} from './exterior-route.mjs'
 
 export function teachingRoute(ctx,points){
   const site=ctx.site,p=walker(ctx),nav=new Navigation(site),get=id=>points.find(q=>q.id===id)
+  // A pair of parked bikes can leave the stairs clear but force a rider
+  // off the western edge of Dingxin Avenue. Check both wheel directions.
+  const dingxin=site.teachingWalk,edge=dingxin.path[0][0]-dingxin.width/2
+  for(let i=0;i<=24;i++)for(let j=-80;j<=80;j++){
+    const x=edge+i*.12,z=halls[4].z+j*.1
+    assert(site.canRide(x,z,0)&&site.canRide(x,z,Math.PI),'Hall 4 apron at '+[x,z])
+  }
   const ids=['teach1','teach2','teach3','teach4','link']
   assert.equal(schoolTourId('gym2'),null)
   assert.equal(schoolTourId('between23'),'link')
@@ -70,6 +80,17 @@ export function teachingRoute(ctx,points){
       checks++
     }
   }
+  // No one-frame indoor/outdoor transition at the small thresholds
+  // between the north hall, the half-landing and the western arcade.
+  const corner=greenEntry(-.514,-1.19)
+  for(const end of [greenEntry(-.514,1.874),halls[2].f(western,-14.136)]){
+    assert(clearSegment(site,corner,end,.373),'2 green stair doors')
+    for(let i=0;i<=128;i++){
+      const xy=end.map((c,j)=>corner[j]+(c-corner[j])*i/128)
+      assert(site.roomAt(...xy)&&Math.abs(site.floor(...xy)-halls[2].level)<.003,'2 stair threshold at '+xy)
+      checks++
+    }
+  }
   for(const side of [-1,1])for(let v=-.9;v<=.901;v+=.2){
     p.spawn(...linkFrame(side>0?-199:-26,v-9.6),-side*Math.PI/2)
     p.toggleBike()
@@ -92,6 +113,10 @@ export function teachingRoute(ctx,points){
         assert(clearSegment(site,a,b,.353),h.name+' narrow aisle '+[sign,t])
         checks++
       }
+      const a=h.f(x,z*sign),b=h.f(turn,z*sign)
+      const path=nav.engine.find(a,b)
+      assert(path&&path.slice(1).reduce((m,q,j)=>m+dist(q,path[j]),0)<dist(a,b)+1,
+        h.name+' detour in gallery '+sign)
       // In 4 the western through path runs beside the three low panes.
       // The flight is between it and the outer wall, as at 62.9 s.
       if(h.id>1)for(const u of [eastCore+2.15,westCore+(h.id===4?2.246:-2.27)]){
@@ -135,6 +160,11 @@ export function teachingRoute(ctx,points){
     const q=h.f,s=h.side,inside=q(-87.911,s*14.029)
     for(const end of [q(-83.158,s*14.029),q(-87.911,s*11.12)]){
       assert(clearSegment(site,inside,end,.402),h.name+' stair access')
+      // A 68 mm break between slabs can fit between two normal steps.
+      for(let i=0;i<=180;i++){
+        const xy=inside.map((c,j)=>c+(end[j]-c)*i/180)
+        assert(site.roomAt(...xy)&&Math.abs(site.floor(...xy)-h.level)<.003,h.name+' threshold at '+xy)
+      }
       checks++
     }
   }
@@ -143,6 +173,26 @@ export function teachingRoute(ctx,points){
   for(const h of [halls[2],halls[4]])for(const d of [-4.149,-1.542,0,1.542,4.149]){
     const x=(h.id===2?-109.44:-106.88)+d
     assert(clearSegment(site,h.f(x,14.822),h.f(x,41.126),.426),h.name+' terrace crossing '+d)
+    checks++
+  }
+  // Include wheel and handlebar clearance between the loose bikes and
+  // the adjoining rows, not just the pedestrian line down the middle.
+  for(const [id,x,z,min] of [[1,-83.92,0,9],[4,-26,3,3]]){
+    const apron=halls[id].f.sub(x,z)
+    const props=site.objects.filter(o=>{
+      if(o.kind!=='prop')return false
+      const [u,v]=apron.local(o.x,o.z)
+      return Math.abs(u)<3.15&&Math.abs(v)<6
+    })
+    assert(props.length>=min,'Missing bikes on apron '+id)
+    for(const p of props)for(const q of props)
+      assert(!overlaps(p,q,.035),'Overlapping bicycles outside hall '+id+' at '+[p.x,p.z])
+  }
+  // Cross the two thresholds and the gap between the bicycle rows.
+  for(const z of [-.52,0,.52]){
+    const f=halls[1].f
+    assert(clearSegment(site,f(-78.246,z),f(-87.391,z),.417),'Qiushi west apron '+z)
+    for(let j=0;j<=49;j++)assert(site.floor(...f(-81.461-.093*j,z))>0,'Qiushi mat or paving')
     checks++
   }
   const second=halls[2].f
@@ -167,11 +217,11 @@ export function teachingRoute(ctx,points){
     assert(clearSegment(site,fourth(x,z),fourth(x,v),.377),'Fourth landing '+x)
     checks++
   }
-  for(const z of [14.467,15.196]){
-    const entry=fourth(-82.658,z)
+  for(const z of [14.467,15.338]){
+    const entry=fourth(-82.783,z)
     p.spawn(...entry,-Math.PI/2)
     p.findSeat()
-    assert(p.nearSeat?.club&&Math.abs(p.nearSeat.z-entry[1])<.056&&p.seat(),'Fourth waiting seats')
+    assert(p.nearSeat?.club&&p.nearSeat.seatDrop>0&&Math.abs(p.nearSeat.z-entry[1])<.056&&p.seat(),'Fourth waiting seats')
     assert(p.stand()&&!p.bench&&dist(entry,[p.pos.x,p.pos.z])<.023)
     checks++
   }
@@ -181,10 +231,59 @@ export function teachingRoute(ctx,points){
     assert(site.roomAt(...inside)?.place.id==='gym4'&&!site.roomAt(...outside))
     checks++
   }
+  // At both returns the risers are recessed beyond the wall of
+  // the gallery. Avoid the easel on the middle of the landing in 2.
+  for(const [id,stair] of [[2,zhixingStair],[4,fourthStair]]){
+    const h=halls[id],f=h.f,step=stair.front+stair.depth
+    for(const d of [-1.465,1.203]){
+      const x=stair.x+d,end=f(x,step-.594)
+      assert(clearSegment(site,f(x,6.1),end,.361),h.name+' stair landing '+d)
+      assert(site.roomAt(...end)?.place.id==='rear'+id)
+      assert(Math.abs(site.floor(...end)-h.level)<.001)
+      assert(site.blocked(...f(x,step+.133),.211,h.level),h.name+' first riser')
+      checks+=4
+    }
+    for(const z of [10.521,11.105,11.483]){
+      assert(clearSegment(site,f(stair.x,z),f(-178.792,z),.381),h.name+' straight return '+z)
+      checks++
+    }
+  }
+  // At 3-118 the landing continues beyond the line of the doors.
+  // A wall across the former edge of the hall must not stop the turn.
+  const west3=halls[3].f,step3=8.172+westInset+boyaRecess
+  for(const d of [-1.616,0,1.616]){
+    const start=west3(-189.942+d,10.95),end=west3(-189.942+d,step3-.545)
+    assert(clearSegment(site,start,end,.361),'Boya recessed landing '+d)
+    assert(site.roomAt(...end)?.place.id==='rear3'&&Math.abs(site.floor(...end)-halls[3].level)<.001)
+    assert(site.blocked(...west3(-189.942+d,step3+.133),.211,halls[3].level),'Boya first riser')
+    checks+=3
+  }
+  for(const side of [-1,1]){
+    const x=side<0?-196.119:-193.742
+    const turn=west3(x,8.326)
+    assert(clearSegment(site,west3(-190.12,8.326),turn,.369),'Boya window approach')
+    for(const row of [-1,1]){
+      const entry=west3(x,10.338+row*.817)
+      assert(clearSegment(site,turn,entry,.361),'Boya window aisle '+side)
+      p.spawn(...entry,0)
+      p.findSeat()
+      const target=west3(-194.961+side*.334,10.338+row*.801)
+      assert(p.nearSeat&&dist(target,[p.nearSeat.x,p.nearSeat.z])<.02&&p.seat(),'Boya seat '+[side,row])
+      assert(Math.cos(p.facing)*row>.999,'Boya seated towards table')
+      assert(p.stand()&&!p.bench&&dist(entry,[p.pos.x,p.pos.z])<.023)
+      checks+=4
+    }
+  }
   for(const u of lectureDoors.doors){
     const start=lectureDoors.g(u,1.653),turn=lectureDoors.g(u,-1.36)
     assert(clearSegment(site,start,turn,.415)&&clearSegment(site,turn,lectureCross,.402)&&clearSegment(site,lectureCross,lectureTarget,.415),'Boya blue doors')
     assert(site.roomAt(...start)?.place.id==='rear3'&&site.roomAt(...turn)===site.roomAt(...lectureTarget))
+    for(let j=-60;j<=70;j++)assert(site.roomAt(...lectureDoors.g(u,j*.022)),'Lecture threshold '+[u,j])
+    checks++
+  }
+  for(let j=0;j<5;j++)for(const sign of [-1,1]){
+    const row=tierZ(j)
+    assert(Math.abs(site.floor(...classThree(sign*8.417,row))-site.floor(...classThree(0,row)))<.002,'Boya outer aisle '+[j,sign])
     checks++
   }
   for(const [point,entrance] of [[lectureTarget,lectureDoors.g(lectureDoors.doors[0],1.653)],...annexRooms.map(s=>[s.target,s.entry])]){
@@ -233,9 +332,9 @@ export function teachingRoute(ctx,points){
       checks++
     }
   }
-  // The brief view through the right-hand door in 2 shows a flat classroom.
-  // It has its own cross aisle. The adjacent 2-115 plate belongs to another door.
-  for(const flat of [northRoom,southRoom])for(const u of flat.aisles){
+  // Both open doors on the north side have a cross aisle and three
+  // routes to the rear. The 2-115 plate belongs to a different door.
+  for(const flat of [...northRooms,southRoom])for(const u of flat.aisles){
     assert.equal(ctx.seats.filter(s=>s.flatClass===flat).length,40)
     const cross=flat.g(flat.doors[0],flat.cross),turn=flat.g(u,flat.cross)
     assert(clearSegment(site,flat.entry,cross,.381))
@@ -251,7 +350,7 @@ export function teachingRoute(ctx,points){
       assert(Math.cos(p.yaw-flat.g.a)<-.999,'Desks should face the teaching wall beside the entry')
       assert(p.stand()&&!p.bench&&dist(a,[p.pos.x,p.pos.z])<.01)
       const target=get(z>-3?'teach2':'teach3')
-      assert(nav.to(p.pos,target,true))
+      assert(nav.to(p.pos,target,true),flat.label+' exit from '+a+' toward '+target.id)
       for(let n=0;nav.goal&&n<2900;n++){
         const cmd={x:0,z:0}
         nav.update(p,cmd,1/30,true,()=>{})
@@ -274,10 +373,48 @@ export function teachingRoute(ctx,points){
   assert.equal(stepY.length,10)
   assert(Math.abs(stepY.at(-1)-porchHeight)<.0001)
   for(let j=1;j<stepY.length;j++)assert(stepY[j]>stepY[j-1]&&stepY[j]-stepY[j-1]<.172)
+  // The final part of the incline is below the terrain datum. Crossing
+  // zero must not send feet or wheels down to the paving underneath.
+  const apronY=x=>.528-(eastern-3.145-x)*.569/4.321
+  for(const z of [2.261,6.317,9.023]){
+    const a=linkFrame(eastern-2.162,z),b=linkFrame(eastern-8.48,z)
+    assert(clearSegment(site,a,b,.372),'2-100 courtyard opening '+z)
+    for(let i=0;i<=440;i++){
+      const x=eastern-3.145-4.321*i/440
+      assert(Math.abs(site.floor(...linkFrame(x,z))-apronY(x))<.002,'Apron grade '+[x,z])
+    }
+    checks++
+  }
+  for(const {court,f,y} of site.southRide.cycles){
+    if(!court||Math.abs(f.x+88.373)>2.143||Math.abs(f.z-linkFrame.z-10.364)>.517)continue
+    for(const d of [-.716,.716]){
+      const [x,z]=f(0,d)
+      assert(Math.abs(apronY(x)-y)<.002&&Math.abs(site.floor(x,z)-y)<.002,'Cycle on slope')
+      checks++
+    }
+  }
   // 2-100 faces the east arcade. Both glass banks have to work, including
   // when the student takes the other exit after crossing between the desks.
   const {g,aisles,doors,id}=hall100
   assert.equal(schoolTourId(id),'link')
+  // Walk beside the fittings, then move towards the wall. Leave enough
+  // clearance for the near plane of the first-person camera.
+  for(let j=0;j<7;j++){
+    const v=-3.684-j*3.772
+    assert(site.valid(...g(aisles[3],v),.39),'2-100 window aisle '+j)
+    assert(!site.valid(...g(8.71,v),.33),'2-100 sill '+j)
+  }
+  for(const plan of [...northRooms,southRoom]){
+    assert(site.valid(...plan.g(0,-6.762),.39),plan.label+' middle aisle')
+    assert(!site.valid(...plan.g(0,-7.23),.33),plan.label+' window')
+  }
+  for(const {g:bay,label,extra} of annexRooms){
+    const dir=extra?-1:1
+    for(const v of [-3.95,0,3.95]){
+      assert(site.valid(...bay(dir*5.976,v),.367),label+' side aisle')
+      assert(!site.valid(...bay(dir*6.235,v),.33),label+' blue curtain')
+    }
+  }
   const seats=ctx.seats.filter(q=>q.hall100)
   assert.equal(seats.length,16*3*7)
   assert(seats.some(s=>s.reading))
@@ -339,6 +476,62 @@ export function teachingRoute(ctx,points){
       assert(!nav.goal&&dist([p.pos.x,p.pos.z],get(target).target)<1.39,'2-100 route '+start+' / '+target+' at '+p.pos.toArray())
       checks++
     }
+  }
+  // A visit can be started in any order. Exercise automatic navigation
+  // in both directions, including the start of each small side passage.
+  const visits=teachingViews.map(([key,,,pose])=>[key,key.startsWith('link-')?2:Number(key[1]),pt(...pose)])
+  for(const room of northRooms)visits.push([room.label,2,room.entry])
+  visits.push(['Green landing',2,greenEntry(-.48,-1.326)],
+    ['Fourth bright return',4,fourth(fourthOpening.x,fourthOpening.z+1.035)],
+    ['Fourth stair',4,fourth(-88.995,-13.521)])
+  const arrive=(key,a,b,hz=30,rideFrom=null)=>{
+    p.spawn(...a,rideFrom?.yaw??0,-.04)
+    p.first=true
+    if(rideFrom){p.toggleBike();assert(p.riding,'Cannot mount at '+rideFrom.id)}
+    const goal={id:key,label:key,target:b,pos:b,yaw:0,pitch:0,indoor:!!site.roomAt(...b)}
+    assert(nav.to(p.pos,goal,true,p.riding),'Cannot route '+key)
+    if(key==='t2-stair')assert(nav.remaining<100,'Detour from the east stairs')
+    const limit=Math.ceil(hz*(nav.remaining/1.8+12)),path=nav.path
+    for(let j=0;nav.goal&&j<limit;j++){
+      const input={x:0,z:0}
+      nav.update(p,input,1/hz,true,()=>{})
+      assert(!nav.goal||nav.path===path,'Blocked on route '+key)
+      p.tick(j/hz,1/hz,input)
+      assert(!p.air,'Stepped off an edge on '+key+' at '+p.pos.toArray())
+    }
+    assert(!nav.goal&&dist([p.pos.x,p.pos.z],b)<1.39,'Route '+key+' ended at '+p.pos.toArray())
+    assert(!p.riding||!goal.indoor,'Riding past the threshold at '+key)
+  }
+  let approaches=0
+  for(const [key,k,spot] of visits){
+    if(!site.roomAt(...spot))continue
+    const front=get('teach'+k).target
+    arrive(key,spot,front)
+    arrive(key,front,spot)
+    approaches+=2
+  }
+  console.log(approaches,'automatic walks between indoor positions and front entrances.')
+
+  // Straight walks from the avenue miss both ends of the stairs. Start
+  // at another building, the cycle lane or behind the bikes at Hall 4.
+  const spots=new Map(visits.map(([id,,pos])=>[id,pos]))
+  spots.set('north bed',halls[4].f(-28.276,-17.96))
+  spots.set('cycle row',halls[4].f(-27.722,-24.67))
+  const spot=id=>get(id)?.target||spots.get(id)
+  const transfers=[
+    ['teach1','study2'],['lobby1','study2'],['t1-bamboo','study2'],
+    ['link-lane','lobby3'],['t3-northwall','study4'],
+    ['lobby4','north bed'],['lobby4','cycle row']
+  ]
+  let across=0
+  for(const [a,b] of transfers)for(const hz of [12,30,60,120]){
+    arrive(a+' to '+b,spot(a),spot(b),hz)
+    arrive(b+' to '+a,spot(b),spot(a),hz)
+    across+=2
+  }
+  console.log(across,'oblique approaches and departures with no replans or drops.')
+  for(const [a,b] of [['teach1','study2'],['between23','lobby3'],['teach3','study4'],['teach2',hall100.id]]){
+    for(const hz of [12,60])arrive('ride '+a+' to '+b,spot(a),spot(b),hz,get(a))
   }
   console.log(takes,'night circuits and passage walks,',Math.round(metres),'m,',checks,'clearance checks, peak turn',peak.toFixed(2),'deg/s.')
 }

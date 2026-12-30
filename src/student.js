@@ -310,7 +310,7 @@ export function createStudent(scene,pony=false) {
       elbow.rotation.set(bend,0,0)
     }
   }
-  const tick=(dt,speed,t,air=false,sit=false,forward=1,strafe=0,bike=null)=>{
+  const tick=(dt,speed,t,air=false,sit=false,forward=1,strafe=0,bike=null,seatDrop=0)=>{
     if(bike){weight=run=0;ride(bike,t);return}
     hip.position.z=0
     const motion=Math.min(1,speed/1.65)
@@ -344,7 +344,12 @@ export function createStudent(scene,pony=false) {
       const knee=Math.acos(clamp((length*length-.433**2-.416**2)/(2*.433*.416),-1,1))
       let upper=Math.atan2(-fz,down)+knee*.491,lower=-knee
       if(air){upper=.59+s*.41;lower=-.97-s*.34}
-      if(sit){upper=1.54;lower=-1.51}
+      if(sit){
+        // Low folding seats leave the feet on the floor and raise the
+        // knees. The lower leg stays near vertical as the hip descends.
+        upper=seatDrop?Math.acos((hip.position.y-seatDrop-.416-.094)/.433):1.54
+        lower=.03-upper
+      }
       thigh.rotation.x=upper;shin.rotation.x=lower
       thigh.rotation.z=sit?s*.044:(s*.048-.019)*(1-weight)+Math.atan2(stepSide,down)+s*.044*Math.abs(strafe)
       shoe.rotation.z=-thigh.rotation.z
@@ -354,6 +359,10 @@ export function createStudent(scene,pony=false) {
       arm.rotation.z=s*(.14+.021*Math.sin(t*1.45+s)+run*.07+(air?.61:0))
       elbow.rotation.x=sit?.93:.307+weight*(.18+.83*run)+weight*.107*Math.cos(a*TAU)
       elbow.rotation.z=-s*(.069+run*.088)
+      if(sit&&seatDrop){
+        arm.rotation.set(.339,0,s*.064)
+        elbow.rotation.set(1.084+seatDrop*1.82,0,-s*.351)
+      }
     }
   }
   tick(0,0,0)

@@ -6,6 +6,8 @@
 
 [![南门骑行实机画面，点击开始游玩](./docs/ride.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/)
 
+**[教学楼夜游 · 一分钟实机集锦](https://zihaoc689-maker.github.io/njupt-xianlin/docs/web/teaching-minute.mp4)**　·　[下载 1080p 60 帧版](https://github.com/zihaoc689-maker/njupt-xianlin/releases/download/v1.2.7/NJUPT-Teaching-60s.mp4)
+
 [教一夜游](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach1)　·　[教二夜游](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach2)　·　[教三夜游](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach3)　·　[教四夜游](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach4)　·　[连廊夜行](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/link)　·　[教学区实机相册](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#teaching)
 
 [南操漫步](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/track)　·　[林间漫步](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/grove)　·　[东门漫步](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/east)　·　[环骑南三](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/third)　·　[梅兰夜行](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/meilan)　·　[鼎山骑行](https://zihaoc689-maker.github.io/njupt-xianlin/#ride/dingshan)　·　[东侧步道](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/dingxin)　·　[时光长廊](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/wisteria)　·　[鼎山东路](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/east)　·　[60 秒外景实录](https://zihaoc689-maker.github.io/njupt-xianlin/docs/web/dingxin-tour.mp4)　·　[游戏地图](./docs/map.jpg)
@@ -35,18 +37,20 @@
 | 自动步行 | 沿途 | 游戏时长 |
 | --- | --- | --- |
 | [教一 · 求是楼](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach1) | 旗厅右转，沿竹林北廊走到西厅，经过南廊的红框地图回到校徽前 | 约 72 秒 |
-| [教二 · 知行楼](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach2) | 方钟与黑屏、棕榈、2-111、电梯、西厅展板、露台和自习室 | 约 174 秒 |
-| [教三 · 博雅楼](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach3) | 东院红带、北侧露台、西院、南廊奖牌墙、健身厅和阶梯教室 | 约 167 秒 |
-| [教四](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach4) | 学院墙标、亮灯的健身厅、黄色转角、西院景石、南侧露台和自习室 | 约 169 秒 |
+| [教二 · 知行楼](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach2) | 方钟与黑屏、棕榈、北廊两间教室、2-111、电梯、西厅展板、露台和自习室 | 约 175 秒 |
+| [教三 · 博雅楼](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach3) | 东院红带、北侧露台、西院、南廊奖牌墙、健身厅和阶梯教室 | 约 168 秒 |
+| [教四](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/teach4) | 学院墙标、健身厅、4-111 旁的电梯、黄色转角、暗侧廊、南侧露台和自习室 | 约 173 秒 |
 | [教二教三连廊](https://zihaoc689-maker.github.io/njupt-xianlin/#walk/link) | 从车棚沿车道向西，依次经过东连廊的 2-100、教三南侧台阶和西连廊 | 约 129 秒 |
 
 **[走到 2-100 门口](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/link-100)**　从东连廊朝教二走，左手边有两组带蓝色腰线的玻璃门，靠近任一组就能进入大型自习教室。按 `M` 搜「2-100」也可以直接前往。座位逐排升高，沿过道走到空位旁按 `E` 坐下，再按一次起身。
 
-[教一南廊的面试通知](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/t1-hatch)　·　[教二西厅的画架](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/t2-easel)　·　[教三南廊的蓝帘教室](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/t3-class)　·　[教四水池对面的蓝门](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/t4-wash)
+[教一南廊的面试通知](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/t1-hatch)　·　[教二西厅的画架](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/t2-easel)　·　[教三南廊的蓝帘教室](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/t3-class)　·　[教四西梯厅的暗侧廊](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/t4-side)
 
 [![教一旗厅里的校徽和旗帜，点击从旗厅出发](./docs/photos/t1-crest.jpg)](https://zihaoc689-maker.github.io/njupt-xianlin/#visit/t1-crest)
 
-[实机夜游选段 · 8 分 35 秒](https://zihaoc689-maker.github.io/njupt-xianlin/docs/web/teaching-night.mp4)　·　[193 个实机机位](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#teaching)　·　[按参考片段找位置](./docs/video-notes.md#教学楼一层与连廊)
+[一分钟集锦](https://zihaoc689-maker.github.io/njupt-xianlin/docs/web/teaching-minute.mp4)从教一出发，经过教二，在第 24 秒转进东连廊。穿过 2-100 的玻璃门后，从后排回看讲台，再去教三和教四，最后回到鼎新大道。短片采用游戏画面和原创器乐配乐。相册里点击「长片」可跳到所选机位。
+
+[逐处查看 · 8 分 42 秒](https://zihaoc689-maker.github.io/njupt-xianlin/docs/web/teaching-night.mp4)　·　[204 个实机机位](https://zihaoc689-maker.github.io/njupt-xianlin/docs/walk.html#teaching)　·　[按参考片段找位置](./docs/video-notes.md#教学楼一层与连廊)
 
 ## 沿着实拍路线出发
 
@@ -221,7 +225,8 @@ npm.cmd test
 - `src/input.js`、`src/mouse.js`、`src/player.js`、`src/student.js` 和 `src/bicycle.js` 负责输入、移动、人物及骑行姿态。`src/navigation.js` 基于通行检测生成路线，`src/map.js` 在同一坐标系里绘制地图。
 - `src/prepare-draws.js` 分批预载模型并复用游戏内的显卡缓冲。`src/instance-draw.js` 与 `src/tile-ranges.js` 分别筛选主视野和太阳阴影中的模型与三角形。`src/mirror-region.js` 计算中博湖和南门水池在屏幕上的范围，控制倒影绘制。`node tools/draw-culling.mjs` 可独立检查阴影范围切换、近岸视角和水面边缘。
 - `node tools/check.mjs --cpu` 可单独复查地标、步行、骑行和落点。完整测试还会打开测试版及最终 HTML，验证首次单击捕获指针、连续多圈转向、Alt 自由观察、骑行、触屏、室内交互、导出照片、保存印章和断网运行，并单独验证版本更新。
-- `src/teaching-plan.js` 定义各楼局部坐标，`src/teaching-walk.js` 和 `src/teaching-views.js` 记录五条路线和机位。运行 `node tools/build.mjs --test` 后，用 `node tools/teaching-walk.mjs` 检查地图、镜面、室内座位、手动接管和触屏。用 `node tools/teaching-clearance.mjs` 检查沿途门框、座椅和固定摆件是否挡住身体两侧或相机。用 `node tools/teaching-lighting.mjs` 逐一检查三档画质下的夜间定点亮度。用 `node tools/teaching-film.mjs` 从游戏录制夜游选段，再用 `node tools/web-films.mjs teaching-night` 压制相册视频。
+- `src/teaching-plan.js` 定义各楼局部坐标，`src/teaching-walk.js` 和 `src/teaching-views.js` 记录五条路线和机位。运行 `node tools/build.mjs --test` 后，用 `node tools/teaching-walk.mjs` 检查地图、镜面、室内座位、手动接管和触屏。用 `node tools/teaching-clearance.mjs` 检查沿途门框、座椅和固定摆件是否挡住身体两侧或相机。用 `node tools/teaching-lighting.mjs` 检查三档画质下 204 个夜景机位的亮度，并测试走近教二、教四的饮料柜时灯光是否稳定。用 `node tools/teaching-film.mjs` 从游戏录制夜游选段，再用 `node tools/web-films.mjs teaching-night` 压制相册视频。
+- 一分钟集锦由 `tools/teaching-minute-path.mjs` 编排，`node tools/teaching-minute.mjs --samples` 预览镜头。去掉 `--samples` 录制 3,600 帧母版，再运行 `node tools/teaching-export.mjs` 输出网页版和 1080p 下载版。导出时默认复用本项目短片中的音轨。
 - `node tools/track-walk.mjs` 验证南操漫步入口、暂停、环顾和接管。`npm.cmd test` 还会在四种更新频率下检查东门、各片球场和微型消防站等 9 个地点间的步行和骑行路线。
 - `node tools/grove-walk.mjs` 验证林间漫步的桌面及手机入口、暂停、环顾和中途接管。`npm.cmd test` 还会双向走、骑林间小路及花架的两条通道，验证文科楼室外楼梯和夜间窗灯。
 - `node tools/east-walk.mjs` 在测试版中验证东门路线、暂停、环顾、接管和手机端启动。全量测试还会双向通过四条闸道，检查取餐柜两侧、邮局和快递区的通行空间。

@@ -16,12 +16,18 @@ for(const h of halls){
   h.door=h.f.sub(h.front,0,Math.PI/2)
 }
 export const eastCore=-82.18,westCore=-138.56,arcade=-184
-export const westernPassage=-130.514
+export const westernPassage=-130.514,westernWidth=5.851
 // At the other end of the cross aisle in 2, a recessed door sits
 // between the flight and the window. Allow space for its side wall.
 export const storeOffset=1.922,storeWindow=-137.926-storeOffset
 export const northWash={lo:-104.238,hi:-102.238,back:-7.557}
 export const northRecess=-139.47
+// 2ef2ebef at 34.5 and 63.4 s. The small return sits on the axis
+// of the three blue windows, just past the west fire door. The depth
+// beyond its closed glass is only visible from the corridor.
+export const fourthBay={left:westCore,width:4,front:-12.525,depth:4.619,pocket:11.443}
+// Short, lit return behind the blue double door opposite the two 福 papers.
+export const fourthOpening={x:-100.021,z:-9.536,width:1.824,depth:1.586}
 // The two projecting sets of doors must have matching recesses in
 // both the outer building shell and the tiled face inside the court.
 export const southJambs={
@@ -40,17 +46,44 @@ export const hall100={
   doors:[-6.285,6.285],aisles:[-8.296,-2.879,2.879,8.296],
   entry:front(-6.285,2.412),target:front(-6.285,-1.916),bounds:[-9.11,9.11,-29.652,2.653]
 }
-// A brief view across the open classroom in the enclosed north passage.
-// This is a different door from the nearby brass 2-115 plate.
-function flatPlan(label,g,offset){
-  return {label,g,door:g.sub(offset,0),entry:g(offset,1.563),cross:-1.623,
-    doors:[offset],aisles:[-4.636,0,4.636],bounds:[-5.486,5.486,-7.673,1.841]}
+// At 26.7 and 28.3 seconds in 2, two open doorways each reveal the
+// fronts of pale desks. A noticeboard, umbrella and another dark door
+// pass in between. Interior partitions and capacities are estimated.
+function flatPlan(label,g,offset,width=11.4){
+  const short=width<10,aisle=short?3.847:4.636
+  return {label,g,width,door:g.sub(offset,0),entry:g(offset,1.563),cross:-1.623,
+    doors:[offset],aisles:[-aisle,0,aisle],rowSeats:short?4:5,rows:short?5:4,
+    bounds:[-width/2+.214,width/2-.214,-7.673,1.841]}
 }
-export const northRoom=flatPlan('教二 · 北廊教室',halls[2].f.sub(-115.986,-12.704),0)
+export const northRooms=[
+  flatPlan('教二 · 北廊东教室',halls[2].f.sub(-109.856,-12.704),-1.884,9.4),
+  flatPlan('教二 · 北廊西教室',halls[2].f.sub(-119.256,-12.704),-1.884,9.4)
+]
+// One flight at the turn to the western bridge, with openings at right angles.
+export const northFlight=halls[2].f.sub(-126.338,-12.946)
+export const greenEntry=northFlight.sub(-.489,0)
+export const northSpan=[northRooms[1].g.x-northRooms[1].width/2,northRooms[0].g.x+northRooms[0].width/2]
 export const southRoom=flatPlan('教三 · 南廊教室',halls[3].f.sub(-72.45,13.159,Math.PI),4.636)
 // The north flight sits beyond the axis of the north aisle. Standing
 // at the last pillar, one can look straight through to the west windows.
 export const westInset=4.193
+// In 3 the south gallery wall runs flush past 3-118. The first
+// stair tread is set back beyond the hydrant in the reveal.
+export const boyaRecess=1.659
+// The gallery finish sits 161 mm inside the slab edge. Recesses
+// start at that finish, but only add floor beyond the slab.
+export const westSlab=12.525,galleryTrim=.161
+// The cream tile ends beside the bins, before the line of pillars at
+// the back of the display wall. The two filmed returns are offset.
+export const returnPier={2:-56.162,4:-53.166}
+// 47.8–48.6 s in 2. The grey door beside the stair is flush with
+// the south passage. The first riser is set back behind the hydrant.
+export const zhixingStair={x:-189.942,front:westSlab-galleryTrim,depth:1.776,width:4.92}
+// 49–51 s in 4. The black border passes the drain in front of the
+// risers and continues around the jamb of 4-115.
+export const fourthStair={x:-188.52,front:westSlab-galleryTrim,depth:1.854,width:4.92}
+export const fourthThreshold=fourthStair.x+2.212
+export const boyaPier={z:7.976,span:1.456}
 export const westEnd=-196.96
 // In 4 the base of the stair is in line with the centre of the west
 // lobby. Both approaches turn past its east jamb, beside the fire box.
@@ -69,7 +102,7 @@ export const lectureStudy={
   entry:lectureDoors.g(lectureDoors.doors[1],1.654),bounds:[-8.314,8.314,-4.706,7.066]
 }
 export const lectureCross=classThree(0,lectureStudy.cross)
-export const gymThree=classThree.x+18
+export const gymThree=classThree.x+18,gymDepth=18.368
 // Three glazed pairs face the covered side of the terrace in building 4.
 export const gymFour=-110.32
 export const courtDoors={g:halls[4].f.sub(gymFour,-2.044),level:halls[4].level,doors:[-5.92,0,5.92],half:1.164}

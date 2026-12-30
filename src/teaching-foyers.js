@@ -2,12 +2,12 @@ import {M} from './mesh.js'
 import {place} from './details.js'
 import {point,alloy,pinboard,stoneSteps} from './route-facade.js'
 import {rails,notice} from './teaching-wing.js'
-import {names,westNames,westernPassage,westInset} from './teaching-plan.js'
-import {pillar,canopy,finish,skirting,partition,blueDoor,luminaire,west,exitPanel,base,china,pool,glassBank} from './teaching-kit.js'
+import {names,westNames,westernPassage,westInset,boyaRecess,zhixingStair,fourthStair,fourthThreshold,westSlab,northFlight,greenEntry,zone} from './teaching-plan.js'
+import {pillar,canopy,slab,slabBase,finish,skirting,partition,blueDoor,luminaire,west,exitPanel,base,china,pool,glassBank} from './teaching-kit.js'
 import {westScreen,westStairs,fireDoor} from './teaching-boya.js'
 import {fourthHonours} from './teaching-displays.js'
 import {westExhibit} from './teaching-zhixing.js'
-import {coolers,bin,noBikes,chalkboard,classArrow,bench,mirror,caution,fireCase,discussion} from './teaching-objects.js'
+import {coolers,bin,noBikes,chalkboard,classArrow,bench,mirror,caution,fireCase,utilityDoor,discussion} from './teaching-objects.js'
 
 function clock(b,g){
   b.cub(g,0,0,0,.694,.593,.133,0x1b1e21,M.schoolDoor)
@@ -166,41 +166,69 @@ function classroomWall(ctx,id,q,y,north){
     }
     classArrow(b,q.sub(two?2.287:1.876,0),y+.144,'教室',false)
   }else{
-    foyerWindow(b,q.sub(3.094,0),y,2.265,two?.181:.383,two?.381:.294)
-    foyerWindow(b,q.sub(6.318,0),y,2.246)
-    if(two){
-      b.cub(q,-2.255,y+1.587,.087,.247,.352,.179,0x647c9e,M.metal)
-      b.face(q,-2.26,y+1.616,.185,.144,.147,0xc1ced3,M.panel)
+    if(id===3){
+      // 80.6 s. Two narrow door lights straddle the colour change
+      // in the paving, with a small slate before the run of high windows.
+      blueDoor(ctx,q.sub(6.857,0),y,false,'',true,0x273044,.947)
+      chalkboard(b,q.sub(5.571,0),y,.591)
+      for(const x of [4.737,2.689,.633])foyerWindow(b,q.sub(x,0),y,1.946,0,x===.633?.208:0)
+      blueDoor(ctx,q.sub(-.973,0),y,false,'',true,0x374761)
+      classArrow(b,q.sub(-1.95,0),y+.154,'教室',true)
     }else{
-      blueDoor(ctx,q.sub(.639,0),y,false,'',true)
-      classArrow(b,q.sub(-.373,0),y+.154,'教室',true)
+      if(two)foyerWindow(b,q.sub(3.094,0),y,2.265,.181,.381)
+      else for(const x of [.273,3.231])foyerWindow(b,q.sub(x,0),y,2.536)
+      foyerWindow(b,q.sub(6.318,0),y,2.246)
+      b.cub(q,-2.255,y+1.587,.087,.247,.352,.179,0x81898c,M.metal)
+      b.face(q,-2.26,y+1.56,.185,.182,.226,two?0xc1ced3:0x45558a,M.panel)
+      if(id===4){
+        // 86.45 s. Small grey box, blue 101–102 arrow, then a window.
+        classArrow(b,q.sub(-1.609,0),y+.154,'101-102',true)
+        b.cub(q,-2.256,y+1.678,.191,.166,.015,.021,0xc1c5c2,M.metal)
+        for(const z of [-.051,0,.051])
+          b.cub(q,-2.258+z,y+1.598,.194,.019,.021,.013,0xdfdfbf,M.panel)
+        b.post(...q(5.269,1.066),y+.002,y+.011,.106,0x343334,11,.106,M.metal)
+      }
     }
   }
 }
 
+// 2ef2ebef, 7.7–8.4 s. Two very dark pairs have bright vision
+// strips. The blue pair by the stair has one upright pull on the
+// right leaf, fixed to the door at both ends.
+function collegeDoor(b,q,y,right){
+  const frame=right?0x365587:0x252f42,tone=right?0x547db7:0x23344d
+  b.cub(q,0,y+1.144,.024,1.099,2.292,.049,frame,M.metal)
+  for(const s of [-1,1]){
+    b.cub(q,s*.254,y+1.115,.061,.494,2.227,.035,tone,M.schoolDoor)
+    b.cub(q,s*.521,y+1.144,.066,.047,2.281,.068,frame,M.metal)
+    b.cub(q,s*.237,y+1.594,.084,.212,.661,.026,frame,M.metal)
+    b.face(q,s*.237,y+1.594,.099,.174,.611,right?0x455861:0xf6ebe0,M.studyGlass)
+    for(const v of [.358,1.784])b.cub(q,s*.503,y+v,.109,.024,.123,.035,0x242c36,M.metal)
+  }
+  const x=.051
+  b.cub(q,x,y+1.142,.085,.076,.464,.022,frame,M.metal)
+  for(const v of [.969,1.307])b.cub(q,x,y+v,.134,.041,.04,.095,alloy,M.metal)
+  b.cub(q,x,y+1.138,.182,.04,.418,.042,0x252c3a,M.metal)
+}
 function aiWall(ctx,g,y){
   const {b}=ctx,c=0x273d85
+  pool(ctx,g.sub(-2.003,1.004),10.94,2.712,.556)
   for(const x of [-7.094,-5.135,1.46]){
     const right=x>0,q=g.sub(x,0)
-    blueDoor(ctx,q,y,right,'',!right,right?0x466193:0x202e47,right?.585:1)
-    // Paired vision strips in the dark leaves. The first has a brass
-    // number plate, the middle one has a notice taped below the pane.
-    if(!right){
-      b.cub(q,0,y+1.635,.092,.37,.775,.057,0x202e47,M.schoolDoor)
-      for(const s of [-1,1]){
-        b.cub(q,.196*s,y+1.633,.118,.183,.625,.041,0x222836,M.metal)
-        b.face(q,.196*s,y+1.631,.141,.148,.592,0xf4eee3,M.studyGlass)
-      }
-      if(x< -6)b.cub(q,0,y+2.398,.024,.277,.126,.043,0x908767,M.metal)
-      else{
-        b.cub(q,-.753,y+2.142,.021,.359,.168,.038,0xb7a16f,M.metal)
-        b.cub(q,.194,y+1.185,.087,.306,.173,.019,0xe2dfd0,M.panel)
-        for(const v of [1.224,1.188,1.151])b.face(q,.194,y+v,.099,.216,.009,0x6e6c65,M.panel)
-      }
+    collegeDoor(b,q,y,right)
+    if(x< -6){
+      b.cub(q,0,y+2.373,.024,.277,.126,.043,0x908767,M.metal)
+      const lens=q.sub(-.301,.37,-.247)
+      b.post(...lens(),3.484,3.925,.022,alloy,8)
+      b.rod(point(lens,0,3.554,-.067),point(lens,0,3.465,.14),.062,china,10)
+      b.rod(point(lens,0,3.465,.14),point(lens,0,3.448,.167),.047,0x252728,10,.042,M.glass)
+    }else if(!right){
+      b.cub(q,-.753,y+2.142,.021,.359,.168,.038,0xb7a16f,M.metal)
+      b.cub(q,.218,y+1.153,.097,.306,.202,.018,0xe2dfd0,M.panel)
+      for(const v of [1.185,1.148,1.111])b.face(q,.218,y+v,.109,.216,.009,0x6e6c65,M.panel)
     }else{
-      b.cub(q,.779,y+2.115,.027,.38,.167,.039,0xd6be48,M.metal)
-      b.cub(q,0,y+2.419,.023,.286,.131,.041,0x938666,M.metal)
-      b.cub(q,0,y+1.169,.19,.044,.417,.043,0x242d41,M.metal)
+      b.cub(q,.769,y+2.115,.027,.344,.167,.039,0xd6be48,M.metal)
+      b.cub(q,0,y+2.362,.023,.286,.121,.041,0xc2bdbc,M.metal)
     }
   }
   g=g.sub(-2.092,0)
@@ -208,7 +236,7 @@ function aiWall(ctx,g,y){
     b.cub(g,x,y+2.339,.049,2.173,.668,.095,0x525966,M.metal)
     for(let s of [-1,1]){
       const u=x+s*.527
-      if(x<0)b.face(g,u,y+2.34,.103,.979,.566,0xfaf3e7,M.studyGlass)
+      if(x<0||s<0)b.face(g,u,y+2.34,.103,.979,.566,x<0?0xfaf3e7:0x344750,M.studyGlass)
       else{
         const sash=g.sub(u,0)
         const p=(a,d)=>point(sash,.489*a,y+2.61-.541*d,.113+.145*d)
@@ -222,8 +250,7 @@ function aiWall(ctx,g,y){
   b.tri(point(g,-2.529,y+.026,.043),point(g,-1.684,t,.043),point(g,-2.529,y+2.19,.043),c)
   b.face(g,.648,t,.056,4.866,.083,c)
   seal(b,g.sub(-.528,0),t+.119)
-  b.face(g,-2.854,y+1.244,.152,.328,.228,0xe9e4d3,M.panel)
-  classArrow(b,g.sub(4.357,0),y+.174,'教室',false)
+  classArrow(b,g.sub(4.474,0),y+.27,'教室',false)
   b.label(g,1.163,t+.336,.061,2.299,.362,'人工智能学院',c,{size:44})
   b.label(g,1.079,t-.156,.062,2.126,.147,'School of Artificial Intelligence',c,{size:21,space:.003})
 }
@@ -250,8 +277,12 @@ export function eastHall(ctx,h){
   const {b,site}=ctx,y=h.level,g=h.door,center=g.sub(0,-7.498)
   finish(ctx,h,center,26.64,16.962,names[h.id],'lobby'+h.id,h.id===4?.319:.206,true)
   pool(ctx,g.sub(0,-11.813),9.047,1.653,.468)
-  if(h.id===4)pool(ctx,g.sub(0,-1.437),17.026,3.091,.559)
-  for(let k of [-1,1])for(let j of [-1,1]){
+  // At both 4.1 and 85.7 s in 4 the stone runs unbroken between
+  // the dark column plinths. Keep the inlays in the other two halls.
+  if(h.id===4){
+    pool(ctx,g.sub(0,-1.437),17.026,3.091,.559)
+    pool(ctx,g.sub(-11.52,-8.412),2.984,9.715,.51)
+  }else for(let k of [-1,1])for(let j of [-1,1]){
     b.cub(center,k*4.966,y+.003,j*3.873,.812,.011,.811,0x3b3c3c,M.hallFloor)
     b.cub(center,k*8.744,y+.003,j*3.873,.812,.011,.811,0x3b3c3c,M.hallFloor)
   }
@@ -285,7 +316,9 @@ export function eastHall(ctx,h){
     partition(ctx,chamber.sub(0,-.064),10.722,.128,y,4.409)
     skirting(b,chamber,10.686,y,false)
     partition(ctx,wall.sub(s*7.284,-.064),1.493,.128,y,4.409)
-    entranceStair(ctx,wall,y,s,s===1&&h.id!==4?-1:1)
+    // 86.45 s in 4. Facing the stairs the first flight is on the left,
+    // beside the six coolers. The space below the return is empty.
+    entranceStair(ctx,wall,y,s,h.id===4?s:-s)
     if(h.id===4&&s===1)aiWall(ctx,wall,y)
     else classroomWall(ctx,h.id,wall,y,s===1)
     // The opposite bank is visible during the glance to the right at
@@ -293,6 +326,12 @@ export function eastHall(ctx,h){
     coolers(ctx,g.sub(s*10.987,-1.586,Math.PI),y,h.id!==4||s>0)
     if(h.id===2||h.id===3&&s<0)bin(ctx,g.sub(s*8.474,-2.431),y)
     for(let z of [-3.355,-8.351,-13.347])luminaire(ctx,g.sub(s*10.062,z),3.916,.39)
+    if(h.id===4||h.id===3&&s<0)for(const z of [-5.82,-10.824,-15.121]){
+      const vent=g.sub(s*11.832,z)
+      b.cub(vent,0,3.91,0,.653,.03,.628,0xa2a7a7,M.metal)
+      b.cub(vent,0,3.889,0,.597,.019,.576,0x575958,M.metal)
+      for(let j=-2;j<=2;j++)b.cub(vent,.107*j,3.878,0,.029,.029,.579,0xd9d9d4,M.metal)
+    }
   }
   b.cub(g,0,4.264,-.429,18.909,.627,.872,0xdcdedc,M.panel)
   if(h.id===2){
@@ -316,23 +355,35 @@ export function eastHall(ctx,h){
 
 // Recessed stainless landing doors, two-part reveals and an illuminated
 // indicator. This is a first-floor walk-through, there is no lift transition.
-export function elevator(ctx,g,y){
+export function elevator(ctx,g,y,disc=false,stainless=false){
   const {b}=ctx
+  const qiushi=disc&&stainless,frame=qiushi?0x424448:disc?0x949383:0x606368
   b.cub(g,0,y+1.187,.037,1.752,2.374,.132,0x36383d,M.metal)
   for(let s of [-1,1]){
-    b.cub(g,.327*s,y+1.112,.112,.643,2.228,.071,0x96968e,M.metal)
-    b.cub(g,.75*s,y+1.192,.158,.164,2.378,.179,0x606368,M.metal)
-    b.cub(g,.606*s,y+1.093,.148,.095,2.149,.009,0x999c9d,M.metal)
+    b.cub(g,.327*s,y+1.112,.112,.643,2.228,.071,stainless?0xd1cfc3:disc?0xd3d1bd:0x96968e,M.metal)
+    b.cub(g,.75*s,y+1.192,.158,.164,2.378,.179,frame,M.metal)
+    b.cub(g,.606*s,y+1.093,.148,.095,2.149,.009,stainless?0xbdc3c1:0x999c9d,M.metal)
   }
-  b.cub(g,0,y+2.317,.162,1.66,.223,.183,0x5f6061,M.metal)
-  b.cub(g,0,y+2.323,.253,.258,.143,.026,0x171820,M.metal)
-  b.face(g,0,y+2.324,.27,.136,.123,0x494292,M.schoolLight)
-  b.label(g,0,y+2.326,.274,.066,.108,'1',0xf0eeff,{size:23})
+  b.cub(g,0,y+2.317,.162,1.66,.223,.183,disc?frame:0x5f6061,M.metal)
+  if(disc){
+    b.rod(point(g,0,y+2.315,.244),point(g,0,y+2.315,.273),.1,qiushi?0x444897:0x7066af,19,.1,M.panel)
+    b.label(g,0,y+2.319,.277,.087,.144,'1',0xfffbef,{size:25})
+  }else{
+    b.cub(g,0,y+2.323,.253,.258,.143,.026,0x171820,M.metal)
+    b.face(g,0,y+2.324,.27,.136,.123,0x494292,M.schoolLight)
+    b.label(g,0,y+2.326,.274,.066,.108,'1',0xf0eeff,{size:23})
+  }
   b.cub(g,1.053,y+1.167,.057,.118,.401,.077,alloy,M.metal)
   b.face(g,1.053,y+1.281,.103,.079,.129,0x413666,M.panel)
   b.label(g,1.053,y+1.284,.108,.049,.095,'1',0xe0d0ff,{size:17})
   b.cub(g,1.053,y+1.102,.119,.054,.049,.046,0x555167,M.metal)
-  notice(b,g,-1.174,y+1.48,.017,2)
+  if(qiushi){
+    b.cub(g,1.053,y+1.313,.02,.124,.633,.044,0xa8a79f,M.metal)
+    b.rod(point(g,1.053,y+1.51,.044),point(g,1.053,y+1.51,.062),.024,0x434443,8)
+  }else if(stainless){
+    b.cub(g,1.053,y+1.748,.046,.104,.166,.046,alloy,M.metal)
+    b.face(g,1.053,y+1.758,.073,.061,.118,0x767b78,M.panel)
+  }else if(!disc)notice(b,g,-1.174,y+1.48,.017,2)
   b.cub(g,0,y+.006,.298,1.68,.012,.302,0x86888c,M.metal)
 }
 
@@ -346,8 +397,8 @@ export function westLiftTwo(ctx,h){
   canopy(ctx,lobby,5.14,3.987,3.614,4.518)
   partition(ctx,g.sub(0,-.074),5.144,.223,0)
   skirting(b,g.sub(0,.04),5.123,y)
-  blueDoor(ctx,g.sub(-1.404,.046),y,false,'2-111',true,0x3a4c6d)
-  elevator(ctx,g.sub(.894,.039),y)
+  blueDoor(ctx,g.sub(-1.404,.046),y,false,'2-111',true,0x507da1)
+  elevator(ctx,g.sub(.894,.039),y,false,true)
   for(const s of [-1,1]){
     const edge=lobby.sub(2.482*s,0,-s*west)
     partition(ctx,edge,4.063,.182,0)
@@ -358,65 +409,121 @@ export function westLiftTwo(ctx,h){
     }
   }
   luminaire(ctx,lobby,3.605,.784,true)
+  // Sheet-metal casing above the blue door just before the stair.
+  const soffit=h.f.sub(-124.319,-11.118,west)
+  b.cub(soffit,0,3.327,0,3.158,.554,.387,0x9b9b92,M.metal)
+  b.cub(soffit,.957,3.289,.09,1.241,.49,.497,0x909087,M.metal)
+  b.cub(soffit,.948,3.031,.064,1.195,.053,.431,0x373b41,M.metal)
   const jamb=h.f.sub(x+2.581,-11.095,west)
   for(const s of [-1,1])b.cub(jamb,1.554*s,y+1.54,0,.137,3.116,.243,0x767b77,M.metal)
   b.cub(jamb,0,3.248,0,3.167,.737,.345,0x808582,M.metal)
   b.cub(jamb,0,y+.007,0,3.152,.014,.206,0x414745,M.hallFloor)
-  const stair=h.f.sub(x+1.952,-15.188,-west)
-  stairsBay(ctx,stair,y,3.867,'window',true)
-  const door=stair.sub(1.013,0)
-  fireDoor(ctx,door,y,0x779996)
-  for(const [u,w]of [[2.215,.21],[-1.266,2.363]]){
-    partition(ctx,stair.sub(u,-.068),w,.159,0,3.891)
-    skirting(b,stair.sub(u,.021),w,y)
-  }
-  pool(ctx,stair.sub(0,-2.026),4.688,4.028,.11)
-  pool(ctx,door.sub(0,.437),2.417,1.332,.198)
+  // 30.6 s looking up the steps, then 31.9 s looking across the
+  // same railing through the other green doors on the way to the bridge.
+  const stair=northFlight,side=stair.sub(-2.049,-1.214,-west)
+  stairsBay(ctx,stair,y,3.867,'side',true)
+  zone(ctx.site,h,stair.sub(-1.242,-1.12),2.158,2.632,'教二 · 西梯厅','rear2')
+  // Start both strips exactly at the edges of the stair slab. The
+  // western sill lies over the slab, with a 40 mm gap beyond it.
+  slab(ctx,greenEntry.sub(0,.168),2.254,.28,y-.001)
+  slab(ctx,side.sub(0,.209),2.274,.04,y-.001)
+  for(const s of [-1,1])partition(ctx,side.sub(s*1.180,.059),.152,.336,y,3.87)
+  fireDoor(ctx,greenEntry,y,0x8acaad)
+  fireDoor(ctx,side,y,0x78b9ae)
+  pool(ctx,stair.sub(0,-2.026),4.688,4.028,.104)
+  pool(ctx,greenEntry.sub(0,.427),2.615,1.58,.411)
+  pool(ctx,side.sub(0,.437),2.417,1.332,.37)
 }
 
-// 4, crossing the lift lobby heading west. The yellow corner belongs on
-// the left, before the solid stretch opens onto the garden of rocks.
-export function yellowCorner(ctx,h,panel){
-  const {b}=ctx,y=h.level
-  const edge=9.926,depth=edge-6.439,w=5.87
-  const east=panel.sub(edge-4.616,.107),north=east.sub(0,0,west)
-  partition(ctx,north.sub(w/2,-depth/2),w,depth,y,4.452)
-  skirting(b,east.sub(-depth/2,0),depth,y,false)
-  skirting(b,north.sub(w/2,0),w,y)
-  // The glass partition continues south of the return wall.
-  const span=edge-depth-.012
-  glassBank(ctx,panel.sub(span/2-4.604,0),span,y,3.836,0xb5c0c1,0,false)
-  const uv=b.atlas.draw('school:turn',74,283,(c,w,h)=>{
-    c.translate(w*.52,h*.5);c.rotate(-Math.PI/2)
-    c.font='900 68px Arial';c.textAlign='center';c.textBaseline='middle'
-    c.fillStyle='#fffee8';c.fillText('TOILET',0,0,h)
-  })
+// The two faces each carry the whole word, in opposite directions. A
+// perforated board bridges the ivory and yellow bands on the north face.
+function yellowSign(b,east,north,y){
+  const yellow=0xe5dc47
   for(const [q,s] of [[east,-1],[north,1]]){
-    b.cub(q,s*.975,y+1.645,.014,2.018,2.96,.037,0xe5de64,M.panel)
-    // One rotated word bends around the two faces.
-    const half=uv.map((v,k)=>k%2?v:(v+uv[s<0?0:2])*.5)
-    b.face(q,s*.181,y+1.387,.041,.444,2.332,0xffffff,M.sign,1,1,half)
+    b.cub(q,s*1.011,y+1.517,.016,2.037,2.721,.042,yellow,M.panel)
+    if(s>0)b.cub(q,.538,y+1.519,.043,1.089,2.716,.011,0xf0efd6,M.panel)
+    const uv=b.atlas.draw('school:turn:'+s,69,281,(c,w,h)=>{
+      c.translate(w*.5,h*.5)
+      c.rotate(-s*Math.PI/2)
+      c.font='900 74px Arial';c.textAlign='center';c.textBaseline='middle'
+      c.fillStyle=s>0?'#c3b739':'#fffee8';c.fillText('TOILET',0,2,h-3)
+    })
+    b.face(q,s*.199,y+1.196,.056,.433,2.043,0xffffff,M.sign,1,1,uv)
   }
-  const q=north.sub(1.143,0)
-  b.cub(q,0,y+1.409,.08,.932,1.454,.135,0xc7b17f,M.wood)
-  for(const s of [-1,1])b.rod(point(q,0,y+1.412+s*.716,.023),point(q,0,y+1.412+s*.716,.143),.464,0xc7b17f,21)
-  for(const v of [1.184,1.692])b.cub(q,0,y+v,.19,.719,.049,.256,0xa08556,M.wood)
-  for(let i=-1;i<=1;i++)b.cub(q,i*.102,y+1.844,.185,.092,.27,.107,[0xcb7337,0x95513c,0xe8e9b6][i+1],M.canvas,-i*.057)
-  const icon=east.sub(-1.244,0)
-  b.ball(icon.x+.078,y+1.919,icon.z,.029,.103,.103,0x595954,10,6)
-  b.face(icon,0,y+1.59,.069,.216,.417,0x595954)
-  for(const s of [-1,1])b.face(icon,s*.066,y+1.227,.069,.087,.303,0x595954)
-  b.cub(north,2.343,y+1.451,.057,.148,.151,.084,0x932f26,M.metal)
-  const windows=north.sub(4.332,0)
-  b.cub(windows,0,y+1.533,.031,2.699,2.55,.062,alloy,M.metal)
-  for(const u of [-.888,0,.888]){
-    b.face(windows,u,y+1.582,.069,.822,2.356,0xb6bfbb,M.glassBrick)
-    b.cub(windows,u,y+2.197,.094,.86,.054,.08,alloy,M.metal)
+  const sign=east.sub(-1.471,0)
+  const spot=(u,v,d)=>point(sign,u,y+v,d)
+  const grey=0x838076
+  b.rod(spot(0,1.927,.046),spot(0,1.927,.085),.073,grey,14,.073,M.metal)
+  b.quad(spot(-.139,1.456,.079),spot(.139,1.456,.079),
+    spot(.086,1.823,.079),spot(-.086,1.823,.079),grey,M.metal)
+  for(const s of [-1,1]){
+    b.cub(sign,s*.044,y+1.339,.068,.069,.243,.032,grey,M.metal)
+    b.rod(spot(s*.074,1.791,.068),spot(s*.176,1.564,.068),.024,grey,7,.023,M.metal)
   }
+  b.label(sign,0,y+1.127,.064,.377,.071,'WOMEN',0x878476,{size:18,space:.031})
+  const p=north.sub(1.203,0)
+  b.cub(p,0,y+1.443,.089,.824,1.305,.074,0xc7b37d,M.wood)
+  for(const s of [-1,1])b.rod(point(p,0,y+1.443+s*.648,.052),point(p,0,y+1.443+s*.648,.125),.412,0xc7b37d,23)
+  b.near(33,()=>{
+    const uv=b.atlas.draw('school:turn:pegs',88,164,(c,w,h)=>{
+      c.fillStyle='#695832'
+      for(let j=0;j<13;j++)for(let i=0;i<8;i++){
+        c.beginPath();c.arc(6+10.8*i,8+12.15*j,1.33,0,Math.PI*2);c.fill()
+      }
+    })
+    b.face(p,0,y+1.426,.13,.778,1.446,0xffffff,M.sign,1,1,uv)
+    for(const [u,v,w] of [[.164,1.8,.375],[-.173,1.58,.372],[.148,1.091,.378]]){
+      b.cub(p,u,y+v,.203,w,.021,.178,0x957449,M.wood)
+      for(const s of [-1,1])b.cub(p,u+s*.121,y+v-.041,.163,.017,.083,.083,0x70604a,M.metal)
+    }
+    b.cub(p,.111,y+1.933,.192,.181,.243,.078,0xd9af2c,M.canvas)
+    for(const s of [-1,1])b.rod(point(p,.146+s*.017,y+1.82,.263),
+      point(p,.274+s*.041,y+2.067,.247),.031,s<0?0xb94b2b:0x9e4127,5,.018,M.canvas)
+    b.ball(...point(p,-.165,y+1.632,.212),.151,.039,.047,0x242832,8,4,M.canvas)
+    for(let i=0;i<3;i++)b.cub(p,.03+i*.084,y+1.144,.226,.076,.079,.116,0xe5d6a4,M.canvas,.156*i)
+    b.cub(p,.057,y+1.073,.308,.091,.139,.031,0xe1d19c,M.canvas)
+  })
+}
+
+// From the landing, the white wall runs toward the tiled stair core.
+// The yellow corner is on the viewer's right when facing south. Across
+// the short inset the call point faces east, the fire cabinet faces north.
+export function yellowCorner(ctx,h,g){
+  const {b}=ctx,y=h.level
+  const east=g.sub(1.084,-7.146,west),north=east.sub(0,0,west)
+  const run=6.936,width=4.961
+  partition(ctx,north.sub(width/2,-run/2),width,run,y,4.452)
+  skirting(b,east.sub(-run/2,0),run,y,false)
+  skirting(b,north.sub(width/2,0),width,y)
+  yellowSign(b,east,north,y)
+  caution(ctx,north.sub(2.426,.487,-.524),y)
+
+  // Two recessed plain doors beyond the cabinet, before the garden
+  // opens on the left. Keep the return clear of the east stair jamb.
+  const face=north.sub(1.168,2.713),jamb=face.sub(0,-.821,-west),w=8.479
+  partition(ctx,face.sub(w/2,-.814),w,1.631,y,4.45)
+  skirting(b,face.sub(w/2,0),w,y)
+  skirting(b,jamb,1.633,y)
+  skirting(b,face.sub(w/2,-1.631,Math.PI),w,y,false)
+  skirting(b,face.sub(w,-.817,west),1.631,y,false)
+  const end=north.sub(width,.581,-west)
+  partition(ctx,end.sub(0,-2.354),1.196,4.721,y)
+  skirting(b,end,1.15,y,false)
+  b.cub(jamb,0,y+1.479,.048,.134,.126,.087,0x943330,M.metal)
+  b.cub(jamb,0,y+1.48,.097,.066,.06,.017,0x8b5a4d,M.panel)
+  b.cub(jamb,0,y+1.48,.11,.034,.037,.019,0x493d3c,M.panel)
+  fireCase(ctx,face.sub(1.454,.013),y)
+  // The two solid doors at 34.9–35.5 s have a round lock above the lever.
+  utilityDoor(b,face.sub(3.853,0),y,0x343949)
+  utilityDoor(b,face.sub(6.756,0),y,0x393e4a)
+  // A single noticeably lighter square in the floor at the turn.
+  b.cub(north,-.493,y+.001,.577,.659,.01,.666,0xb8ad93,M.granite)
+  b.cub(north,-.493,y+.006,.577,.638,.007,.646,0xfffaeb,M.hallFloor)
 }
 
 export function stairsBay(ctx,g,y,top=3.78,guard=true,reverse=false){
   const hand=reverse?-1:1,sideDoor=guard==='side'
+  const rails=sideDoor||guard==='landing'?0x414743:guard?alloy:0x585e5b
   const {b,site}=ctx
   // Two return flights seen from the bottom landing. The upper storeys
   // are outside this route. The landing rail closes off the stair volume.
@@ -440,15 +547,23 @@ export function stairsBay(ctx,g,y,top=3.78,guard=true,reverse=false){
     b.cub(g,-1.05*hand,y+h-.056,v+.146,2.152,.107,.059,0xbebdb5,M.granite)
     b.cub(g,-1.05*hand,y+h+.003,v+.094,2.137,.008,.036,0x525354,M.metal)
     b.cub(g,1.11*hand,y+3.648-h,v,2.097,.216,.31,0xbec1bd,M.granite)
-    if(j%2===0)b.post(...g(.025*hand,v),y+h-.14,y+h+.888,.027,alloy,7,.027,M.metal)
+    if(j%2===0)b.post(...g(.037*hand,v),y+h-.14,y+h+.967,.026,rails,8,.026,M.metal)
+    if(sideDoor)b.cub(g,-.035*hand,y+h+.027,v,.112,.066,.307,0x333632,M.granite)
   }
   soffit(b,g,y,1.11*hand,2.105,3.351,3.25)
   b.cub(g,0,y+1.69,-3.686,4.41,.225,.911,0xaaa9a5,M.granite)
   for(const s of [-1,1]){
     const u=(-1.056+s*1.093)*hand
-    if(guard||s>0)for(let i=0;i<3;i++)b.rod(point(g,u,y+.367+i*.334,.032),point(g,u,y+2.15+i*.334,-3.238),i===2?.046:.018,i===2?0x563c30:alloy,8)
+    if(guard||s>0)for(let i=0;i<3;i++){
+      const r=i===2?.046:.018
+      const c=i===2?0x563c30:rails
+      b.rod(point(g,u,y+.367+i*.334,.032),point(g,u,y+2.15+i*.334,-3.238),r,c,9,r,M.metal)
+    }
   }
   if(sideDoor){
+    b.post(...g(.037*hand,.026),y+.019,y+1.054,.045,rails,10,.045,M.metal)
+    b.cub(g,.037*hand,y+.114,.006,.171,.222,.194,0x303533,M.granite)
+    b.cub(g,.037*hand,y+.022,.004,.192,.033,.217,alloy,M.metal)
     site.platform(...g(0,-2.12),4.476,4.296,g.a,y)
     // The flat floor under the return flight also has its own door.
     // End the walkable patch where the headroom starts to fall away.
@@ -466,8 +581,8 @@ function exhibit(ctx,q,y,i){
   const uv=b.atlas.draw('school:expo'+i,135,280,(c,w,h)=>{
     c.scale(1.25,1.5)
     const gradient=c.createLinearGradient(0,0,25,193)
-    gradient.addColorStop(0,'#eda561');gradient.addColorStop(.48,'#d57535')
-    gradient.addColorStop(1,'#ac3f24')
+    gradient.addColorStop(0,'#d65536');gradient.addColorStop(.31,'#eb8947')
+    gradient.addColorStop(.707,'#c33524');gradient.addColorStop(1,'#9f1922')
     c.fillStyle=gradient;c.fillRect(0,0,108,187)
     c.strokeStyle='#f9b974';c.lineWidth=.5
     for(let j=0;j<10;j++){
@@ -494,8 +609,69 @@ function exhibit(ctx,q,y,i){
   ctx.site.block(...q(),1.076,.417,q.a,'prop',y+2.204)
 }
 
-// 44–50 s. The screen between the two gardens remains transparent.
-// No columns interrupt the view across the middle to the south stair.
+// At the turn into the south passage the cream tiles start next to
+// the top of the black border, four metres before the garden glass.
+function fourthPaving(ctx,h,g,depth){
+  const {b}=ctx,y=h.level,x0=-196.96,x1=-181.9,edge=fourthThreshold
+  const front=westSlab,back=front-depth,z=9.45
+  slabBase(ctx,g,15.06,depth,y,0xbdbbb6,M.schoolCourt)
+  zone(ctx.site,h,g,15.06,depth,westNames[4],'rear4')
+  pool(ctx,g,15.06,depth,.139)
+  const pave=(left,right,a,d,cream=false)=>{
+    const f=h.f.sub((left+right)/2,(a+d)/2)
+    b.floor(f.x,y,f.z,right-left,d-a,cream?0xeee6c4:0xbdbbb6,0,cream?M.hallFloor:M.schoolCourt)
+  }
+  pave(x0,edge,back,front)
+  pave(edge,x1,back,z)
+  pave(edge,x1,z,front,true)
+}
+
+// A framed sheet on the left reveal precedes the fire cabinet. A red
+// wall fitting with two hanging straps faces it on the opposite return.
+function fourthLanding(ctx,h,g){
+  const {b,site}=ctx,y=h.level,{depth,width}=fourthStair
+  const rear=g.sub(0,-depth/2),trim=westSlab-fourthStair.front
+  const extra=rear.sub(0,-trim/2)
+  canopy(ctx,extra,width,depth-trim,3.895,4.487)
+  finish(ctx,h,extra,4.401,depth-trim,westNames[4],'rear4',.184,true)
+  for(const s of [-1,1]){
+    const reveal=rear.sub(s*2.303,0,-s*west)
+    partition(ctx,reveal,depth,.202,y,3.953)
+    skirting(b,reveal.sub(0,.103),depth,y,false)
+    b.cub(rear,2.114*s,y+.006,0,.176,.014,depth,base,M.hallFloor)
+    b.cub(g,2.307*s,y+.085,.022,.211,.17,.043,base,M.metal)
+    b.cub(g,3.296*s,y+.006,.108,1.826,.014,.201,base,M.hallFloor)
+  }
+  const side=rear.sub(-2.193,0,west)
+  const cabinet=side.sub(.376,0)
+  fireCase(ctx,cabinet,y)
+  site.block(...cabinet(0,.057),.764,.134,cabinet.a,'prop',y+1.954)
+  const frame=side.sub(-.498,0)
+  b.cub(frame,0,y+1.812,.032,.63,.662,.049,0x9d9072,M.metal)
+  b.face(frame,0,y+1.812,.059,.596,.634,0xe3dfc9,M.panel)
+  b.near(31,()=>{
+    for(let k=0;k<11;k++)b.face(frame,0,y+2.036-.046*k,.061,k===10?.273:.521,.009,0xb7b397,M.panel)
+    const wall=rear.sub(2.194,.12,-west)
+    b.cub(wall,-.235,y+1.821,.023,.546,.342,.027,0x344c81,M.panel)
+    for(const v of [1.762,1.887])b.face(wall,-.235,y+v,.039,.38,.025,0x969ead,M.panel)
+    b.cub(wall,.412,y+1.478,.032,.117,.138,.08,0x9d3840,M.metal)
+    b.cub(wall,.666,y+1.59,.015,.099,.091,.046,0xefe7cd,M.panel)
+    for(const s of [-1,1]){
+      const top=point(wall,.416+s*.03,y+1.419,.063)
+      const mid=point(wall,.383+s*.038,y+1.185,.055)
+      const tip=point(wall,.368+s*.059,y+.954,.046)
+      b.rod(top,mid,.009,0x413b39,5)
+      b.rod(mid,tip,.008,0x413b39,5)
+      b.cub(wall,.368+s*.059,y+.935,.046,.024,.083,.026,0x34302e,M.panel)
+    }
+    b.cub(wall,.363,y+.768,.018,.177,.325,.014,0xe3e0da,M.panel)
+  })
+  // The nearest tiled post stands on the grey side of the floor seam.
+  pillar(ctx,h.f.sub(fourthThreshold,9.043),y,3.914,.596,.599)
+  pool(ctx,h.f.sub(-184.12,10.973),4.334,3.118,.574)
+}
+
+// 44–50 s. Preserve the clear view from the glass to the southern stair.
 function fourthWest(ctx,h,g,y){
   const {b}=ctx
   const glass=g.sub(7.424,0,-west)
@@ -506,17 +682,27 @@ function fourthWest(ctx,h,g,y){
     const p=glass.sub(s*7.598,0)
     partition(ctx,p,3.637,.214,y,4.284,china,M.smallTile)
     skirting(b,p.sub(0,.119),3.608,y)
-    const shift=s<0?-westInset:0
-    const q=h.f.sub(-188.52,8.172*s+shift,s>0?Math.PI:0)
+    const threshold=h.f.sub(fourthStair.x,s<0?-8.172-westInset:fourthStair.front,s>0?Math.PI:0)
+    const q=s<0?threshold:threshold.sub(0,-fourthStair.depth)
     stairsBay(ctx,q,y,3.89,false,s<0)
-    const end=h.f.sub(-183.948,12.358*s,q.a)
+    const hand=s<0?-1:1
+    b.cub(q,.037*hand,y+.123,-.136,.163,.246,.283,0x303334,M.granite)
+    for(let n=0;n<11;n++){
+      b.cub(q,.037*hand,y+.128+n*.164,-.166-n*.294,.159,.251,.305,0x383732,M.granite)
+      b.cub(q,-2.121*hand,y+.178+n*.164,-.166-n*.294,.134,.232,.302,0x403f39,M.granite)
+    }
+    b.post(...q(.037*hand,-3.249),y+1.803,y+2.821,.031,0x4e5150,9,.031,M.metal)
+    // The grab rail turns down to meet the foot of the dark border.
+    b.post(...q(.037*hand,.032),y+.012,y+1.036,.046,0x493328,10,.046,M.wood)
+    b.ball(...point(q,.037*hand,y+1.034,.032),.049,.049,.049,0x4b3126,8,5,M.wood)
+    const end=h.f.sub(s<0?-183.948:-184.006,s<0?-12.358:fourthStair.front,q.a)
     if(s<0)partition(ctx,end.sub(0,-westInset*.5-.086),4.158,westInset+.174,y)
-    else partition(ctx,end.sub(0,-.086),4.158,.174,y)
-    skirting(b,end,4.158,y,false)
+    else partition(ctx,end.sub(0,-.087),4.214,.174,y)
+    skirting(b,end,s<0?4.158:4.214,y,false)
     if(s<0)blueDoor(ctx,end.sub(1.243,0),y,false,'',false,0x314460)
     // Solid blue door with a scuffed bottom to the west of each stair.
     // Viewed from within the hall it is on the right at the southern end.
-    const room=h.f.sub(-193.924,8.174*s+shift,q.a)
+    const room=h.f.sub(-193.924,s<0?-8.174-westInset:fourthStair.front-.009,q.a)
     partition(ctx,room.sub(0,-2.182),6.067,4.364,y)
     skirting(b,room,6.035,y,false)
     const door=room.sub(-s*1.532,.015)
@@ -529,7 +715,6 @@ function fourthWest(ctx,h,g,y){
         b.face(door,x,y+ht*.658,.079+k*.000071,.025+.044*(k%3),ht,k%3?0x627390:0x8391a2,M.panel)
       }
     })
-    const side=q.sub(-s*2.422,-1.924,-s*west)
     if(s<0){
       // Just beyond the scratched blue door. The sign belongs inside
       // the stair on the return wall, alongside the descending handrail.
@@ -538,42 +723,46 @@ function fourthWest(ctx,h,g,y){
       b.cub(back,-.512,y+1.289,.048,.115,.099,.091,0xa03126,M.metal)
       b.cub(back,-.747,y+1.358,.037,.192,.077,.051,0xded4b2,M.panel)
       b.rod(point(back,-.519,y+2.309,.013),point(back,-.519,y+2.309,.093),.078,0x973632,12)
-      b.rod(point(back,-.853,y+3.116,.107),point(back,2.207,y+1.564,.107),.038,0x624439,9)
+      // The wooden handrail descends in front of the stair. A thin
+      // service conduit follows the edge of the sign wall.
+      b.rod(point(q,-.032,y+.96,.045),point(q,-.032,y+1.191,-.423),.044,0x6b4029,9)
+      b.cub(back,-.847,y+1.377,.037,.02,2.654,.02,0xe1ded4,M.metal)
+      for(let v of [.361,.913,1.787,2.286])
+        b.cub(back,-.847,y+v,.048,.032,.042,.015,0xd2d1c9,M.metal)
       rails(b,g.sub(-7.419,-6.464,west),y,2.951,3)
     }else{
-      const panel=side.sub(-1.432,0)
-      classArrow(b,panel.sub(1.852,0),y,'教室',false)
-      b.cub(panel,1.857,y+1.032,.027,.261,.345,.061,0x9c3736,M.metal)
-      b.face(panel,1.857,y+1.091,.059,.187,.153,0xf6dfce,M.panel)
-      fireCase(ctx,side.sub(-1.037,.013),y)
-      b.cub(side,1.214,y+1.637,.039,.681,.612,.057,0x857d6a,M.metal)
-      b.face(side,1.214,y+1.636,.071,.627,.562,0xe1ddca,M.panel)
-      for(let k=0;k<9;k++)b.face(side,1.217,y+1.811-.043*k,.081,k===8?.266:.549,.009,0x887d74,M.panel)
+      fourthLanding(ctx,h,threshold)
+      // 48.8 s. Five horizontal tubes protect the fixed panes on the
+      // right. Stop at the tiled pier, clear of the glazed exit doors.
+      rails(b,g.sub(-7.427,8.137,west),y,6.364,6)
     }
-    const rim=h.f.sub(-181.933,10.973*s)
+    const rim=h.f.sub(s<0?-181.933:fourthThreshold,10.973*s)
     b.cub(rim,0,y+.007,0,.122,.019,3.103,base,M.hallFloor)
-    b.post(...rim(-.107,.451*s),y+.013,y+.021,.146,0x4e4e45,12,.146,M.metal)
-    b.post(...rim(-.107,.451*s),y+.021,y+.026,.116,0x777161,12,.116,M.drain)
+    const drain=rim(s<0?-.107:-.328,s<0?-.451:.982)
+    b.post(...drain,y+.013,y+.021,.146,0x4e4e45,12,.146,M.metal)
+    b.post(...drain,y+.021,y+.026,.116,0x777161,12,.116,M.drain)
     for(let x of [-189.54,-184.272])luminaire(ctx,h.f.sub(x,7.142*s),3.892,x< -186?.397:.592)
     luminaire(ctx,h.f.sub(-184.283,10.847*s),3.892,.571)
     pool(ctx,h.f.sub(-184.214,s*10.24),4.442,4.315,.567)
     pool(ctx,h.f.sub(-189.536,s*7.073),8.29,2.811,s<0?.618:.674)
-    pool(ctx,q.sub(0,-1.735),4.549,3.484,s<0?.649:.628)
+    pool(ctx,q.sub(0,-1.735),4.549,3.484,s<0?.284:.458)
     if(s<0){
       pool(ctx,g.sub(-.449,-10.391),13.748,4.423,.523)
       luminaire(ctx,g.sub(.187,-10.747),3.89,.687)
-      classArrow(b,end.sub(1.559,.012),y,'教室',true)
+      // Only the leading 118 and the arrow shaft are legible at
+      // 44.5 s. The plate is on the reveal, clear of the blue door.
+      classArrow(b,end.sub(-1.664,.013),y+.124,'118',true)
     }
     pool(ctx,g.sub(-6.274,4.8*s),2.561,3.192,s<0?.334:.08)
     if(s>0){
       // The bright spot on the tile is from the lamp under the beam
       // just left of the stair. The doorway side stays in shadow.
-      const glow=h.f.sub(-186.181,6.191)
+      const glow=h.f.sub(-186.181,10.301)
       luminaire(ctx,glow,3.626,1.139)
-      pool(ctx,h.f.sub(-186.736,5.964),6.673,3.724,.775)
-      pool(ctx,h.f.sub(-188.784,2.232),10.683,4.71,.298)
+      pool(ctx,h.f.sub(-186.736,10.221),6.673,3.724,.775)
+      pool(ctx,h.f.sub(-188.784,5.417),10.683,7.351,.298)
     }
-    b.cub(g,0,3.765,s*6.193,14.979,.277,.438,0xe4e3db,M.hallCeiling)
+    b.cub(g,0,3.765,s<0?-6.193:10.303,14.979,.277,.438,0xe4e3db,M.hallCeiling)
     // Paired metal plates on the two tiled piers beside the west doors.
     const pier=g.sub(-6.968,s*4.262,west)
     pillar(ctx,pier,y,3.905,1.254,1.136)
@@ -603,11 +792,15 @@ function fourthWest(ctx,h,g,y){
 // framed by the stair and the grey store door.
 function westEnd(ctx,g,y,s,two){
   const {b}=ctx
-  const q=g.sub(-.512,s*8.172-(s<0?westInset:0),s>0?Math.PI:0)
-  const back=q.sub(0,-4.262)
-  partition(ctx,back.sub(0,-.036),13.821,.156,y)
-  skirting(b,back.sub(0,.047),13.801,y,false)
-  stairsBay(ctx,q,y,3.89,false,s<0)
+  const south3=!two&&s>0,south2=two&&s>0
+  const q=south2?g.sub(zhixingStair.x-g.x,zhixingStair.front,Math.PI):
+    g.sub(-.512,s*(8.172+westInset),s>0?Math.PI:0)
+  const inset=south3?boyaRecess:south2?zhixingStair.depth:0
+  const flight=q.sub(0,-inset)
+  const back=flight.sub(0,-4.262),width=south2?zhixingStair.width:13.821
+  partition(ctx,back.sub(0,-.036),width,.156,y)
+  skirting(b,back.sub(0,.047),width-.02,y,false)
+  stairsBay(ctx,flight,y,3.89,false,s<0)
   if(s<0){
     // The camera sees the window between the seats from the north
     // gallery. Keep the first riser behind the wall with the blue arrow.
@@ -628,10 +821,11 @@ function westEnd(ctx,g,y,s,two){
     pool(ctx,q.sub(0,-1.562),4.418,3.29,two?.191:.066)
   }
   // Short fascia, a light well and steel-framed panes above the landing.
-  b.cub(q,0,3.65,0,4.817,.589,.306,0xe3e3db,M.hallWall)
-  for(let u of [-.661,-.151,.359])for(let t of [2.329,2.85]){
-    b.cub(q,u,y+t,-4.119,.38,.411,.074,0x626867,M.metal)
-    b.face(q,u,y+t,-4.077,.328,.362,0x8f999e,M.studyGlass)
+  const fascia=south2?.211:.589
+  b.cub(q,0,3.9445-fascia*.5,0,4.817,fascia,.306,0xe3e3db,M.hallWall)
+  for(let u of south2?[-.861,-.126]:[-.661,-.151,.359])for(let t of [2.329,2.85]){
+    b.cub(flight,u,y+t,-4.119,.38,.411,.074,0x626867,M.metal)
+    b.face(flight,u,y+t,-4.077,.328,.362,0x8f999e,M.studyGlass)
   }
   const flank=q.sub(s*5.357,0)
   partition(ctx,flank.sub(0,-2.122),3.124,4.263,y,3.946)
@@ -639,8 +833,9 @@ function westEnd(ctx,g,y,s,two){
   if(!two)westStairs(ctx,q,y,s)
   else if(s>0){
     westExhibit(ctx,q,y)
+    pool(ctx,q.sub(-.219,4.473),9.11,5.167,.204)
     pool(ctx,q.sub(-.219,.787),6.268,2.026,.489)
-    pool(ctx,q.sub(0,-1.911),4.178,3.689,.231)
+    pool(ctx,flight.sub(0,-1.911),4.178,3.689,.188)
   }else{
     for(const u of [-3.083,3.053]){
       const f=q.sub(u,0)
@@ -660,22 +855,55 @@ function westEnd(ctx,g,y,s,two){
   b.cub(g,0,3.742,s*4.678,14.977,.322,.563,0xdfdfdc,M.panel)
 }
 
+// 87293d1a 43–47 s and 56e1a3ac 45–49 s. Two files of dark
+// squares in a buff field, with a pale return to the glazed doors.
+// Lay adjoining rectangles on one grid so the joints continue through
+// the inserts, with no extra surface to shimmer in a grazing view.
+function westPaving(ctx,h,landing,depth){
+  const two=h.id===2,stone=two?0xe8dfc4:0xe3e1d7,y=h.level
+  slabBase(ctx,landing,15.06,depth,y,stone,M.hallFloor)
+  zone(ctx.site,h,landing,15.06,depth,westNames[h.id],'rear'+h.id)
+  pool(ctx,landing,15.06,depth,two?.126:.04)
+  const pitch=two?.551:.54,centre=two?-.139:-.403
+  // The black squares line up with the glass in the middle of the hall.
+  const shift=two?westInset/2:0
+  const columns=(two?[-6,-3,3,6]:[-5.5,-2.5,2.5,5.5]).map(i=>centre+i*pitch)
+  const rows=[-13.5,-10.5,-5.5,-2.5,2.5,5.5,10.5,13.5].map(i=>i*pitch+shift)
+  const left=columns[0],right=columns[3],edge=15.5*pitch
+  const field=two?0xece0bc:0xf4dfa9
+  function pave(x0,x1,z0,z1,tint){
+    const q=landing.sub((x0+x1)/2,(z0+z1)/2)
+    const u=(x0-left)*.604/pitch,v=(edge-z1)*.604/pitch
+    const r=(x1-left)*.604/pitch,t=(edge-z0)*.604/pitch
+    ctx.b.floor(q.x,y,q.z,x1-x0,z1-z0,tint,q.a,M.hallFloor,[u,v,r,v,r,t,u,t])
+  }
+  const north=-depth/2,south=depth/2
+  const a=shift-edge,b=shift+edge
+  pave(-7.53,7.53,north,a,stone)
+  pave(-7.53,7.53,b,south,stone)
+  pave(-7.53,left,a,b,stone)
+  pave(right,7.53,a,b,stone)
+  let start=a
+  for(let j=0;j<rows.length;j+=2){
+    const lo=rows[j],hi=rows[j+1]
+    pave(left,right,start,lo,field)
+    pave(left,columns[1],lo,hi,0x302e31)
+    pave(columns[1],columns[2],lo,hi,field)
+    pave(columns[2],right,lo,hi,0x302e31)
+    start=hi
+  }
+  pave(left,right,start,b,field)
+}
+
 export function westHall(ctx,h){
   const {b}=ctx,g=h.f.sub(-189.43,0),y=h.level
-  const landing=g.sub(0,-westInset/2)
-  finish(ctx,h,landing,15.06,25.05+westInset,westNames[h.id],'rear'+h.id,h.id===4?.139:h.id===3?.04:.126,true)
-  canopy(ctx,landing,15.059,25.049+westInset,3.895,4.548)
+  const landing=g.sub(0,h.id===3?0:-westInset/2),depth=25.05+westInset*(h.id===3?2:1)
+  if(h.id===4)fourthPaving(ctx,h,landing,depth)
+  else westPaving(ctx,h,landing,depth)
+  canopy(ctx,landing,15.059,depth-.001,3.895,4.548)
   if(h.id===4)return fourthWest(ctx,h,g,y)
   for(let s of [-1,1]){
-    for(let u of [-3.064,2.745]){
-      // The dark squares run across the floor. The tiled piers are
-      // beside the exterior glass; keep the central sight line open.
-      for(let j of [-1,0,1]){
-        const q=g.sub(u+(u<0?.38:-.12),s*3.965+j*5.978)
-        b.cub(q,0,y+.002,0,1.248,.008,1.245,0x484a49,M.hallFloor)
-        if(j===0&&h.id===2)luminaire(ctx,q,3.891,.229,true)
-      }
-    }
+    if(h.id===2)for(const u of [-2.684,2.625])luminaire(ctx,g.sub(u,s*3.965),3.891,.229,true)
     westEnd(ctx,g,y,s,h.id===2)
     if(h.id===2&&s>0){
       glassBank(ctx,g.sub(7.412,0,-west),18.772,y,3.817,0xb5c0c1,0,false)
@@ -688,7 +916,7 @@ export function westHall(ctx,h){
     caution(ctx,g.sub(6.729,-4.586,-west-.267),y)
     for(const [x,z,a] of [[-5.409,-7.41,0],[-5.396,-5.761,Math.PI],[-5.378,-4.889,0],
       [-4.121,-3.061,Math.PI],[-5.396,6.636,Math.PI],[-5.349,5.012,0],[-5.388,4.219,Math.PI]]){
-      bench(ctx,g.sub(x,z<0?z-westInset:z,a),y,'tube')
+      bench(ctx,g.sub(x,z<0?z-westInset:z+zhixingStair.front-8.172,a),y,'tube')
     }
   }
   exitPanel(b,g.sub(-7.193,0,west),3.331)
